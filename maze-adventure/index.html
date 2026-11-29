@@ -530,6 +530,13 @@ const regularMaps = themes.map((theme, i) => {
   while (!map && salt < 100) map = generate(i, level, ++salt, usedMaps);
   if (!map) throw new Error('Maze generation failed');
   usedMaps.add(signature(map));
+  if (theme[2] === '꿀벌의 꿀 배달') {
+    const lowerMiddle = map.nodes.findIndex(([x, y]) => x === 224 && y === 257);
+    if (!map.path.includes(lowerMiddle) &&
+        map.edges.filter(edge => edge.includes(lowerMiddle)).length === 1) {
+      map.edges = map.edges.filter(edge => !edge.includes(lowerMiddle));
+    }
+  }
   return { ...map, theme, target: mazeTargets[i] };
 });
 const starterMaps = starterPaths.map((nodes, i) => ({
