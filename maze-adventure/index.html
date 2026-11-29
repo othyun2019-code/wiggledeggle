@@ -271,6 +271,8 @@ main .settingsFooter #helpOpen { grid-column: auto; }
   padding: 8px; color: #172b4d; background: #fff; border: 1px solid #bdd9eb;
   border-radius: 14px; font-size: clamp(17px, 3vw, 34px); font-weight: 900;
 }
+.maze-instruction-pictures { display: inline-flex; align-items: center; gap: .4em; margin-inline-end: .4em; }
+.maze-instruction-arrow { color: #2149d8; }
 #mazePanel .playframe { background: #f3f9fc; border: 1px solid #bdd9eb; border-radius: 18px; }
 #stickerDialog { height: auto; max-height: 94dvh; overflow: auto; }
 #stickerDialog #stickerGrid { grid-template-columns: repeat(5, minmax(0, 1fr)); grid-template-rows: auto auto; }
@@ -435,6 +437,7 @@ const $=s=>document.querySelector(s), board=$('#mazeBoard'), NS='http://www.w3.o
 const themes=[
 ['🐰','🥕','토끼의 당근 정원','#e8f3df','#a9c79a','🌼'],['🐱','🐟','고양이의 생선 가게','#f9e9df','#e4b893','🍂'],['🦋','🌷','나비의 꽃밭','#f4e8f8','#d2b4e1','🌸'],['🐻','🍯','곰돌이의 꿀 숲','#f8efd9','#d7bc86','🌿'],['🐠','🐚','물고기의 산호 동굴','#e3f3fa','#9ac9df','🫧'],['🦄','🌈','유니콘의 무지개 마을','#f5e8fa','#c5a7dc','⭐'],['🐧','⛄','펭귄의 눈꽃 여행','#e7f2fa','#a4c3df','❄️'],['🚀','🪐','로켓의 별빛 미로','#ede9fa','#b7a9e1','✦'],['🦊','🍄','여우의 버섯 숲','#edf4df','#b2c49a','🍃'],['🧚','👑','요정의 비밀 왕궁','#f8e7f3','#d8b0d1','✨']];
 themes.push(...[["🐶","🎾","강아지의 공 찾기","#eaf4e1","#a9c79a","🌼"],["🐿️","🌰","다람쥐의 도토리 길","#f8efde","#d4b38a","🍂"],["🐢","🪷","거북이의 연못 여행","#e6f4ed","#94c3aa","🌿"],["🐝","🍯","꿀벌의 꿀 배달","#fff3dc","#d8bf82","🌼"],["🐸","🪰","개구리의 연못 친구","#e6f4df","#a6c78a","🍃"],["🐭","🧀","생쥐의 치즈 찾기","#f8f0e0","#d7bc8d","✨"],["🐣","🌻","병아리의 해바라기 밭","#fff4df","#d8c48a","🌻"],["🦔","🍎","고슴도치의 사과 숲","#f8eade","#d9b18f","🍂"],["🐼","🎋","판다의 대나무 길","#e5f3e6","#9dc2a5","🍃"],["🐨","🍃","코알라의 나뭇잎 찾기","#e9f1e6","#abc4a2","🌿"],["🐬","🌊","돌고래의 파도 여행","#e4f3fa","#97c8df","🫧"],["🐙","🐚","문어의 조개 보물","#f0eafa","#c1a9de","🫧"],["🦀","🏖️","게의 모래사장","#fff0df","#dfbe8d","🐚"],["🦜","🍍","앵무새의 과일 섬","#eaf4de","#b4cb94","🌿"],["🐘","🍌","코끼리의 바나나 길","#f4efdf","#d2c18d","🌼"],["🦒","🌿","기린의 초록 정원","#f6efdc","#d7c08a","🍃"],["🦖","🥚","공룡의 알 찾기","#e9f3e2","#abc499","🌿"],["🐉","💎","아기 용의 보석 동굴","#f3e9fa","#c4a5df","✦"],["🚒","🏠","소방차의 마을 여행","#fcebe7","#dfa9a0","🌼"],["🚂","🚉","기차의 작은 역","#eaf0fa","#a5bbdc","✧"],["🚗","🎒","자동차의 소풍","#e8f2fa","#a5c6de","🌼"],["🛸","🌟","별나라 우주선","#eeebfa","#b4a7dd","✦"],["🧜‍♀️","🦪","인어의 진주 탐험","#e5f2fa","#9ac4de","🫧"],["👸","🏰","공주의 비밀 정원","#f9e9f4","#d7afd0","🌸"],["🐴","🍏","조랑말의 사과 여행","#eef4e4","#b3c89e","🌿"],["🦉","🌙","부엉이의 달빛 숲","#eeeaf8","#b9acd7","✦"],["🦩","🪷","홍학의 연꽃 호수","#f9e8ef","#dcb0c5","🌸"],["🐋","🏝️","고래의 섬 여행","#e5f1fa","#9ec4e0","🫧"],["🍓","🧺","딸기의 바구니 배달","#fbe9ee","#dfaab9","🌸"],["🎈","🎁","풍선의 생일 파티","#f7eaf9","#cfb1df","✨"]]);
+const mazeTargets = [["토끼","당근"],["고양이","생선"],["나비","꽃"],["곰돌이","꿀단지"],["물고기","조개"],["유니콘","무지개"],["펭귄","눈사람"],["로켓","행성"],["여우","버섯"],["요정","왕관"],["강아지","공"],["다람쥐","도토리"],["거북이","연꽃"],["꿀벌","꿀단지"],["개구리","파리"],["생쥐","치즈"],["병아리","해바라기"],["고슴도치","사과"],["판다","대나무"],["코알라","나뭇잎"],["돌고래","파도"],["문어","조개"],["게","모래사장"],["앵무새","파인애플"],["코끼리","바나나"],["기린","나뭇잎"],["공룡","알"],["아기 용","보석"],["소방차","집"],["기차","기차역"],["자동차","가방"],["우주선","별"],["인어","진주"],["공주","성"],["조랑말","사과"],["부엉이","달"],["홍학","연꽃"],["고래","섬"],["딸기","바구니"],["풍선","선물"]];
 function rng(seed){return()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};}
 const signature=m=>m.nodes.length+':'+m.edges.map(([a,b])=>[Math.min(a,b),Math.max(a,b)].join('-')).sort().join(',');
 function generate(i,salt=0,excluded=new Set()){const tier=i<10?(i<3?0:i<6?1:2):Math.floor((i-10)/10), cols=tier===0?3:4, rows=tier===2?4:3, w=tier===0?48:tier===1?41:35, N=cols*rows;const nodes=Array.from({length:N},(_,j)=>[48+(j%cols)*264/(cols-1),43+Math.floor(j/cols)*214/(rows-1)]);let best=null,score=-Infinity;const rand=rng(20261126+i*7169+salt*104729);
@@ -457,7 +460,7 @@ const originalMaps = themes.map((theme, i) => {
   while (!map && salt < 100) map = generate(i, ++salt, usedMaps);
   if (!map) throw new Error('Maze generation failed');
   usedMaps.add(signature(map));
-  return { ...map, theme, level: map.tier + 1 };
+  return { ...map, theme, target: mazeTargets[i], level: map.tier + 1 };
 });
 function routeComplexity(map) {
   let turns = 0;
@@ -474,7 +477,7 @@ for (const map of hardest.slice(0, Math.floor(hardest.length / 2))) {
   map.w = 30;
 }
 const starterMaps = starterPaths.map((nodes, i) => ({
-  nodes, edges: [[0, 1], [1, 2]], start: 0, end: 2, w: 62, level: 0, theme: themes[i]
+  nodes, edges: [[0, 1], [1, 2]], start: 0, end: 2, w: 62, level: 0, theme: themes[i], target: mazeTargets[i]
 }));
 const maps = [...starterMaps, ...originalMaps];
 const mapChoices = difficultyLabels.map((_, level) =>
@@ -487,27 +490,8 @@ function edgeDist(q,a,b){let dx=b[0]-a[0],dy=b[1]-a[1];let t=Math.max(0,Math.min
 function inside(q){return m.edges.some(([a,b])=>edgeDist(q,m.nodes[a],m.nodes[b])<=m.w/2-6);}
 function line(a,b,color,width){add('line',{x1:a[0],y1:a[1],x2:b[0],y2:b[1],stroke:color,'stroke-width':width,'stroke-linecap':'round'});}
 function render(){board.replaceChildren();const [a,b,,bg,c,decor]=m.theme;board.style.background='radial-gradient(ellipse at 50% 35%, #ffffff55, transparent 65%), '+bg;for(const p of [[12,18],[342,21],[15,282],[343,282]])add('text',{x:p[0],y:p[1],'font-size':18,'text-anchor':'middle','dominant-baseline':'central',opacity:.68},decor);
-if (m.level === 0) {
-  board.style.background = '#eef7fc';
-  const half = m.w / 2;
-  const [start, corner, finish] = m.nodes;
-  const [dx1, dy1] = start.map((point, i) => Math.sign(corner[i] - point));
-  const [dx2, dy2] = corner.map((point, i) => Math.sign(finish[i] - point));
-  const side = sign => [
-    [start[0] - dx1 * half - dy1 * half * sign, start[1] - dy1 * half + dx1 * half * sign],
-    [corner[0] - (dy1 + dy2) * half * sign, corner[1] + (dx1 + dx2) * half * sign],
-    [finish[0] + dx2 * half - dy2 * half * sign, finish[1] + dy2 * half + dx2 * half * sign]
-  ];
-  const walls = [side(1), side(-1)];
-  const points = nodes => nodes.map(node => node.join(',')).join(' ');
-  add('polygon', { points: points([...walls[0], ...walls[1].slice().reverse()]), fill: '#fff' });
-  for (const nodes of walls) {
-    add('polyline', { points: points(nodes), fill: 'none', stroke: '#263653', 'stroke-width': 3 });
-  }
-} else {
-  for (const [u,v] of m.edges) line(m.nodes[u],m.nodes[v],c,m.w+5);
-  for (const [u,v] of m.edges) line(m.nodes[u],m.nodes[v],'#fffaf1',m.w-2);
-}
+for(const [u,v] of m.edges)line(m.nodes[u],m.nodes[v],c,m.w+5);
+for(const [u,v] of m.edges)line(m.nodes[u],m.nodes[v],'#fffaf1',m.w-2);
 let end=m.nodes[m.end];add('circle',{cx:end[0],cy:end[1],r:16,fill:'#fff',stroke:c,'stroke-width':2});add('text',{x:end[0],y:end[1]+1,'font-size':24,'text-anchor':'middle','dominant-baseline':'central'},b);reward=add('text',{x:end[0],y:end[1]-24,'font-size':19,'text-anchor':'middle',visibility:'hidden'},'✨');
 token=add('g',{id:'mazeToken',class:'playFriend'});let circle=document.createElementNS(NS,'circle');for(const [k,v] of Object.entries({r:15,fill:'#fff',stroke:c,'stroke-width':2}))circle.setAttribute(k,v);token.append(circle);let text=document.createElementNS(NS,'text');for(const [k,v] of Object.entries({'font-size':23,'text-anchor':'middle','dominant-baseline':'central',y:1}))text.setAttribute(k,v);text.textContent=a;text.setAttribute('class','friendFace');token.append(text);update();}
 function update(){token.setAttribute('transform',`translate(${pos[0]} ${pos[1]})`);}
@@ -520,7 +504,17 @@ function start(i) {
   drag = null;
   difficultySelect.value = String(m.level);
   $('#mazeLevel').textContent = difficultyHints[m.level];
-  $('#mazeStatus').textContent = m.theme[2] + ' — 친구와 출발!';
+  const [friend, goal] = m.target;
+  const particle = (friend.charCodeAt(friend.length - 1) - 0xac00) % 28 ? '을' : '를';
+  const message = $('#mazeStatus');
+  const pictures = document.createElement('span');
+  pictures.className = 'maze-instruction-pictures';
+  pictures.setAttribute('aria-hidden', 'true');
+  const arrow = document.createElement('span');
+  arrow.className = 'maze-instruction-arrow';
+  arrow.textContent = '→';
+  pictures.append(m.theme[0], arrow, m.theme[1]);
+  message.replaceChildren(pictures, document.createTextNode(friend + particle + ' ' + goal + '까지 데려다줘!'));
   render();
 }
 function xy(e){const p=board.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const q=p.matrixTransform(board.getScreenCTM().inverse());return[q.x,q.y];}
