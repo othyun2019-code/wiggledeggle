@@ -707,7 +707,7 @@ function shapeScene(index) {
   return theme.scenes[(stage + index) % theme.scenes.length];
 }
 const shapeDisplayControls = [
-  [$('#shapeShowText'), '.shape-instruction-text'],
+  [$('#shapeShowText'), '.shape-instruction-text[data-guide]'],
   [$('#shapeShowPictures'), '.shape-picture-instruction']
 ];
 function fitShapeInstruction() {
@@ -745,6 +745,7 @@ function paintShapeInstruction() {
   const [character, goal, instruction] = shapeScene(route);
   const instructionText = document.createElement('span');
   instructionText.className = 'shape-instruction-text';
+  instructionText.dataset.guide = '';
   instructionText.textContent = instruction;
   const pictures = document.createElement('span');
   pictures.className = 'shape-picture-instruction';
@@ -807,7 +808,11 @@ function advance(q){if(done)return;const r=lineRoutes[route],a=r.p[seg],b=r.p[se
  const halfTrack = lineWidth(shapeTrackWidth) / 2;
  if(dist(q,nearest)>halfTrack+accuracy.margin || u<t-0.13 || (u-t)*L>accuracy.step)return;
  t=Math.max(t,u);if(t>.96 && dist(q,b)<=Math.min(halfTrack+accuracy.margin,accuracy.arrival)){if(seg<r.p.length-2){seg++;t=0}else{finish();return}}const p=pos();const line=$('#trail');if(line)line.setAttribute('d',trail(r,seg,t));if(token)token.setAttribute('transform',`translate(${p[0]} ${p[1]})`)}
-function finish(){const s=stages[stage];drag=null;last=null;if(route<s.routes.length-1){route++;seg=0;t=0;draw();paintShapeInstruction()}else{done=true;draw();$('#message').textContent=([3,4,8].includes(s.cat))?'우와! 반짝이는 모양 길이 완성됐어! ✨':'우와! 친구가 도착했어! ✨';$('#next').hidden=false;window.celebrateAdventure('shape')}}
+function finish(){const s=stages[stage];drag=null;last=null;if(route<s.routes.length-1){route++;seg=0;t=0;draw();paintShapeInstruction()}else{done=true;draw();const completion = document.createElement('span');
+ completion.className = 'shape-instruction-text';
+ completion.textContent = [3,4,8].includes(s.cat) ? '우와! 반짝이는 모양 길이 완성됐어! ✨' : '우와! 친구가 도착했어! ✨';
+ $('#message').replaceChildren(completion);
+ fitShapeInstruction();$('#next').hidden=false;window.celebrateAdventure('shape')}}
 svg.addEventListener('pointerdown',e=>{if(done||drag!==null)return;const q=xy(e);if(dist(q,pos())>38)return;e.preventDefault();drag=e.pointerId;last=q;if(token)token.classList.add('carriedFriend');window.adventurePickup();svg.setPointerCapture(e.pointerId)});svg.addEventListener('pointermove',e=>{if(drag!==e.pointerId)return;e.preventDefault();const q=xy(e),prev=last||q,n=Math.max(1,Math.ceil(dist(prev,q)/2));for(let i=1;i<=n&&drag!==null;i++)advance([prev[0]+(q[0]-prev[0])*i/n,prev[1]+(q[1]-prev[1])*i/n]);last=q});for(const ev of ['pointerup','pointercancel','lostpointercapture'])svg.addEventListener(ev,e=>{if(drag===e.pointerId){drag=null;last=null;if(token)token.classList.remove('carriedFriend')}});
 shapeThemeSelect.addEventListener('change',()=>{updateShapeTheme();start(stage);});
 updateShapeTheme();
