@@ -48,6 +48,17 @@ a.home { text-align:center; text-decoration:none; display:grid; place-items:cent
 .play { min-width:0; display:grid; grid-template-rows:auto 1fr; gap:8px; }
 .guide { --guide-size:clamp(24px,3vw,38px); display:grid; place-items:center; font-size:var(--guide-size); min-height:calc(var(--guide-size) * 1.2 + 18px); padding:8px 12px; border:1px solid var(--line); border-radius:14px; background:white; box-shadow:0 2px 0 #bddef080; text-align:center; font-weight:900; line-height:1.2; }
 @media (min-width:700px) and (min-height:491px) { .guide { --guide-size:clamp(46px,5.2vw,66px); } }
+.guide { grid-template-columns:minmax(0,1fr) auto; column-gap:12px; }
+.guide:has(#listen-question[hidden]) { grid-template-columns:1fr; }
+#scene-caption { font-size:clamp(17px,2.65vw,34px); overflow-wrap:anywhere; }
+#listen-question { white-space:nowrap; color:var(--blue); font-size:clamp(13px,1.6vw,17px); }
+#listen-status:empty { display:none; }
+#listen-status { grid-column:1 / -1; font-size:13px; }
+#listen-speed { width:100%; }
+@media (max-width:480px) {
+  .guide { column-gap:6px; }
+  #listen-question { padding-inline:7px; }
+}
 .board { display:grid; align-content:center; gap:12px; padding:clamp(10px,2vw,22px); background:#f5fbff; border:1px solid var(--line); border-radius:18px; }
 .scene { display:grid; gap:8px; padding-bottom:8px; overflow:hidden; border:1px solid var(--line); border-radius:14px; background:#eef6fc; text-align:center; }
 .scene-photo { display:block; width:100%; height:clamp(176px,34vh,360px); object-fit:contain; object-position:center; }
@@ -101,12 +112,15 @@ dialog input { width:20px; height:20px; accent-color:var(--blue); }
     </footer>
   </aside>
   <section class="play" aria-label="상황 고르고 생각하기">
-    <p class="guide" id="guide">어떻게 해볼까요?</p>
+    <div class="guide" id="guide">
+      <p id="scene-caption" aria-live="polite"></p>
+      <button id="listen-question" type="button">🔊 문제 듣기</button>
+      <p id="listen-status" role="status"></p>
+    </div>
     <div class="board">
       <figure class="scene" id="scene" aria-labelledby="scene-caption">
         <img class="scene-photo" id="scene-photo" alt="" decoding="async">
         <div class="scene-photo-tile" id="scene-photo-tile" aria-hidden="true" hidden></div>
-        <figcaption id="scene-caption" aria-live="polite"></figcaption>
       </figure>
       <div class="choices" id="choices" role="group" aria-label="내가 하고 싶은 행동"></div>
       <div id="result" class="result" role="status" hidden><strong id="result-title"></strong><p id="result-text"></p></div>
@@ -117,6 +131,9 @@ dialog input { width:20px; height:20px; accent-color:var(--blue); }
 <dialog id="settings" aria-labelledby="settings-title">
   <div class="dialog-head"><h2 id="settings-title">설정</h2><form method="dialog"><button>닫기 ×</button></form></div>
   <label><input type="checkbox" id="sound-enabled" checked> 칭찬 효과음</label>
+  <label><input type="checkbox" id="listen-enabled" checked> 문제 듣기 버튼 표시</label>
+  <label for="listen-speed">읽는 속도 <output id="listen-speed-value" for="listen-speed">0.8배</output></label>
+  <input type="range" id="listen-speed" min="60" max="120" step="10" value="80">
 </dialog>
 <dialog id="sticker-book" aria-labelledby="stickers-title">
   <div class="dialog-head"><h2 id="stickers-title">오늘의 칭찬 스티커</h2><form method="dialog"><button>닫기 ×</button></form></div>
@@ -207,6 +224,8 @@ function updateStickers() {
   }));
 }
 function setScene(next,focus = false) {
+  stopReading();
+  $('listen-status').textContent = '';
   index = next;
   selected = -1;
   render();
@@ -274,6 +293,53 @@ $('prev').onclick = () => setScene((index+scenes.length-1)%scenes.length);
 $('next').onclick = () => setScene((index+1)%scenes.length);
 $('settings-open').onclick = () => $('settings').showModal();
 $('sticker-quick').onclick = () => { updateStickers(); $('sticker-book').showModal(); };
+let reading = null;
+const listening = $('listen-enabled'), speed = $('listen-speed');
+function stopReading() {
+  if (!reading) return;
+  reading = null;
+  window.speechSynthesis?.cancel();
+}
+function readQuestion() {
+  const status = $('listen-status');
+  status.textContent = '';
+  if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) {
+    status.textContent = '이 브라우저에서는 문제를 읽어줄 수 없어요.';
+    return;
+  }
+  stopReading();
+  const utterance = new SpeechSynthesisUtterance(scenes[index].situation);
+  utterance.lang = 'ko-KR';
+  utterance.rate = speed.valueAsNumber / 100;
+  const voices = window.speechSynthesis.getVoices();
+  const voice = voices.find(voice => /^ko(?:[-_]|$)/i.test(voice.lang) && voice.default)
+    || voices.find(voice => /^ko(?:[-_]|$)/i.test(voice.lang));
+  if (voice) utterance.voice = voice;
+  utterance.onend = () => { if (reading === utterance) reading = null; };
+  utterance.onerror = () => {
+    if (reading !== utterance) return;
+    reading = null;
+    status.textContent = '문제를 읽지 못했어요. 기기의 한국어 음성 설정을 확인해 주세요.';
+  };
+  reading = utterance;
+  try { window.speechSynthesis.speak(utterance); } catch { utterance.onerror(); }
+}
+function updateListening() {
+  $('listen-question').hidden = !listening.checked;
+  if (!listening.checked) { stopReading(); $('listen-status').textContent = ''; }
+}
+function updateReadSpeed() {
+  $('listen-speed-value').value = (speed.valueAsNumber / 100).toFixed(1) + '배';
+}
+listening.checked = read('listen-enabled') !== false;
+const savedSpeed = read('listen-speed');
+if (Number.isFinite(savedSpeed)) speed.value = savedSpeed;
+listening.onchange = () => { save('listen-enabled',listening.checked); updateListening(); };
+speed.oninput = () => { save('listen-speed',speed.valueAsNumber); updateReadSpeed(); };
+$('listen-question').onclick = readQuestion;
+window.addEventListener('pagehide',stopReading);
+updateListening();
+updateReadSpeed();
 $('sound-enabled').checked = read('sound') !== false;
 $('sound-enabled').onchange = () => save('sound',sound());
 document.querySelectorAll('.home-link').forEach(link => link.addEventListener('click',() => {
