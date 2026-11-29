@@ -48,7 +48,11 @@ h1 img { display:block; width:min(145px,90%); height:auto; }
 #letters { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:5px; }
 #letters button { font-size:clamp(20px,2.6vw,28px); line-height:1; }
 .play { grid-area:1 / 2 / 5 / 3; display:grid; grid-template-rows:auto minmax(0,1fr) auto; gap:6px; min-height:0; min-width:0; }
-#guide { margin:0; padding:8px; border:1px solid var(--line); border-radius:14px; background:#fff; text-align:center; font-size:clamp(18px,3.6vw,46px); font-weight:900; line-height:1.2; }
+.guide-panel { display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:4px 10px; padding:8px; border:1px solid var(--line); border-radius:14px; background:#fff; text-align:center; }
+#guide { margin:0; font-size:clamp(18px,3.6vw,46px); font-weight:900; line-height:1.2; }
+#listen { display:inline-flex; align-items:center; gap:4px; padding:4px 9px; color:var(--blue); white-space:nowrap; font-size:14px; }
+#soundStatus { flex-basis:100%; margin:0; font-size:13px; }
+#soundStatus:empty { display:none; }
 .canvas { display:grid; place-items:center; position:relative; min-height:0; border:1px solid var(--line); border-radius:18px; background:#f5fbff; overflow:hidden; container-type:size; }
 #board { display:block; width:100%; height:100%; touch-action:none; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; }
 #board * { pointer-events:none; }
@@ -82,7 +86,9 @@ summary { cursor:pointer; font-weight:700; padding:8px 0; }
 @media (orientation:landscape) and (max-height:490px) {
   h1 img { width:min(95px,85%); }
   h1 a { min-height:32px; }
-  #guide { font-size:clamp(16px,3vw,25px); padding:5px; }
+  #guide { font-size:clamp(16px,3vw,25px); }
+  .guide-panel { padding:4px; }
+  #listen { min-height:44px; font-size:13px; }
   footer { grid-template-columns:repeat(2,minmax(0,1fr)); }
 }
 </style>
@@ -103,7 +109,11 @@ summary { cursor:pointer; font-weight:700; padding:8px 0; }
     <div id="letters" role="group" aria-label="글자 선택"></div>
   </div>
   <section class="play" aria-label="따라 쓰기 놀이">
-    <p id="guide" aria-live="polite"></p>
+    <div class="guide-panel">
+      <p id="guide" aria-live="polite"></p>
+      <button id="listen" type="button"><span aria-hidden="true">🔊</span> 소리 듣기</button>
+      <p id="soundStatus" role="status"></p>
+    </div>
     <div class="canvas"><svg id="board" viewBox="0 0 300 300" role="img" aria-label="별을 움직이며 글자를 따라 쓰는 놀이판"></svg></div>
     <div class="actions">
       <button id="demo" type="button">먼저 보여줘</button>
@@ -163,6 +173,11 @@ const groups = {
 function fitLetter(paths, x, y, width, height) {
   return paths.map(path => path.map(([a,b]) => [x + a * width / 100, y + b * height / 100]));
 }
+const readings = {
+  ㄱ:'기역', ㄴ:'니은', ㄷ:'디귿', ㄹ:'리을', ㅁ:'미음', ㅂ:'비읍', ㅅ:'시옷',
+  ㅇ:'이응', ㅈ:'지읒', ㅊ:'치읓', ㅋ:'키읔', ㅌ:'티읕', ㅍ:'피읖', ㅎ:'히읗',
+  ㅏ:'아', ㅑ:'야', ㅓ:'어', ㅕ:'여', ㅗ:'오', ㅛ:'요', ㅜ:'우', ㅠ:'유', ㅡ:'으', ㅣ:'이'
+};
 const patterns = { ...C, ...V };
 groups.syllables.forEach((value,index) => {
   patterns[value] = [
@@ -201,6 +216,39 @@ function paintStickerBook() {
 }
 let group = 'consonants', letter = groups[group][0], paths = [], samples = [];
 let stroke = 0, progress = 0, active = null, last = null, demoFrame = null;
+let currentUtterance = null;
+function pronunciation() { return readings[letter] || letter; }
+function guideName() { return readings[letter] ? letter + ' ' + pronunciation() : letter; }
+function cancelReading() {
+  if (!currentUtterance) return;
+  currentUtterance = null;
+  window.speechSynthesis.cancel();
+}
+function playReading() {
+  const status = $('soundStatus');
+  status.textContent = '';
+  if (!('speechSynthesis' in window) || !('SpeechSynthesisUtterance' in window)) {
+    status.textContent = '이 브라우저에서는 글자 소리를 들을 수 없어요.';
+    return;
+  }
+  cancelReading();
+  const speech = new SpeechSynthesisUtterance(pronunciation());
+  speech.lang = 'ko-KR';
+  speech.rate = 0.85;
+  const voices = window.speechSynthesis.getVoices();
+  const korean = voices.find(voice => voice.lang.toLowerCase() === 'ko-kr') ||
+    voices.find(voice => /^ko[-_]/i.test(voice.lang));
+  if (korean) speech.voice = korean;
+  currentUtterance = speech;
+  speech.onend = () => { if (currentUtterance === speech) currentUtterance = null; };
+  speech.onerror = () => {
+    if (currentUtterance !== speech) return;
+    currentUtterance = null;
+    status.textContent = '소리가 재생되지 않았어요. 기기의 한국어 음성 설정을 확인해 주세요.';
+  };
+  try { window.speechSynthesis.speak(speech); }
+  catch { speech.onerror(); }
+}
 const distance = (a,b) => Math.hypot(a[0]-b[0], a[1]-b[1]);
 function sample(points) {
   const result = [points[0]];
@@ -251,8 +299,8 @@ function drawGuide(currentStroke, currentProgress) {
 function paint() {
   drawGuide(stroke,progress);
   $('guide').textContent = stroke < paths.length
-    ? letter + ' · ' + (stroke+1) + '번째 획 / ' + paths.length + '획'
-    : letter + ' 완성!';
+    ? guideName() + ' · ' + (stroke+1) + '번째 획 / ' + paths.length + '획'
+    : guideName() + ' 완성!';
 }
 function stopDemo() {
   if (demoFrame !== null) cancelAnimationFrame(demoFrame);
@@ -270,7 +318,10 @@ function pick(value) {
   if ($('congrats').open) $('congrats').close();
   stopDemo();
   stopDrag();
+  cancelReading();
+  $('soundStatus').textContent = '';
   letter = value;
+  $('listen').setAttribute('aria-label', pronunciation() + ' 소리 듣기');
   stroke = progress = 0;
   const scale = 2.55 * $('letterSize').valueAsNumber / 100;
   paths = patterns[letter].map(path => path.map(([x,y])=>[150+(x-50)*scale,150+(y-50)*scale]));
@@ -382,7 +433,7 @@ function showDemo() {
     const points = samples[index], duration = Math.max(550,points.length*22);
     const elapsed = now-startTime;
     const progress = Math.min(points.length-1,Math.floor(elapsed/duration*(points.length-1)));
-    $('guide').textContent = letter + ' · ' + (index+1) + '번째 획을 보여줘요';
+    $('guide').textContent = guideName() + ' · ' + (index+1) + '번째 획을 보여줘요';
     drawGuide(index,progress);
     if (elapsed >= duration+220) {
       index++;
@@ -407,6 +458,8 @@ $('menuToggle').onclick = () => {
   $('menuToggle').textContent = expanded ? '메뉴 접기 ▴' : '메뉴 펼치기 ▾';
 };
 $('demo').onclick = showDemo;
+$('listen').onclick = playReading;
+window.addEventListener('pagehide',cancelReading);
 for (const id of ['again','repeatLetter']) $(id).onclick = () => pick(letter);
 for (const id of ['next','nextLetter']) $(id).onclick = nextLetter;
 $('settingsOpen').onclick = () => { stopDrag(); stopDemo(); paint(); $('settings').showModal(); };
