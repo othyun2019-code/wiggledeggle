@@ -633,7 +633,7 @@ function paintTrail() {
   trail.setAttribute('d', data);
 }
 function line(a,b,color,width){add('line',{x1:a[0],y1:a[1],x2:b[0],y2:b[1],stroke:color,'stroke-width':width,'stroke-linecap':'round'});}
-function render(){board.replaceChildren();const [a,b,,bg,c,decor]=m.theme;board.style.background='radial-gradient(ellipse at 50% 35%, #ffffff55, transparent 65%), '+bg;for(const p of [[12,18],[342,21],[15,282],[343,282]])add('text',{x:p[0],y:p[1],'font-size':18,'text-anchor':'middle','dominant-baseline':'central',opacity:.68},decor);
+function render(){board.replaceChildren();const [a,b,,bg,c]=m.theme;board.style.background='radial-gradient(ellipse at 50% 35%, #ffffff55, transparent 65%), '+bg;
 for(const [u,v] of m.edges)line(m.nodes[u],m.nodes[v],c,pathWidth()+5);
 for(const [u,v] of m.edges)line(m.nodes[u],m.nodes[v],'#fffaf1',pathWidth()-2);
 trail = add('path', {
