@@ -216,7 +216,7 @@ body{background:#ddf1fc}
 @media(max-width:539px) and (orientation:portrait){#tabs button{flex-direction:column;gap:1px;min-height:37px}.catSymbol{width:15px;height:15px;flex-basis:15px}}
 html[data-motion="off"] .friendFace,html[data-motion="off"] #happyConfetti i,html[data-motion="off"] #happyStickerArt,html[data-motion="off"] .happyCard,html[data-motion="off"] .spark{animation:none!important;transition:none!important;transform:none!important}
 @media(prefers-reduced-motion:reduce){.friendFace,#happyConfetti i,#happyStickerArt,.happyCard,.spark{animation:none!important;transition:none!important;transform:none!important}}
-@media(max-width:699px) and (orientation:portrait),(max-width:539px){main>.modebar{grid-template-columns:repeat(2,minmax(0,1fr))}#stickerOpen,#helpOpen{grid-column:auto}}
+@media(max-width:699px) and (orientation:portrait),(max-width:539px){main>.modebar{grid-template-columns:repeat(2,minmax(0,1fr))}main>.modebar #stickerOpen{grid-column:1/-1}#helpOpen{grid-column:auto}}
 /* 위글디글 모양 모험 */
 :root {
   --wiggle-blue: #2149d8;
