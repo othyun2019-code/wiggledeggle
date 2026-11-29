@@ -262,6 +262,9 @@ main .settingsFooter #helpOpen, main .settingsFooter .maze-home {
 }
 main .settingsFooter { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
 main .settingsFooter #helpOpen { grid-column: auto; }
+@media (min-width: 700px) and (min-height: 491px) {
+  main .settingsFooter { grid-template-columns: minmax(0, 1fr); }
+}
 #mazeControls { display: block; padding: 0; border: 0; background: transparent; }
 #mazeOptions .actions { display: grid; grid-template-columns: minmax(0, 1fr); gap: 5px; }
 #mazeDifficultyLabel, #mazeThemeLabel { font-size: 14px; font-weight: 800; }
