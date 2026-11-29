@@ -570,6 +570,16 @@ main .settingsFooter #helpOpen {
   border: 0;
   background: transparent;
 }
+@media (max-width: 699px) and (orientation: portrait),
+       (max-width: 539px),
+       (orientation: landscape) and (max-height: 490px) {
+  main > .modebar #stickerOpen {
+    grid-column: 1 / -1;
+    justify-self: stretch;
+    width: 100%;
+    max-width: none;
+  }
+}
 #shapeMenuToggle {
   width: 100%;
   min-height: 44px;
