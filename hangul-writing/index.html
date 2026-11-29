@@ -1,0 +1,419 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>한글 자음·모음 쓰기 | 위글디글</title>
+<style>
+@font-face {
+  font-family: 'Paperlogy';
+  src: url('https://cdn.jsdelivr.net/gh/fonts-archive/Paperlogy@d73efc3cd471a7faf198f39b1783b14da13dd7c4/Paperlogy-9Black.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Paperlogy';
+  src: url('https://cdn.jsdelivr.net/gh/fonts-archive/Paperlogy@d73efc3cd471a7faf198f39b1783b14da13dd7c4/Paperlogy-4Regular.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 400 600;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Paperlogy';
+  src: url('https://cdn.jsdelivr.net/gh/fonts-archive/Paperlogy@d73efc3cd471a7faf198f39b1783b14da13dd7c4/Paperlogy-7Bold.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 650 800;
+  font-display: swap;
+}
+:root { --sky:#ddf1fc; --ink:#172b4d; --blue:#2149d8; --line:#bdd9eb; font-family:Paperlogy,system-ui,sans-serif; color:var(--ink); }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--sky); }
+button, input { font:inherit; }
+button, .home { display:grid; place-items:center; min-height:44px; padding:6px; border:1px solid var(--line); border-radius:12px; background:white; color:var(--ink); text-align:center; text-decoration:none; font-weight:700; touch-action:manipulation; cursor:pointer; }
+button[aria-pressed="true"], .primary { background:var(--blue); border-color:var(--blue); color:white; }
+button:focus-visible, a:focus-visible { outline:3px solid var(--blue); outline-offset:2px; }
+[hidden] { display:none!important; }
+main { display:grid; gap:8px; grid-template-columns:minmax(170px, min(25vw, 245px)) minmax(0,1fr); grid-template-rows:auto auto minmax(0,1fr) auto; max-width:1440px; height:100vh; height:100dvh; margin:auto; padding:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left)); }
+h1 { grid-area:1 / 1; margin:0; text-align:center; font-size:clamp(17px,2.4vw,25px); line-height:1.2; font-weight:900; }
+h1 a { display:grid; min-height:44px; place-items:center; }
+h1 img { display:block; width:min(145px,90%); height:auto; }
+.quick { grid-area:2 / 1; display:grid; gap:6px; }
+#stickerOpen { background:#ffe39b; border-color:#dfb855; color:#513716; }
+#stickerCount { font-size:27px; font-weight:900; }
+#letterMenu { grid-area:3 / 1; display:grid; align-content:start; gap:6px; min-height:0; overflow:auto; padding:2px; }
+.tabs, .actions { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; }
+#letters { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:5px; }
+#letters button { font-size:clamp(20px,2.6vw,28px); line-height:1; }
+.play { grid-area:1 / 2 / 5 / 3; display:grid; grid-template-rows:auto minmax(0,1fr) auto; gap:6px; min-height:0; min-width:0; }
+#guide { margin:0; padding:8px; border:1px solid var(--line); border-radius:14px; background:#fff; text-align:center; font-size:clamp(18px,3.6vw,46px); font-weight:900; line-height:1.2; }
+.canvas { display:grid; place-items:center; position:relative; min-height:0; border:1px solid var(--line); border-radius:18px; background:#f5fbff; overflow:hidden; container-type:size; }
+#board { display:block; width:100%; height:100%; touch-action:none; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; }
+#board * { pointer-events:none; }
+@supports (width:1cqh) { #board { width:min(100cqw,100cqh); height:min(100cqh,100cqw); } }
+footer { grid-area:4 / 1; display:grid; gap:6px; }
+.play > .actions { grid-template-columns:repeat(3,minmax(0,1fr)); }
+dialog { width:min(92vw,470px); max-height:90dvh; overflow:auto; padding:16px; border:1px solid var(--line); border-radius:18px; background:#fffefa; color:var(--ink); }
+dialog::backdrop { background:#18264272; }
+.dialog-head { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:12px; }
+dialog h2 { font-size:23px; margin:0; }
+.settings { display:grid; gap:5px; }
+.settings label { display:flex; justify-content:space-between; gap:8px; font-weight:700; }
+.settings input { width:100%; min-height:44px; margin:0; accent-color:var(--blue); }
+details { margin-top:10px; padding:8px; background:#eef6fc; border-radius:10px; }
+summary { cursor:pointer; font-weight:700; padding:8px 0; }
+#stickers { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:6px; margin:10px 0; }
+#stickers span { display:grid; place-items:center; aspect-ratio:1; border-radius:10px; background:#fff0c3; font-size:clamp(17px,5vw,34px); }
+#stickers span.empty { background:#f4f1e8; color:#958d7d; }
+.sticker-nav { display:grid; grid-template-columns:1fr 1fr 1fr; align-items:center; gap:6px; text-align:center; }
+#congrats { text-align:center; }
+#congrats p { margin:10px 0; }
+@media (max-width:699px) and (orientation:portrait), (max-width:539px) {
+  main { display:flex; flex-direction:column; min-height:100vh; min-height:100dvh; height:auto; }
+  .quick { grid-template-columns:1fr 1fr; }
+  #letterMenu { overflow:visible; }
+  #letters { grid-template-columns:repeat(7,minmax(0,1fr)); }
+  #letters button { padding:3px; }
+  .play { grid-template-rows:auto minmax(235px,1fr) auto; flex:1; }
+  footer { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+@media (orientation:landscape) and (max-height:490px) {
+  h1 img { width:min(95px,85%); }
+  h1 a { min-height:32px; }
+  #guide { font-size:clamp(16px,3vw,25px); padding:5px; }
+  footer { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+</style>
+</head>
+<body>
+<main>
+  <h1><a class="brand-home" href="https://wiggledeggle.imweb.me/" target="_top" aria-label="위글디글 홈"><img src="https://othyun2019-code.github.io/wiggledeggle/shape-adventure/wiggle-deggle-logo.png" alt="위글디글" draggable="false"></a>한글 자음·모음 쓰기</h1>
+  <div class="quick">
+    <button id="stickerOpen" type="button"><span>칭찬 스티커</span><strong id="stickerCount">0개</strong></button>
+    <button id="menuToggle" type="button" aria-expanded="true" aria-controls="letterMenu">메뉴 접기 ▴</button>
+  </div>
+  <div id="letterMenu">
+    <div class="tabs" role="group" aria-label="자음 또는 모음 선택">
+      <button id="chooseC" type="button" aria-pressed="true">자음</button>
+      <button id="chooseV" type="button" aria-pressed="false">모음</button>
+    </div>
+    <div id="letters" role="group" aria-label="글자 선택"></div>
+  </div>
+  <section class="play" aria-label="따라 쓰기 놀이">
+    <p id="guide" aria-live="polite"></p>
+    <div class="canvas"><svg id="board" viewBox="0 0 300 300" role="img" aria-label="별을 움직이며 글자를 따라 쓰는 놀이판"></svg></div>
+    <div class="actions">
+      <button id="demo" type="button">먼저 보여줘</button>
+      <button id="again" type="button">다시 쓰기</button>
+      <button id="next" type="button">다음 글자 →</button>
+    </div>
+  </section>
+  <footer>
+    <a class="home brand-home" href="https://wiggledeggle.imweb.me/" target="_top">홈</a>
+    <button id="settingsOpen" type="button">설정</button>
+  </footer>
+</main>
+<dialog id="settings" aria-labelledby="settingsTitle">
+  <div class="dialog-head"><h2 id="settingsTitle">설정</h2><form method="dialog"><button>닫기 ×</button></form></div>
+  <div class="settings">
+    <label for="letterSize">글자 크기 <output id="sizeValue" for="letterSize">100%</output></label>
+    <input id="letterSize" type="range" min="55" max="100" step="5" value="100">
+    <label for="lineWidth">선 굵기 <output id="widthValue" for="lineWidth">100%</output></label>
+    <input id="lineWidth" type="range" min="65" max="145" step="5" value="100">
+  </div>
+  <details><summary>놀이 팁</summary><p>글자를 고른 뒤 ‘먼저 보여줘’를 눌러 별이 움직이는 방향을 살펴보세요. 별을 움직이다 손을 떼어도 같은 자리에서 이어갈 수 있어요.</p></details>
+</dialog>
+<dialog id="stickerBook" aria-labelledby="stickerTitle">
+  <div class="dialog-head"><h2 id="stickerTitle">오늘의 칭찬 스티커</h2><form method="dialog"><button>닫기 ×</button></form></div>
+  <div id="stickers"></div>
+  <div class="sticker-nav"><button id="prevPage" type="button">‹ 이전</button><span id="pages"></span><button id="nextPage" type="button">다음 ›</button></div>
+</dialog>
+<dialog id="congrats" aria-labelledby="congratsTitle">
+  <h2 id="congratsTitle">잘했어요!</h2>
+  <p id="congratsMessage"></p>
+  <div class="actions"><button id="repeatLetter" type="button">한 번 더</button><button id="nextLetter" class="primary" type="button">다음 글자 →</button></div>
+</dialog>
+<script>
+(() => {
+'use strict';
+const $ = id => document.getElementById(id);
+const svg = $('board'), ns = 'http://www.w3.org/2000/svg';
+const circle=(cx=50,cy=50,rx=34,ry=34)=>Array.from({length:33},(_,i)=>[cx-rx*Math.sin(i*Math.PI/16),cy-ry*Math.cos(i*Math.PI/16)]);
+const C={
+'ㄱ':[[[12,16],[88,16],[88,84]]], 'ㄴ':[[[12,16],[12,84],[88,84]]],
+'ㄷ':[[[12,16],[88,16]],[[12,16],[12,84],[88,84]]], 'ㄹ':[[[12,12],[88,12],[88,50]],[[12,50],[88,50]],[[12,50],[12,88],[88,88]]],
+'ㅁ':[[[12,16],[12,84]],[[12,16],[88,16],[88,84]],[[12,84],[88,84]]],
+'ㅂ':[[[12,12],[12,88]],[[88,12],[88,88]],[[12,48],[88,48]],[[12,88],[88,88]]],
+'ㅅ':[[[50,12],[43,40],[12,88]],[[49,39],[88,88]]], 'ㅇ':[circle()],
+'ㅈ':[[[12,16],[86,16],[48,55],[12,88]],[[49,52],[88,88]]],
+'ㅊ':[[[35,8],[65,8]],[[12,29],[86,29],[48,61],[12,92]],[[49,59],[88,92]]],
+'ㅋ':[[[12,16],[88,16],[88,84]],[[12,50],[88,50]]], 'ㅌ':[[[12,12],[88,12]],[[12,50],[88,50]],[[12,12],[12,88],[88,88]]],
+'ㅍ':[[[8,15],[92,15]],[[30,15],[30,85]],[[70,15],[70,85]],[[8,85],[92,85]]],
+'ㅎ':[[[32,9],[68,9]],[[10,28],[90,28]],circle(50,65,32,25)]};
+const V={ 'ㅏ':[[[35,7],[35,93]],[[35,50],[87,50]]], 'ㅑ':[[[35,7],[35,93]],[[35,34],[87,34]],[[35,66],[87,66]]], 'ㅓ':[[[10,50],[65,50]],[[65,7],[65,93]]], 'ㅕ':[[[10,34],[65,34]],[[10,66],[65,66]],[[65,7],[65,93]]], 'ㅣ':[[[50,7],[50,93]]], 'ㅡ':[[[7,50],[93,50]]], 'ㅗ':[[[50,10],[50,68]],[[7,68],[93,68]]], 'ㅛ':[[[33,10],[33,68]],[[67,10],[67,68]],[[7,68],[93,68]]], 'ㅜ':[[[7,32],[93,32]],[[50,32],[50,90]]], 'ㅠ':[[[7,32],[93,32]],[[33,32],[33,90]],[[67,32],[67,90]]],
+'ㅐ':[[[16,7],[16,93]],[[16,50],[76,50]],[[76,7],[76,93]]], 'ㅒ':[[[16,7],[16,93]],[[16,34],[76,34]],[[16,66],[76,66]],[[76,7],[76,93]]], 'ㅔ':[[[5,50],[47,50]],[[47,7],[47,93]],[[86,7],[86,93]]], 'ㅖ':[[[5,34],[47,34]],[[5,66],[47,66]],[[47,7],[47,93]],[[86,7],[86,93]]]};
+const groups = { consonants: [...'ㄱㄴㄷㄹㅁㅂㅅㅇㅈㅊㅋㅌㅍㅎ'], vowels: [...'ㅏㅑㅓㅕㅗㅛㅜㅠㅡㅣ'] };
+const patterns = { ...C, ...V };
+const stickerArt = ['⭐','🐰','🚗','🦋','🍓','🌈','🐢','🎈','🐻','🍀','🚀','🌙','🐝','🍎','🌻','🎁'];
+const storeKey = 'wiggledeggle-hangul-writing';
+const today = () => new Date().toLocaleDateString('sv-SE');
+function read(key) { try { return JSON.parse(localStorage.getItem(storeKey + key)); } catch { return null; } }
+function save(key, value) { try { localStorage.setItem(storeKey + key, JSON.stringify(value)); } catch {} }
+let stickers = read('-stickers'), page = 0;
+function dailyCount() {
+  const saved = read('-stickers');
+  if (saved?.day === today() && Number.isSafeInteger(saved.count) && saved.count >= 0 &&
+      (stickers?.day !== saved.day || saved.count > stickers.count)) stickers = saved;
+  if (stickers?.day !== today() || !Number.isSafeInteger(stickers.count) || stickers.count < 0) stickers = { day: today(), count: 0 };
+  return stickers.count;
+}
+function updateStickerCount() { $('stickerCount').textContent = dailyCount() + '개'; }
+function paintStickerBook() {
+  const count = dailyCount(), pageCount = Math.max(1, Math.ceil(count / 10));
+  page = Math.max(0, Math.min(page, pageCount - 1));
+  $('stickers').replaceChildren(...Array.from({length:10}, (_, i) => {
+    const number = page * 10 + i;
+    const tile = document.createElement('span');
+    tile.className = number < count ? '' : 'empty';
+    tile.textContent = number < count ? stickerArt[number % stickerArt.length] : '☆';
+    return tile;
+  }));
+  $('pages').textContent = (page + 1) + ' / ' + pageCount;
+  $('prevPage').disabled = page === 0;
+  $('nextPage').disabled = page === pageCount - 1;
+  updateStickerCount();
+}
+let group = 'consonants', letter = groups[group][0], paths = [], samples = [];
+let stroke = 0, progress = 0, active = null, last = null, demoFrame = null;
+const distance = (a,b) => Math.hypot(a[0]-b[0], a[1]-b[1]);
+function sample(points) {
+  const result = [points[0]];
+  for (let i=1; i<points.length; i++) {
+    const a = points[i-1], b = points[i], steps = Math.ceil(distance(a,b)/4);
+    for (let j=1; j<=steps; j++) {
+      result.push([a[0]+(b[0]-a[0])*j/steps, a[1]+(b[1]-a[1])*j/steps]);
+    }
+  }
+  return result;
+}
+function element(tag, attrs, content) {
+  const item = document.createElementNS(ns, tag);
+  for (const [key,value] of Object.entries(attrs)) item.setAttribute(key,value);
+  if (content !== undefined) item.textContent = content;
+  svg.append(item);
+}
+function drawLine(points, color, width, dash) {
+  if (points.length < 2) return;
+  const attrs = {d:points.map(([x,y],i)=>(i?'L':'M')+x+' '+y).join(' '),
+    fill:'none', stroke:color, 'stroke-width':width, 'stroke-linecap':'round', 'stroke-linejoin':'round'};
+  if (dash) attrs['stroke-dasharray'] = dash;
+  element('path', attrs);
+}
+function drawStar(point) {
+  const [x,y] = point;
+  element('circle',{cx:x,cy:y,r:16,fill:'#ffe39b',stroke:'#ca9b39','stroke-width':2});
+  element('text',{x,y:y+1,'text-anchor':'middle','dominant-baseline':'central','font-size':18,fill:'#6b4b11'},'★');
+}
+function drawGuide(currentStroke, currentProgress) {
+  svg.replaceChildren();
+  const width = $('lineWidth').valueAsNumber / 100;
+  paths.forEach((path,i)=>drawLine(path,i<currentStroke?'#2149d8':'#d7e5f3',15*width));
+  if (currentStroke >= paths.length) return;
+  const points = samples[currentStroke], point = points[currentProgress], goal = points.at(-1);
+  drawLine(paths[currentStroke],'#b8d3f1',26*width);
+  drawLine(paths[currentStroke],'#fff',2,'4 7');
+  drawLine(points.slice(0,currentProgress+1),'#2149d8',15*width);
+  element('circle',{cx:goal[0],cy:goal[1],r:7,fill:'#fff',stroke:'#6489bd','stroke-width':2});
+  const ahead = points[Math.min(currentProgress+8,points.length-1)];
+  if (distance(point,ahead)>18) {
+    const angle = Math.atan2(ahead[1]-point[1],ahead[0]-point[0])*180/Math.PI;
+    element('path',{d:'M-6 -5 L1 0 L-6 5',transform:'translate('+ahead.join(' ')+') rotate('+angle+')',
+      fill:'none',stroke:'#2149d8','stroke-width':3,'stroke-linecap':'round','stroke-linejoin':'round'});
+  }
+  drawStar(point);
+}
+function paint() {
+  drawGuide(stroke,progress);
+  $('guide').textContent = stroke < paths.length
+    ? letter + ' · ' + (stroke+1) + '번째 획 / ' + paths.length + '획'
+    : letter + ' 완성!';
+}
+function stopDemo() {
+  if (demoFrame !== null) cancelAnimationFrame(demoFrame);
+  demoFrame = null;
+  $('demo').disabled = false;
+}
+function stopDrag() { active = null; last = null; }
+function updateSelection() {
+  $('chooseC').setAttribute('aria-pressed',String(group === 'consonants'));
+  $('chooseV').setAttribute('aria-pressed',String(group === 'vowels'));
+  for (const button of $('letters').children) button.setAttribute('aria-pressed',String(button.dataset.letter === letter));
+}
+function pick(value) {
+  if ($('congrats').open) $('congrats').close();
+  stopDemo();
+  stopDrag();
+  letter = value;
+  stroke = progress = 0;
+  const scale = 2.55 * $('letterSize').valueAsNumber / 100;
+  paths = patterns[letter].map(path => path.map(([x,y])=>[150+(x-50)*scale,150+(y-50)*scale]));
+  samples = paths.map(sample);
+  updateSelection();
+  paint();
+}
+function selectGroup(nextGroup) {
+  group = nextGroup;
+  $('letters').replaceChildren(...groups[group].map(value => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.dataset.letter = value;
+    button.textContent = value;
+    button.onclick = () => pick(value);
+    return button;
+  }));
+  pick(groups[group][0]);
+}
+function nextLetter() {
+  const choices = groups[group];
+  pick(choices[(choices.indexOf(letter)+1)%choices.length]);
+}
+function completeLetter() {
+  const count = dailyCount()+1;
+  stickers = {day:today(), count};
+  save('-stickers',stickers);
+  updateStickerCount();
+  $('congratsMessage').textContent = letter + ' 완성! 칭찬 스티커를 받았어요.';
+  $('congrats').showModal();
+}
+function move(point) {
+  const points = samples[stroke];
+  let best = progress, nearest = distance(point,points[progress]);
+  for (let i=progress+1; i<=Math.min(progress+8,points.length-1); i++) {
+    const delta = distance(point,points[i]);
+    if (delta < nearest) { nearest = delta; best = i; }
+  }
+  if (nearest > Math.max(13, 20 * $('lineWidth').valueAsNumber / 100) || best === progress) return;
+  progress = best;
+  if (progress === points.length-1) {
+    stroke++;
+    progress = 0;
+    stopDrag();
+    if (stroke === paths.length) completeLetter();
+  }
+  paint();
+}
+function svgPoint(point) {
+  const rect = svg.getBoundingClientRect(), side = Math.min(rect.width,rect.height);
+  if (!side) return null;
+  return [(point.clientX-rect.left-(rect.width-side)/2)*300/side,
+    (point.clientY-rect.top-(rect.height-side)/2)*300/side];
+}
+function begin(point,id) {
+  if (active !== null || demoFrame !== null || stroke >= paths.length) return false;
+  const position = svgPoint(point);
+  if (!position || distance(position,samples[stroke][progress]) > 25) return false;
+  active = id;
+  last = position;
+  return true;
+}
+function updateDrag(point,id) {
+  if (active !== id) return false;
+  const current = svgPoint(point);
+  if (!current) return false;
+  const old = last, steps = Math.max(1,Math.ceil(distance(old,current)/4));
+  for(let i=1;i<=steps && active!==null;i++) {
+    move([old[0]+(current[0]-old[0])*i/steps,old[1]+(current[1]-old[1])*i/steps]);
+  }
+  if (active !== null) last = current;
+  return true;
+}
+const touchEvents = 'ontouchstart' in window;
+function usesPointer(event) { return !touchEvents || event.pointerType !== 'touch'; }
+svg.addEventListener('pointerdown',event => {
+  if (event.button === 0 && usesPointer(event) && begin(event,'p'+event.pointerId)) event.preventDefault();
+});
+window.addEventListener('pointermove',event => {
+  if (usesPointer(event) && updateDrag(event,'p'+event.pointerId)) event.preventDefault();
+});
+for (const type of ['pointerup','pointercancel']) {
+  window.addEventListener(type,event => { if (active === 'p'+event.pointerId) stopDrag(); });
+}
+if (touchEvents) {
+  svg.addEventListener('touchstart',event => {
+    const touch=event.changedTouches[0];
+    if (touch && begin(touch,'t'+touch.identifier)) event.preventDefault();
+  },{passive:false});
+  window.addEventListener('touchmove',event => {
+    for (const touch of Array.from(event.changedTouches)) {
+      if (updateDrag(touch,'t'+touch.identifier)) { event.preventDefault(); break; }
+    }
+  },{passive:false});
+  for (const type of ['touchend','touchcancel']) {
+    window.addEventListener(type,event => {
+      if (Array.from(event.changedTouches).some(touch=>active==='t'+touch.identifier)) stopDrag();
+    });
+  }
+}
+for (const type of ['orientationchange','blur','pagehide']) window.addEventListener(type,stopDrag);
+function showDemo() {
+  stopDrag();
+  stopDemo();
+  $('demo').disabled = true;
+  let index = 0, startTime;
+  function frame(now) {
+    if (startTime === undefined) startTime = now;
+    const points = samples[index], duration = Math.max(550,points.length*22);
+    const elapsed = now-startTime;
+    const progress = Math.min(points.length-1,Math.floor(elapsed/duration*(points.length-1)));
+    $('guide').textContent = letter + ' · ' + (index+1) + '번째 획을 보여줘요';
+    drawGuide(index,progress);
+    if (elapsed >= duration+220) {
+      index++;
+      startTime = undefined;
+      if (index === samples.length) {
+        stopDemo();
+        paint();
+        return;
+      }
+    }
+    demoFrame = requestAnimationFrame(frame);
+  }
+  demoFrame = requestAnimationFrame(frame);
+}
+$('chooseC').onclick = () => selectGroup('consonants');
+$('chooseV').onclick = () => selectGroup('vowels');
+$('menuToggle').onclick = () => {
+  const menu = $('letterMenu'), expanded = menu.hidden;
+  menu.hidden = !expanded;
+  $('menuToggle').setAttribute('aria-expanded',String(expanded));
+  $('menuToggle').textContent = expanded ? '메뉴 접기 ▴' : '메뉴 펼치기 ▾';
+};
+$('demo').onclick = showDemo;
+for (const id of ['again','repeatLetter']) $(id).onclick = () => pick(letter);
+for (const id of ['next','nextLetter']) $(id).onclick = nextLetter;
+$('settingsOpen').onclick = () => { stopDrag(); stopDemo(); paint(); $('settings').showModal(); };
+$('stickerOpen').onclick = () => { stopDrag(); stopDemo(); paint(); page=0; paintStickerBook(); $('stickerBook').showModal(); };
+$('prevPage').onclick = () => { page--; paintStickerBook(); };
+$('nextPage').onclick = () => { page++; paintStickerBook(); };
+for (const [id, output] of [['letterSize','sizeValue'],['lineWidth','widthValue']]) {
+  const input = $(id), saved = read('-'+id);
+  if (Number.isFinite(saved)) input.value = saved;
+  function updateSetting() {
+    $(output).value = input.value + '%';
+    save('-'+id,input.valueAsNumber);
+    if (id === 'letterSize') pick(letter);
+    else paint();
+  }
+  $(output).value = input.value + '%';
+  input.addEventListener('input',updateSetting);
+}
+document.querySelectorAll('.brand-home').forEach(link => link.addEventListener('click',() => {
+  if (window.parent !== window) window.parent.postMessage('wiggledeggle:home','https://wiggledeggle.imweb.me');
+}));
+selectGroup(group);
+updateStickerCount();
+/* HANGUL_TEST */
+})();
+</script>
+</body>
+</html>
