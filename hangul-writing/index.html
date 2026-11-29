@@ -77,9 +77,13 @@ summary { cursor:pointer; font-weight:700; padding:8px 0; }
 #stickers span { display:grid; place-items:center; aspect-ratio:1; border-radius:10px; background:#fff0c3; font-size:clamp(17px,5vw,34px); }
 #stickers span.empty { background:#f4f1e8; color:#958d7d; }
 .sticker-nav { display:grid; grid-template-columns:1fr 1fr 1fr; align-items:center; gap:6px; text-align:center; }
-.completion { min-height:44px; }
-.completion-content { display:flex; justify-content:center; align-items:center; flex-wrap:wrap; gap:4px 12px; }
-#completionMessage { font-size:clamp(17px, 3vw, 23px); font-weight:900; color:var(--blue); }
+.completion { min-height:48px; }
+.completion-content {
+  display:flex; justify-content:center; align-items:center; flex-wrap:wrap;
+  gap:3px 12px; min-height:48px; padding:0 8px;
+  border:1px solid #e8c873; border-radius:12px; background:#fff0c3;
+}
+#completionMessage { font-size:clamp(23px, 4vw, 32px); font-weight:900; color:#513716; }
 #listenAgain { display:inline-flex; align-items:center; gap:4px; min-height:44px; padding:5px 10px; color:var(--blue); }
 @media (max-width:699px) and (orientation:portrait), (max-width:539px) {
   main { display:flex; flex-direction:column; min-height:100vh; min-height:100dvh; height:auto; }
@@ -351,7 +355,7 @@ function drawGuide(currentStroke, currentProgress) {
 }
 function paint() {
   drawGuide(stroke,progress);
-  $('guide').textContent = stroke < paths.length ? guideName() : guideName() + ' 완성!';
+  $('guide').textContent = guideName();
 }
 function stopDemo() {
   if (demoFrame !== null) cancelAnimationFrame(demoFrame);
