@@ -35,17 +35,17 @@ body,h1,p,figure { margin:0; }
 button,a.home { font:inherit; font-weight:700; color:inherit; background:white; border:1px solid var(--line); border-radius:10px; min-height:44px; padding:6px 10px; cursor:pointer; }
 button[aria-pressed=true], button.primary { background:var(--blue); color:white; }
 button:focus-visible,a:focus-visible { outline:3px solid var(--blue); outline-offset:2px; }
-main { min-height:100dvh; display:grid; grid-template-columns:minmax(168px,min(23vw,245px)) minmax(0,1fr); gap:8px; padding:8px; }
-aside { display:flex; flex-direction:column; gap:6px; min-width:0; }
+main { min-height:100dvh; display:grid; grid-template-columns:minmax(168px,min(23vw,245px)) minmax(0,1fr); grid-template-rows:1fr auto; gap:8px; padding:8px; }
+aside { grid-area:1 / 1; display:flex; flex-direction:column; gap:6px; min-width:0; }
 h1 { display:grid; text-align:center; font-size:clamp(18px,2.4vw,28px); font-weight:900; }
 h1 a { display:grid; place-items:center; min-height:44px; }
 h1 img { width:min(145px,88%); height:auto; }
 .quick, .scene-menu, footer { display:grid; gap:6px; }
 #sticker-quick { background:#ffe39b; color:#513716; display:grid; place-content:center; border-color:#dfb855; font-size:14px; }
 #sticker-count { font-size:clamp(20px,3vw,32px); line-height:1.1; }
-footer { margin-top:auto; }
+footer { grid-area:2 / 1; }
 a.home { text-align:center; text-decoration:none; display:grid; place-items:center; }
-.play { min-width:0; display:grid; grid-template-rows:auto 1fr; gap:8px; }
+.play { grid-area:1 / 2 / 3 / 3; min-width:0; display:grid; grid-template-rows:auto 1fr; gap:8px; }
 .guide { --guide-size:clamp(24px,3vw,38px); display:grid; place-items:center; font-size:var(--guide-size); min-height:calc(var(--guide-size) * 1.2 + 18px); padding:8px 12px; border:1px solid var(--line); border-radius:14px; background:white; box-shadow:0 2px 0 #bddef080; text-align:center; font-weight:900; line-height:1.2; }
 @media (min-width:700px) and (min-height:491px) { .guide { --guide-size:clamp(46px,5.2vw,66px); } }
 .guide { grid-template-columns:minmax(0,1fr) auto; column-gap:12px; }
@@ -109,10 +109,6 @@ dialog input { width:20px; height:20px; accent-color:var(--blue); }
       <button id="menu-toggle" type="button" aria-controls="scene-menu" aria-expanded="true">메뉴 접기 ▴</button>
     </div>
     <div class="scene-menu" id="scene-menu" role="group" aria-label="상황 주제 고르기"><select id="scene-picker" aria-label="상황 고르기"></select></div>
-    <footer>
-      <a class="home home-link" href="https://wiggledeggle.imweb.me/" target="_top">홈</a>
-      <button id="settings-open" type="button">설정</button>
-    </footer>
   </aside>
   <section class="play" aria-label="상황 고르고 생각하기">
     <div class="guide" id="guide">
@@ -130,6 +126,10 @@ dialog input { width:20px; height:20px; accent-color:var(--blue); }
       <nav class="actions" aria-label="상황 이동"><button id="retry" type="button" hidden>다른 방법 골라보기</button><button id="prev" type="button">← 이전 상황</button><button id="next" class="primary" type="button">다음 상황 →</button></nav>
     </div>
   </section>
+  <footer>
+    <a class="home home-link" href="https://wiggledeggle.imweb.me/" target="_top">홈</a>
+    <button id="settings-open" type="button">설정</button>
+  </footer>
 </main>
 <dialog id="settings" aria-labelledby="settings-title">
   <div class="dialog-head"><h2 id="settings-title">설정</h2><form method="dialog"><button>닫기 ×</button></form></div>
