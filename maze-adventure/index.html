@@ -307,6 +307,8 @@ main .settingsFooter #helpOpen { grid-column: auto; }
 }
 .maze-guide-settings label { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; font-weight: 800; }
 .maze-guide-settings input { accent-color: #2149d8; }
+#mazeBoard, #mazeBoard * { touch-action: none; }
+#mazeBoard { -webkit-touch-callout: none; }
 #mazePanel .playframe { background: #f3f9fc; border: 1px solid #bdd9eb; border-radius: 18px; }
 #stickerDialog { height: auto; max-height: 94dvh; overflow: auto; }
 #stickerDialog #stickerGrid { grid-template-columns: repeat(5, minmax(0, 1fr)); grid-template-rows: auto auto; }
@@ -838,10 +840,80 @@ function start(i, changeTheme = false) {
   paintMazeGuide();
   render();
 }
-function xy(e){const p=board.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const q=p.matrixTransform(board.getScreenCTM().inverse());return[q.x,q.y];}
+function xy(point) {
+  const rect = board.getBoundingClientRect();
+  const viewBox = board.viewBox.baseVal;
+  const scale = Math.min(rect.width / viewBox.width, rect.height / viewBox.height);
+  if (!(scale > 0)) return null;
+  const left = rect.left + (rect.width - viewBox.width * scale) / 2;
+  const top = rect.top + (rect.height - viewBox.height * scale) / 2;
+  return [viewBox.x + (point.clientX - left) / scale, viewBox.y + (point.clientY - top) / scale];
+}
 const mazeGoalReach = 24;
 function advance(target){const from=[...pos],n=Math.max(1,Math.ceil(dist(from,target)/1.5));for(let j=1;j<=n;j++){const q=[from[0]+(target[0]-from[0])*j/n,from[1]+(target[1]-from[1])*j/n];if(!inside(q))break;pos=q;if(dist(pos,m.nodes[m.end])<=mazeGoalReach){pos=[...m.nodes[m.end]];done=true;drag=null;token.classList.remove('carriedFriend');reward.setAttribute('visibility','visible');reward.classList.add('spark');guideBanner.hidden=false;guideBanner.replaceChildren(setMazeBannerText('찾았다! 친구가 선물을 만났어! ✨'));fitMazeGuide();window.celebrateAdventure('maze');break;}}if (dist(from,pos) > 0) { trailData += ' L ' + trailPoint(pos); paintTrail(); }update();}
-board.addEventListener('pointerdown',e=>{if(done||drag!==null)return;let q=xy(e);if(dist(q,pos)>Math.max(22,28*characterScale()))return;e.preventDefault();drag=e.pointerId;offset=[pos[0]-q[0],pos[1]-q[1]];token.classList.add('carriedFriend');window.adventurePickup();board.setPointerCapture(e.pointerId);});board.addEventListener('pointermove',e=>{if(e.pointerId!==drag)return;e.preventDefault();let q=xy(e);advance([q[0]+offset[0],q[1]+offset[1]]);});for(const ev of ['pointerup','pointercancel','lostpointercapture'])board.addEventListener(ev,e=>{if(drag===e.pointerId){drag=null;token.classList.remove('carriedFriend');}});
+function beginMazeDrag(point, id) {
+  if (done || drag !== null) return false;
+  const q = xy(point);
+  if (!q || dist(q, pos) > Math.max(22, 28 * characterScale())) return false;
+  drag = id;
+  offset = [pos[0] - q[0], pos[1] - q[1]];
+  token.classList.add('carriedFriend');
+  window.adventurePickup();
+  return true;
+}
+function moveMazeDrag(point, id) {
+  if (drag !== id) return false;
+  const q = xy(point);
+  if (q) advance([q[0] + offset[0], q[1] + offset[1]]);
+  return true;
+}
+function endMazeDrag() {
+  if (drag === null) return;
+  drag = null;
+  token.classList.remove('carriedFriend');
+}
+const useTouchEvents = 'ontouchstart' in window;
+function usesMazePointer(event) {
+  return !(useTouchEvents && event.pointerType === 'touch');
+}
+board.addEventListener('pointerdown', event => {
+  if (event.button !== 0 || !usesMazePointer(event)) return;
+  if (beginMazeDrag(event, 'pointer:' + event.pointerId)) event.preventDefault();
+});
+window.addEventListener('pointermove', event => {
+  if (usesMazePointer(event) && moveMazeDrag(event, 'pointer:' + event.pointerId)) event.preventDefault();
+});
+for (const type of ['pointerup', 'pointercancel']) {
+  window.addEventListener(type, event => {
+    if (drag === 'pointer:' + event.pointerId) endMazeDrag();
+  });
+}
+if (useTouchEvents) {
+  board.addEventListener('touchstart', event => {
+    const touch = event.changedTouches[0];
+    if (touch && beginMazeDrag(touch, 'touch:' + touch.identifier)) event.preventDefault();
+  }, { passive: false });
+  window.addEventListener('touchmove', event => {
+    for (const touch of event.changedTouches) {
+      if (moveMazeDrag(touch, 'touch:' + touch.identifier)) {
+        event.preventDefault();
+        break;
+      }
+    }
+  }, { passive: false });
+  for (const type of ['touchend', 'touchcancel']) {
+    window.addEventListener(type, event => {
+      for (const touch of event.changedTouches) {
+        if (drag === 'touch:' + touch.identifier) endMazeDrag();
+      }
+    });
+  }
+}
+const mazeOrientation = matchMedia('(orientation: landscape)');
+mazeOrientation.addEventListener('change', endMazeDrag);
+window.addEventListener('orientationchange', endMazeDrag);
+window.addEventListener('blur', endMazeDrag);
+window.addEventListener('pagehide', endMazeDrag);
 for (const [input, output, key] of [
   [widthInput, $('#mazeWidthValue'), 'wiggle-maze-width'],
   [characterInput, $('#mazeCharacterSizeValue'), 'wiggle-maze-character-size']
