@@ -235,7 +235,7 @@ document.addEventListener('click',e=>{if(e.target.closest('#modeShape,#modeMaze,
 document.getElementById('soundPreview').onclick=()=>{unlock();if(audio&&audio.state==='suspended')audio.resume().then(chime).catch(()=>{});else chime();};
 })();</script><script>
 /* 수정본 11차: 기기별 오늘의 칭찬 스티커북 */
-(()=>{const q=s=>document.querySelector(s),dialog=q('#stickerDialog'),key='jewel-adventure-daily-stickers-v1',perPage=24;
+(()=>{const q=s=>document.querySelector(s),dialog=q('#stickerDialog'),key='jewel-adventure-daily-stickers-v1-maze-adventure',perPage=24;
 const art=['🌟','💎','🦋','🌈','🌷','🐰','👑','🐬','🍀','🦄','🌻','🎈','🐻','🍓','🪐','🧚','🐝','🌙','🐧','🎀','🐢','🪷','🍒','🐱'];
 const colors=['#fff2c9','#f0e5fa','#e5f3f9','#fbe5ef','#e7f4e3','#ffecd8'];
 const dayKey=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
