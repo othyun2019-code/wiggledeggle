@@ -66,6 +66,11 @@ dialog h2 { font-size:23px; margin:0; }
 .settings { display:grid; gap:5px; }
 .settings label { display:flex; justify-content:space-between; gap:8px; font-weight:700; }
 .settings input { width:100%; min-height:44px; margin:0; accent-color:var(--blue); }
+.voice-settings { display:grid; gap:5px; min-width:0; margin:12px 0 0; padding:8px; border:1px solid var(--line); border-radius:10px; }
+.voice-settings legend { font-weight:800; }
+.voice-settings select { width:100%; min-width:0; min-height:44px; padding:6px; border:1px solid var(--line); border-radius:9px; background:#fff; color:var(--ink); font:inherit; }
+.voice-settings p { margin:0; font-size:13px; }
+#settingsSoundStatus:empty, #voiceHint:empty { display:none; }
 details { margin-top:10px; padding:8px; background:#eef6fc; border-radius:10px; }
 summary { cursor:pointer; font-weight:700; padding:8px 0; }
 #stickers { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:6px; margin:10px 0; }
@@ -142,6 +147,16 @@ summary { cursor:pointer; font-weight:700; padding:8px 0; }
     <label for="lineWidth">선 굵기 <output id="widthValue" for="lineWidth">100%</output></label>
     <input id="lineWidth" type="range" min="65" max="145" step="5" value="100">
   </div>
+  <fieldset class="voice-settings settings">
+    <legend>글자 소리</legend>
+    <label for="voiceChoice">한국어 목소리</label>
+    <select id="voiceChoice" aria-describedby="voiceHint"></select>
+    <p id="voiceHint"></p>
+    <label for="speechRate">읽는 속도 <output id="speechRateValue" for="speechRate">0.60배</output></label>
+    <input id="speechRate" type="range" min="45" max="90" step="5" value="60">
+    <button id="voicePreview" type="button">선택한 목소리 들어보기</button>
+    <p id="settingsSoundStatus" role="status"></p>
+  </fieldset>
   <details><summary>놀이 팁</summary><p>글자를 고른 뒤 ‘먼저 보여줘’를 눌러 별이 움직이는 방향을 살펴보세요. 별을 움직이다 손을 떼어도 같은 자리에서 이어갈 수 있어요.</p></details>
 </dialog>
 <dialog id="stickerBook" aria-labelledby="stickerTitle">
@@ -227,8 +242,40 @@ function cancelReading() {
   currentUtterance = null;
   window.speechSynthesis.cancel();
 }
+const voiceChoice = $('voiceChoice'), speechRate = $('speechRate');
+let voicePreference = read('-voice') || '';
+let koreanVoices = [];
+const voiceKey = voice => voice.voiceURI || voice.lang + ':' + voice.name;
+function refreshVoiceOptions() {
+  koreanVoices = window.speechSynthesis
+    ? window.speechSynthesis.getVoices().filter(voice => /^ko(?:[-_]|$)/i.test(voice.lang))
+    : [];
+  voiceChoice.replaceChildren(new Option('기본 한국어 목소리', ''), ...koreanVoices.map(voice =>
+    new Option(voice.name, voiceKey(voice))));
+  voiceChoice.value = koreanVoices.some(voice => voiceKey(voice) === voicePreference) ? voicePreference : '';
+  voiceChoice.disabled = koreanVoices.length === 0;
+  $('voiceHint').textContent = koreanVoices.length ? '' : '이 브라우저에서 선택할 수 있는 한국어 목소리가 아직 없어요.';
+}
+function updateSpeechRate() {
+  $('speechRateValue').value = (speechRate.valueAsNumber / 100).toFixed(2) + '배';
+}
+const savedSpeechRate = read('-speech-rate');
+if (Number.isFinite(savedSpeechRate)) speechRate.value = savedSpeechRate;
+updateSpeechRate();
+voiceChoice.addEventListener('change', () => {
+  voicePreference = voiceChoice.value;
+  save('-voice',voicePreference);
+  cancelReading();
+  $('settingsSoundStatus').textContent = '';
+});
+speechRate.addEventListener('input', () => {
+  updateSpeechRate();
+  save('-speech-rate',speechRate.valueAsNumber);
+});
+window.speechSynthesis?.addEventListener('voiceschanged',refreshVoiceOptions);
+refreshVoiceOptions();
 function playReading() {
-  const status = $('soundStatus');
+  const status = $('settings').open ? $('settingsSoundStatus') : $('soundStatus');
   status.textContent = '';
   if (!('speechSynthesis' in window) || !('SpeechSynthesisUtterance' in window)) {
     status.textContent = '이 브라우저에서는 글자 소리를 들을 수 없어요.';
@@ -237,12 +284,12 @@ function playReading() {
   cancelReading();
   const speech = new SpeechSynthesisUtterance(pronunciation());
   speech.lang = 'ko-KR';
-  speech.rate = 0.68;
+  speech.rate = speechRate.valueAsNumber / 100;
   speech.pitch = 0.94;
   speech.volume = 1;
-  const koreanVoices = window.speechSynthesis.getVoices()
-    .filter(voice => /^ko(?:[-_]|$)/i.test(voice.lang));
-  const korean = koreanVoices.find(voice => /natural|premium|enhanced|고품질|향상/i.test(voice.name)) ||
+  refreshVoiceOptions();
+  const korean = koreanVoices.find(voice => voiceKey(voice) === voicePreference) ||
+    koreanVoices.find(voice => /natural|premium|enhanced|고품질|향상/i.test(voice.name)) ||
     koreanVoices.find(voice => voice.default) || koreanVoices[0];
   if (korean) speech.voice = korean;
   currentUtterance = speech;
@@ -467,10 +514,16 @@ $('menuToggle').onclick = () => {
 $('demo').onclick = showDemo;
 $('listen').onclick = playReading;
 $('listenAgain').onclick = playReading;
+$('voicePreview').onclick = playReading;
 window.addEventListener('pagehide',cancelReading);
 $('again').onclick = () => pick(letter);
 $('next').onclick = nextLetter;
-$('settingsOpen').onclick = () => { stopDrag(); stopDemo(); paint(); $('settings').showModal(); };
+$('settingsOpen').onclick = () => {
+  stopDrag(); stopDemo(); paint(); refreshVoiceOptions();
+  $('settingsSoundStatus').textContent = '';
+  $('settings').showModal();
+};
+$('settings').addEventListener('close',cancelReading);
 $('stickerOpen').onclick = () => { stopDrag(); stopDemo(); paint(); page=0; paintStickerBook(); $('stickerBook').showModal(); };
 $('prevPage').onclick = () => { page--; paintStickerBook(); };
 $('nextPage').onclick = () => { page++; paintStickerBook(); };
