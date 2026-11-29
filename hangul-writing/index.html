@@ -100,11 +100,6 @@ summary { cursor:pointer; font-weight:700; padding:8px 0; }
 #comboEquation { margin:0; text-align:center; font-weight:900; }
 .settings .check-setting { justify-content:flex-start; align-items:center; min-height:44px; }
 .settings .check-setting input { width:20px; min-height:0; }
-@media (orientation:landscape) and (max-height:490px) and (pointer:coarse) {
-  .quick { grid-template-columns:repeat(2,minmax(0,1fr)); }
-  .quick button { min-width:0; padding-inline:3px; font-size:clamp(11px,1.55vw,15px); white-space:nowrap; }
-  #stickerCount { font-size:clamp(17px,2.4vw,22px); }
-}
 /* Match the guide banner used by Shape Adventure. */
 .guide-panel { --guide-size:clamp(24px,3vw,38px); font-size:var(--guide-size); min-height:calc(var(--guide-size) * 1.2 + 18px); padding:8px 12px; box-shadow:0 2px 0 #bddef080; }
 @media (min-width:700px) and (min-height:491px) {
@@ -130,9 +125,20 @@ summary { cursor:pointer; font-weight:700; padding:8px 0; }
   footer { flex:none; grid-auto-rows:44px; }
   footer > * { height:44px; }
 }
+#portraitNotice { display:none; }
+@media (orientation:landscape) and (max-height:500px) and (pointer:coarse) {
+  main, dialog { display:none!important; }
+  dialog::backdrop { display:none; }
+  #portraitNotice {
+    display:grid; position:fixed; inset:0; place-content:center; padding:24px;
+    text-align:center; background:var(--sky);
+  }
+  #portraitNotice strong { font-size:clamp(20px,4vw,28px); }
+}
 </style>
 </head>
 <body>
+<div id="portraitNotice"><strong>휴대폰을 세로로 돌려주세요</strong><p>세로 화면에서 한글 쓰기를 이어갈 수 있어요.</p></div>
 <main>
   <h1><a class="brand-home" href="https://wiggledeggle.imweb.me/" target="_top" aria-label="위글디글 홈"><img src="https://othyun2019-code.github.io/wiggledeggle/shape-adventure/wiggle-deggle-logo.png" alt="위글디글" draggable="false"></a>한글 기초</h1>
   <div class="quick">
