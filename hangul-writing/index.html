@@ -102,6 +102,11 @@ summary { cursor:pointer; font-weight:700; padding:8px 0; }
 #comboEquation { margin:0; text-align:center; font-weight:900; }
 .settings .check-setting { justify-content:flex-start; align-items:center; min-height:44px; }
 .settings .check-setting input { width:20px; min-height:0; }
+@media (orientation:landscape) and (max-height:490px) and (pointer:coarse) {
+  .quick { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .quick button { min-width:0; padding-inline:3px; font-size:clamp(11px,1.55vw,15px); white-space:nowrap; }
+  #stickerCount { font-size:clamp(17px,2.4vw,22px); }
+}
 </style>
 </head>
 <body>
