@@ -1,0 +1,11 @@
+#stickerDialog{width:min(1050px,96vw);height:auto;max-height:94dvh;overflow:auto;background:#fcfaf2;color:#283b36;border-color:#e3e1d5;text-align:center;padding:clamp(12px,3vw,36px)}
+#stickerDialog .stickerHead{display:block}
+#stickerDialog .stickerHead h2{font-size:clamp(23px,4vw,42px)}
+#stickerDialog .stickerSummary{background:none;color:#546960;padding:0}
+#stickerDialog .stickerSummary strong,#stickerDialog .stickerSummary span{font:inherit}
+#stickerDialog #stickerGrid{flex:none;width:min(100%,580px);margin:8px auto;grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:none;gap:clamp(4px,1vw,10px)}
+#stickerDialog .stickerTile{aspect-ratio:1;border-radius:clamp(6px,2vw,18px);box-shadow:none}
+#stickerDialog .stickerPlaceholder{border:2px dashed #dcdbce;background:#f2f0e6;color:#7b847a}
+#stickerDialog .stickerArt{font-size:clamp(17px,5vw,42px)}
+#stickerDialog .stickerNote{display:block;color:inherit}
+#stickerDialog #stickerClose{align-self:center;background:#306d58;color:white;border-color:#306d58;padding:9px 18px}
