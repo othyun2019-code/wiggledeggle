@@ -234,10 +234,13 @@ function playReading() {
   cancelReading();
   const speech = new SpeechSynthesisUtterance(pronunciation());
   speech.lang = 'ko-KR';
-  speech.rate = 0.85;
-  const voices = window.speechSynthesis.getVoices();
-  const korean = voices.find(voice => voice.lang.toLowerCase() === 'ko-kr') ||
-    voices.find(voice => /^ko[-_]/i.test(voice.lang));
+  speech.rate = 0.68;
+  speech.pitch = 0.94;
+  speech.volume = 1;
+  const koreanVoices = window.speechSynthesis.getVoices()
+    .filter(voice => /^ko(?:[-_]|$)/i.test(voice.lang));
+  const korean = koreanVoices.find(voice => /natural|premium|enhanced|고품질|향상/i.test(voice.name)) ||
+    koreanVoices.find(voice => voice.default) || koreanVoices[0];
   if (korean) speech.voice = korean;
   currentUtterance = speech;
   speech.onend = () => { if (currentUtterance === speech) currentUtterance = null; };
@@ -298,9 +301,7 @@ function drawGuide(currentStroke, currentProgress) {
 }
 function paint() {
   drawGuide(stroke,progress);
-  $('guide').textContent = stroke < paths.length
-    ? guideName() + ' · ' + (stroke+1) + '번째 획 / ' + paths.length + '획'
-    : guideName() + ' 완성!';
+  $('guide').textContent = stroke < paths.length ? guideName() : guideName() + ' 완성!';
 }
 function stopDemo() {
   if (demoFrame !== null) cancelAnimationFrame(demoFrame);
@@ -433,7 +434,7 @@ function showDemo() {
     const points = samples[index], duration = Math.max(550,points.length*22);
     const elapsed = now-startTime;
     const progress = Math.min(points.length-1,Math.floor(elapsed/duration*(points.length-1)));
-    $('guide').textContent = guideName() + ' · ' + (index+1) + '번째 획을 보여줘요';
+    $('guide').textContent = guideName();
     drawGuide(index,progress);
     if (elapsed >= duration+220) {
       index++;
