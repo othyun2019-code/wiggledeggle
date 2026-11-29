@@ -433,6 +433,37 @@ body { user-select: none; -webkit-user-select: none; }
 main { -webkit-touch-callout: none; }
 #board { touch-action: none; }
 </style>
+<style>
+dialog#stickerDialog {
+  width: min(530px, 94vw);
+  padding: clamp(12px, 4vw, 24px);
+  gap: 9px;
+}
+#stickerDialog .stickerHead h2 { font-size: clamp(22px, 5vw, 30px); }
+#stickerDialog .shape-sticker-pages {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: clamp(4px, 1.2vw, 10px);
+  width: 100%;
+}
+#stickerDialog #stickerGrid {
+  width: 100%;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-rows: none;
+  gap: clamp(3px, 1vw, 8px);
+}
+#stickerDialog .stickerArt { font-size: clamp(15px, 4.8vw, 32px); }
+#stickerDialog .shape-sticker-pages button {
+  min-width: 36px;
+  min-height: 40px;
+  padding: 5px 4px;
+  white-space: nowrap;
+  color: var(--wiggle-blue);
+  font-size: clamp(10px, 2.6vw, 14px);
+}
+#stickerDialog #stickerPage { margin: 0; color: #546960; }
+</style>
 </head><body><main><h1 class="shape-heading"><img draggable="false" src="./wiggle-deggle-logo.png" alt="위글디글"><span>선긋기 모험</span></h1><p>친구들의 선물을 배달해 볼까?</p><div class="tabs modebar"><button id="modeShape" hidden class="active">모양 모험 <small>100</small></button><button id="modeMaze" hidden>미로 탐험 <small>40</small></button><button id="modeName" hidden>내 이름 마법</button><button id="stickerOpen" type="button" ><span>칭찬 스티커</span><span id="stickerNavCount">0개</span></button></div><section id="shapePanel"><div class="leftControls"><div class="tabs" id="tabs"></div><div class="stagebar"><label class="shape-theme"><span>주제 :</span><select id="shapeTheme"><option value="cars">자동차</option><option value="animals" selected>동물</option><option value="dinosaurs">공룡</option><option value="fairies">요정</option><option value="random">랜덤</option></select></label></div><div class="actions" id="shapeReplay" hidden aria-hidden="true"><button id="again">한 번 더</button><button id="next" hidden>다른 모험 ✨</button></div><p id="hint">손가락이나 마우스로 친구를 잡고 움직여요.</p></div><div class="activityArea"><div class="activityInstruction" id="message" aria-live="polite"></div><div class="playframe"><svg id="board" viewBox="0 0 360 300" role="img" aria-label="캐릭터를 길을 따라 목적지로 끌어가는 놀이"></svg></div></div><details><summary>엄마를 위한 놀이 팁 · 길 너비 설정</summary><p style="text-align:left">길 너비: <select id="difficulty"><option value="0">넓은 길 (처음 놀이)</option><option value="1">보통 길</option><option value="2">좁은 길</option></select></p>한 번에 한두 가지 놀이만 해도 충분해요. 길에서 벗어나면 캐릭터가 기다려 주고, 손을 떼어도 이어서 움직일 수 있어요. 세모와 네모 길은 모든 모퉁이를 돌아 출발점으로 돌아오는 놀이예요. 직각 길에서는 모퉁이에서 방향 바꾸기, 대각선 길에서는 반대쪽 모서리로 이동하기, 교차 길에서는 서로 만나는 두 방향을 경험해요. 곡선 길은 부드럽게 돌아가고, 지그재그 길은 모퉁이에서 비스듬한 방향을 바꾸고, 물결 길은 굽이굽이 움직여요. 지나간 길은 색깔로 표시돼요. 모양 이름을 외우게 하거나 끝까지 완성하도록 요구하지 않아도 괜찮아요. 교차 길의 두 친구는 차례대로 배달합니다. 아이가 원하면 같은 놀이를 반복해 주세요. 이 게임은 시각운동협응과 방향 조절을 경험하는 놀이이며, 평가 도구는 아닙니다.</details><details><summary>업데이트 내용</summary>수정본 2차: 기존 10개를 보존하고 40개를 추가해 총 50개(각 모양 10개)로 확장했습니다. 모험 선택 메뉴, 무작위 모험, 3단계 길 너비를 추가했습니다. 같은 모양을 다양한 방향과 이야기로 반복할 수 있습니다.<br>수정본 4차: 곡선·지그재그·물결 길을 각각 10개씩 추가하여 총 80개로 확장했습니다. 이름 쓰기와 획순 안내 및 기존 50개 게임은 유지했습니다. 곡선과 물결 길은 중간 꼭짓점 표시 없이 부드럽게 이어지며, 드래그 이동 간격을 세밀하게 조정했습니다.<br>수정본 5차: 미로 탐험 10개(쉬운 길 3개, 보통 길 3개, 탐험 길 4개)를 추가했습니다. 갈림길과 막다른 길이 있는 자유 탐색 방식이며, 벽을 통과하지 않고 돌아갈 수 있습니다. 기존 80개 모양 놀이와 이름 쓰기 기능은 유지했습니다.</details></section><section id="mazePanel" hidden><h2>🗺️ 비밀 길 탐험</h2><p>친구를 잡고 길을 찾아 선물을 만나러 가요!</p><div class="leftControls"><div class="actions"><label for="mazeSelect" class="sr">모험 고르기</label><select id="mazeSelect"></select><button id="mazeRandom">깜짝 미로</button></div><p id="mazeLevel"></p><div class="actions" id="mazeReplay" hidden aria-hidden="true"><button id="mazeAgain">한 번 더</button><button id="mazeNext">다른 미로 ✨</button></div><p id="mazeHint">막다른 길에서는 돌아오면 돼요. 손을 떼고 다시 잡아도 좋아요!</p></div><div class="activityArea"><div class="activityInstruction" id="mazeStatus" aria-live="polite"></div><div class="playframe"><svg id="mazeBoard" viewBox="0 0 360 300" role="img" aria-label="갈림길에서 친구를 움직여 목적지를 찾는 미로"></svg></div></div><details><summary>엄마를 위한 놀이 팁</summary>처음에는 넓고 갈림길이 적은 미로를 골라 주세요. 아이가 막다른 길에 도착해도 정답을 바로 알려주기보다 “다른 길도 있을까?”라고 함께 탐색해 보세요. 벽을 만나면 친구가 멈추며, 실패나 감점은 없습니다. 미로는 격자무늬 없이 길과 주변 풍경만 표시됩니다. 아이가 원할 때 반복하거나 중단해도 좋아요.</details></section><section id="namePanel" hidden><h2>⭐ 내 이름에 별빛을 입혀요</h2><p>별이 지나간 자리에 마법의 글자가 생겨요!</p><div class="leftControls"><div class="actions" id="nameEntry"><label for="nameInput">이름 또는 별명</label><input id="nameInput" placeholder="예: 하윤" maxlength="16" autocomplete="off"><button id="nameStart">마법 시작 ✨</button></div><p id="nameError" role="status"></p><div id="nameControls"><div class="tabs" id="nameLetters"></div><div class="actions" id="nameReplay"><button id="nameDemo">🪄 요정이 먼저 보여줘</button><span hidden aria-hidden="true"><button id="nameReset">한 번 더</button><button id="nameNext" hidden>다음 글자 ✨</button></span></div><p id="nameHint">노란 별에서 시작해서 길을 따라 움직여요. 손을 떼었다 다시 잡아도 좋아요.</p></div></div><div class="nameWelcome"><span aria-hidden="true">⭐</span><strong>내 이름에 별빛을 입혀요!</strong><p>왼쪽에서 이름을 입력하고 마법을 시작해요.</p></div><div id="namePlay" hidden><div class="activityArea"><div class="activityInstruction" id="nameStatus" aria-live="polite"></div><div class="playframe"><svg id="nameBoard" viewBox="0 0 330 320" role="img" aria-label="별을 움직여 한글 획을 따라가는 놀이"></svg></div></div></div><details><summary>엄마를 위한 놀이 팁 · 업데이트</summary>수정본 3차: 기존 모양 놀이를 유지하고, 현대 한글 이름·별명을 음절별로 분해하여 획순 시범과 별 따라 쓰기 기능을 추가했습니다. 시범은 한국산업인력공단 한국어 표준교재의 자모 쓰기 순서를 참고한 단순화된 손글씨 모형입니다. 실제 교과서 글씨체나 개인 필기와 모양이 다를 수 있습니다. 이름은 외부로 전송하거나 저장하지 않습니다. 한 번에 글자 하나만 해도 충분해요.</details></section><footer class="settingsFooter"><button id="helpOpen" type="button" aria-labelledby="shapeSettingsButtonTitle" aria-describedby="shapeSettingsHint"><span id="shapeSettingsButtonTitle">보호자 설정</span><span id="shapeSettingsHint">선과 캐릭터 크기, 놀이 안내를 조절해요.</span></button></footer></main><dialog id="helpDialog" aria-labelledby="shapeSettingsTitle"><div class="dialoghead"><h2 id="shapeSettingsTitle">보호자 설정</h2><button id="helpClose">닫기 ✕</button></div><p hidden><label><input type="checkbox" id="soundEnabled" checked> 성공 효과음 켜기</label> <button id="soundPreview" type="button">🔊 소리 들어보기</button></p><p class="motionSetting" hidden><label><input type="checkbox" id="motionEnabled" checked> 반짝이·캐릭터 움직임 효과</label></p><div id="helpContent" hidden></div><div class="line-settings">
   <label for="shapeLineSize">선긋기 크기 <output id="shapeLineSizeValue" for="shapeLineSize">100%</output></label>
   <input id="shapeLineSize" type="range" min="25" max="100" step="5" value="100">
@@ -445,7 +476,12 @@ main { -webkit-touch-callout: none; }
     <label><input id="shapeShowText" type="checkbox" checked> 문장 표시</label>
     <label><input id="shapeShowPictures" type="checkbox" checked> 그림 표시</label>
   </fieldset>
-</div></dialog><dialog id="stickerDialog" aria-labelledby="stickerTitle"><header class="stickerHead"><span aria-hidden="true" style="font-size:clamp(25px,5vw,52px)">🌟</span><h2 id="stickerTitle">오늘의 칭찬 스티커</h2></header><div class="stickerSummary"><strong id="stickerTotal">오늘 0개의 칭찬 스티커를 모았어요!</strong></div><div id="stickerGrid" aria-label="오늘 모은 스티커"></div><footer class="stickerFooter"><button id="stickerPrev" type="button">‹ 이전</button><span id="stickerPage" aria-live="polite"></span><button id="stickerNext" type="button">다음 ›</button></footer><p class="stickerNote">하나씩 도전하는 힘이 자라고 있어요.</p><button id="stickerClose" type="button">놀이로 돌아가기</button></dialog><div id="happyOverlay" hidden><div class="happyCard" role="group" aria-label="성공 축하 화면"><div role="status" aria-live="polite"><div class="happyStars" aria-hidden="true">✨ ⭐ ✨</div><div id="happyConfetti" aria-hidden="true"></div><div class="happyTitle">잘했어요!</div><div class="happySub"></div><div id="happySticker" class="happySticker" aria-live="polite"><span id="happyStickerArt" aria-hidden="true"></span><span id="happyStickerText"></span></div></div><div class="happyActions"><button id="happyAgain" type="button">🔄 한 번 더!</button><button id="happyNext" type="button">다음! ➜</button></div></div></div><script>
+</div></dialog><dialog id="stickerDialog" aria-labelledby="stickerTitle"><header class="stickerHead"><span aria-hidden="true" style="font-size:clamp(25px,5vw,52px)">🌟</span><h2 id="stickerTitle">오늘의 칭찬 스티커</h2></header><div class="stickerSummary"><strong id="stickerTotal">오늘 0개의 칭찬 스티커를 모았어요!</strong></div><div class="shape-sticker-pages">
+  <button id="stickerPrev" type="button" aria-label="이전 스티커 페이지">‹ 이전</button>
+  <div id="stickerGrid" aria-label="오늘 모은 스티커"></div>
+  <button id="stickerNext" type="button" aria-label="다음 스티커 페이지">다음 ›</button>
+</div>
+<p id="stickerPage" aria-live="polite"></p><p class="stickerNote">하나씩 도전하는 힘이 자라고 있어요.</p><button id="stickerClose" type="button">놀이로 돌아가기</button></dialog><div id="happyOverlay" hidden><div class="happyCard" role="group" aria-label="성공 축하 화면"><div role="status" aria-live="polite"><div class="happyStars" aria-hidden="true">✨ ⭐ ✨</div><div id="happyConfetti" aria-hidden="true"></div><div class="happyTitle">잘했어요!</div><div class="happySub"></div><div id="happySticker" class="happySticker" aria-live="polite"><span id="happyStickerArt" aria-hidden="true"></span><span id="happyStickerText"></span></div></div><div class="happyActions"><button id="happyAgain" type="button">🔄 한 번 더!</button><button id="happyNext" type="button">다음! ➜</button></div></div></div><script>
 (()=>{let audio=null,activeKind=null;const overlay=document.getElementById('happyOverlay');const sound=()=>document.getElementById('soundEnabled').checked;
 function unlock(){if(!sound())return;try{const A=window.AudioContext||window.webkitAudioContext;if(!A)return;if(!audio)audio=new A();if(audio.state==='suspended')audio.resume().catch(()=>{});}catch(e){}}
 document.addEventListener('pointerdown',unlock,{passive:true,capture:true});document.addEventListener('keydown',unlock,{capture:true});
@@ -462,15 +498,19 @@ document.addEventListener('click',e=>{if(e.target.closest('#modeShape,#modeMaze,
 document.getElementById('soundPreview').onclick=()=>{unlock();if(audio&&audio.state==='suspended')audio.resume().then(chime).catch(()=>{});else chime();};
 })();</script><script>
 /* 수정본 11차: 기기별 오늘의 칭찬 스티커북 */
-(()=>{const q=s=>document.querySelector(s),dialog=q('#stickerDialog'),key='jewel-adventure-daily-stickers-v1-shape-adventure',perPage=24;
-const art=['🌟','💎','🦋','🌈','🌷','🐰','👑','🐬','🍀','🦄','🌻','🎈','🐻','🍓','🪐','🧚','🐝','🌙','🐧','🎀','🐢','🪷','🍒','🐱'];
+(()=>{const q=s=>document.querySelector(s),dialog=q('#stickerDialog'),key='jewel-adventure-daily-stickers-v1-shape-adventure',perPage=10;
+const art=["🌟","💎","🦋","🌈","🌷","🐰","👑","🐬","🍀","🦄","🌻","🎈","🐻","🍓","🪐","🧚","🐝","🌙","🐧","🎀","🐢","🪷","🍒","🐱","🦕","🚗","🍉","🐙","🏰","🎨","🌵","🦊","🍦","🐳","🚀","🌸","🐼","🪁","🍋","🦉","🎸","🧁","🥝","🦩","🛸","🏵️","🦔","🍇","🛶","🐞","🍄","🧸","🍑","🛵","🐸","🌴","🦜","🥨","⛄","🎠","🐿️","🫐","🪻","🐠","🎡","🪄","🍍","🦀","🍩","🐘","🏝️","🦚","🌽","🚂","🦦","🎺","🧩","🍊","🦥","🎲"];
 const colors=['#fff2c9','#f0e5fa','#e5f3f9','#fbe5ef','#e7f4e3','#ffecd8'];
 const dayKey=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const valid=(v,day)=>v&&v.day===day&&Number.isSafeInteger(v.count)&&v.count>=0;
 let cache={day:dayKey(),count:0},page=0;
 function read(){const day=dayKey();if(cache.day!==day)cache={day,count:0};try{const raw=localStorage.getItem(key),v=raw?JSON.parse(raw):null;if(valid(v,day)&&v.count>=cache.count)cache=v;}catch(e){}return cache;}
 function save(count){cache={day:dayKey(),count};try{localStorage.setItem(key,JSON.stringify(cache));}catch(e){}return cache;}
-function symbol(n){return art[(n-1)%art.length];}
+function symbol(n) {
+  const index = n - 1;
+  const round = Math.floor(index / art.length);
+  return art[(index + round * 13) % art.length];
+}
 function paintNav(){q('#stickerNavCount').textContent=read().count.toLocaleString('ko-KR')+'개';}
 function paintBook(){const {count}=read();const pages=Math.max(1,Math.ceil(count/perPage));page=Math.max(0,Math.min(page,pages-1));q('#stickerTotal').textContent='오늘 '+count.toLocaleString('ko-KR')+'개의 칭찬 스티커를 모았어요!';const grid=q('#stickerGrid');grid.replaceChildren();for(let slot=0;slot<perPage;slot++){
   const n=page*perPage+slot+1;
@@ -486,7 +526,7 @@ function paintBook(){const {count}=read();const pages=Math.max(1,Math.ceil(count
   }else item.setAttribute('aria-hidden','true');
   item.append(picture);
   grid.append(item);
-}q('#stickerPage').textContent=(page+1)+' / '+pages;q('#stickerPrev').disabled=page===0;q('#stickerNext').disabled=page>=pages-1;q('.stickerFooter').hidden=pages===1;paintNav();}
+}q('#stickerPage').textContent=(page+1)+' / '+pages;q('#stickerPrev').disabled=page===0;q('#stickerNext').disabled=page>=pages-1;paintNav();}
 window.awardAdventureSticker=()=>{const state=read();const count=save(state.count+1).count;paintNav();if(dialog.open){page=Math.floor((count-1)/perPage);paintBook();}return{count,emoji:symbol(count)};};
 q('#stickerOpen').onclick=()=>{page=0;paintBook();if(!dialog.open)dialog.showModal();};
 q('#stickerClose').onclick=()=>dialog.close();
