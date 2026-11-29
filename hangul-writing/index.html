@@ -163,7 +163,7 @@ summary { cursor:pointer; font-weight:700; padding:8px 0; }
   <div class="dialog-head"><h2 id="settingsTitle">설정</h2><form method="dialog"><button>닫기 ×</button></form></div>
   <div class="settings">
     <label for="letterSize">글자 크기 <output id="sizeValue" for="letterSize">100%</output></label>
-    <input id="letterSize" type="range" min="55" max="100" step="5" value="100">
+    <input id="letterSize" type="range" min="35" max="100" step="5" value="100">
     <label for="lineWidth">선 굵기 <output id="widthValue" for="lineWidth">100%</output></label>
     <input id="lineWidth" type="range" min="65" max="145" step="5" value="100">
   </div>
@@ -283,28 +283,29 @@ function drawLine(points, color, width, dash) {
   if (dash) attrs['stroke-dasharray'] = dash;
   element('path', attrs);
 }
-function drawStar(point) {
+function drawStar(point, markerScale) {
   const [x,y] = point;
-  element('circle',{cx:x,cy:y,r:16,fill:'#ffe39b',stroke:'#ca9b39','stroke-width':2});
-  element('text',{x,y:y+1,'text-anchor':'middle','dominant-baseline':'central','font-size':18,fill:'#6b4b11'},'★');
+  element('circle',{cx:x,cy:y,r:16*markerScale,fill:'#ffe39b',stroke:'#ca9b39','stroke-width':2});
+  element('text',{x,y:y+1,'text-anchor':'middle','dominant-baseline':'central','font-size':18*markerScale,fill:'#6b4b11'},'★');
 }
 function drawGuide(currentStroke, currentProgress) {
   svg.replaceChildren();
-  const width = $('lineWidth').valueAsNumber / 100;
+  const markerScale = Math.min(1, $('letterSize').valueAsNumber / 55);
+  const width = $('lineWidth').valueAsNumber / 100 * markerScale;
   paths.forEach((path,i)=>drawLine(path,i<currentStroke?'#2149d8':'#d7e5f3',15*width));
   if (currentStroke >= paths.length) return;
   const points = samples[currentStroke], point = points[currentProgress], goal = points.at(-1);
   drawLine(paths[currentStroke],'#b8d3f1',26*width);
   drawLine(paths[currentStroke],'#fff',2,'4 7');
   drawLine(points.slice(0,currentProgress+1),'#2149d8',15*width);
-  element('circle',{cx:goal[0],cy:goal[1],r:7,fill:'#fff',stroke:'#6489bd','stroke-width':2});
+  element('circle',{cx:goal[0],cy:goal[1],r:7*markerScale,fill:'#fff',stroke:'#6489bd','stroke-width':2});
   const ahead = points[Math.min(currentProgress+8,points.length-1)];
   if ($('directionGuide').checked && distance(point,ahead)>18) {
     const angle = Math.atan2(ahead[1]-point[1],ahead[0]-point[0])*180/Math.PI;
     element('path',{d:'M-6 -5 L1 0 L-6 5',transform:'translate('+ahead.join(' ')+') rotate('+angle+')',
       fill:'none',stroke:'#2149d8','stroke-width':3,'stroke-linecap':'round','stroke-linejoin':'round'});
   }
-  drawStar(point);
+  drawStar(point,markerScale);
 }
 function paint() {
   drawGuide(stroke,progress);
