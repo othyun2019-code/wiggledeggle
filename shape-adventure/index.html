@@ -442,4 +442,57 @@ const oldShape=$('#modeShape').onclick,oldName=$('#modeName').onclick;function l
 })();</script><script>(()=>{const q=s=>document.querySelector(s),dialog=q('#helpDialog'),content=q('#helpContent');for(const panel of document.querySelectorAll('main>section')){const group=document.createElement('div');group.dataset.panel=panel.id;for(const d of [...panel.querySelectorAll('details')])group.append(d);content.append(group);}const change=document.createElement('details');change.innerHTML='<summary>수정본 6차·7차 변경 이력</summary>아이패드 한 화면에 놀이판 크기를 맞추고 설정을 팝업으로 분리했습니다. 모양·미로·이름 쓰기 완료 시 칭찬 화면과 짧은 효과음을 추가했습니다. 설정에서 소리를 끌 수 있습니다. 기존 90개 놀이와 획순 안내를 유지합니다.<br>수정본 8차: 아이패드에서 왼쪽에 메뉴와 조작 버튼을 모으고 오른쪽에 놀이판을 최대 크기로 표시하도록 변경했습니다. 작은 세로형 휴대폰에서는 기존 세로 구성을 유지합니다.<br>수정본 9차: 동그라미 10개, 나선형 10개 및 미로 30개를 추가하여 모양 모험 100개·미로 40개로 확장했습니다. 이름 쓰기와 축하 효과를 유지합니다.<br>수정본 10차: 성공 축하 화면을 자동으로 닫지 않고 한 번 더 또는 다음 버튼으로 이어서 놀 수 있도록 했습니다. 이름의 마지막 글자에서는 처음부터 다시 할 수 있습니다.<br>수정본 11차: 모양·미로 모험 또는 이름 쓰기의 글자 하나를 완료할 때마다 오늘의 칭찬 스티커 한 장을 지급합니다. 반복 놀이도 인정하며, 날짜가 바뀌면 새 스티커북으로 시작합니다. 이름은 저장하지 않고 스티커 수와 날짜만 해당 브라우저에 저장합니다.<br>수정본 12차: 활동 안내 문장을 놀이판 바로 위에 크게 배치하고 좌측의 중복 반복·다음 버튼을 숨겼습니다. 성공 화면의 두 버튼과 이름 쓰기 획순 시범은 유지합니다.<br>수정본 13차: 모양 메뉴를 직각·대각선 등 짧은 이름으로 변경하고 장식 이모지와 중복 설명을 줄였습니다. 설정을 왼쪽 하단에 고정하고 스티커북과 게임 선택 기능은 유지합니다.<br>수정본 14차: 모양 선택에 작은 그림을 넣고 놀이판을 부드러운 그림책풍으로 정리했습니다. 친구를 잡으면 작은 효과음과 움직임이 생기며, 성공 시 새 스티커와 짧은 별빛 축하 효과를 표시합니다. 설정에서 움직임 효과를 끌 수 있습니다.';content.append(change);q('#helpOpen').onclick=()=>{for(const g of content.querySelectorAll('[data-panel]')){g.hidden=q('#'+g.dataset.panel).hidden;if(!g.hidden){const first=g.querySelector('details');if(first)first.open=true;}}dialog.showModal();};q('#helpClose').onclick=()=>dialog.close();const motion=q('#motionEnabled');try{motion.checked=localStorage.getItem('adventure-motion')!=='off';}catch(e){}const setMotion=()=>{document.documentElement.dataset.motion=motion.checked?'on':'off';try{localStorage.setItem('adventure-motion',motion.checked?'on':'off');}catch(e){}};motion.onchange=setMotion;setMotion();dialog.addEventListener('click',e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close();}});document.addEventListener('pointerdown',e=>{const menu=q('#variants');if(!menu.hidden&&!e.target.closest('.pickwrap'))q('#choose').click();});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!q('#variants').hidden)q('#choose').click();});})();</script><script>
   document.getElementById('modeShape').click();
 </script>
+<style>
+#shapePanel .activityArea .activityInstruction {
+  background-color: var(--shape-instruction-color, #ffffff);
+  min-height: var(--shape-instruction-height, 0px);
+}
+#shapePanel .activityArea > .playframe {
+  background-color: var(--shape-frame-color, #f5fbff);
+  width: var(--shape-frame-width, 100%);
+  max-width: 100%;
+  margin-inline: auto;
+}
+#shapeCustomize label { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+#shapeCustomize input[type="range"] { width: min(10rem, 100%); }
+</style>
+<script>
+(() => {
+  const panel = document.getElementById('shapePanel');
+  const settings = document.createElement('details');
+  settings.id = 'shapeCustomize';
+  settings.innerHTML = '<summary>화면 꾸미기</summary>' +
+    '<p><label>안내 박스 최소 높이 <input type="range" min="0" max="90" value="0" data-property="instruction-height" data-unit="px"><output></output></label></p>' +
+    '<p><label>안내 박스 색 <input type="color" value="#ffffff" data-property="instruction-color"></label></p>' +
+    '<p><label>놀이판 박스 너비 <input type="range" min="60" max="100" value="100" data-property="frame-width" data-unit="%"><output></output></label></p>' +
+    '<p><label>놀이판 바깥 색 <input type="color" value="#f5fbff" data-property="frame-color"></label></p>' +
+    '<p><button type="button">기본값으로</button></p>';
+  document.querySelector('#helpContent [data-panel="shapePanel"]').prepend(settings);
+  const inputs = Array.from(settings.querySelectorAll('input'));
+  const key = 'wiggledeggle-shape-layout-v1';
+  let saved = {};
+  try { saved = JSON.parse(localStorage.getItem(key)) || {}; } catch {}
+  function apply() {
+    const values = {};
+    for (const input of inputs) {
+      const property = input.dataset.property;
+      const value = input.value + (input.dataset.unit || '');
+      values[property] = input.value;
+      panel.style.setProperty('--shape-' + property, value);
+      const output = input.nextElementSibling;
+      if (output) output.value = input.value === '0' ? '자동' : value;
+    }
+    try { localStorage.setItem(key, JSON.stringify(values)); } catch {}
+  }
+  for (const input of inputs) {
+    if (typeof saved[input.dataset.property] === 'string') input.value = saved[input.dataset.property];
+    input.addEventListener('input', apply);
+  }
+  settings.querySelector('button').addEventListener('click', () => {
+    for (const input of inputs) input.value = input.defaultValue;
+    apply();
+  });
+  apply();
+})();
+</script>
 </body></html>
