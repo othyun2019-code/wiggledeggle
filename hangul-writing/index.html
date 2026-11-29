@@ -46,6 +46,7 @@ h1 img { display:block; width:min(145px,90%); height:auto; }
 .tabs { grid-template-columns:repeat(3,minmax(0,1fr)); }
 .tabs button { padding-inline:3px; white-space:nowrap; }
 #letters { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:5px; }
+#letters[hidden] { display:none; }
 #letters button { font-size:clamp(20px,2.6vw,28px); line-height:1; }
 .play { grid-area:1 / 2 / 5 / 3; display:grid; grid-template-rows:auto minmax(0,1fr) auto auto; gap:6px; min-height:0; min-width:0; }
 .guide-panel { display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:4px 10px; padding:8px; border:1px solid var(--line); border-radius:14px; background:#fff; text-align:center; }
@@ -92,6 +93,15 @@ summary { cursor:pointer; font-weight:700; padding:8px 0; }
   .guide-panel { padding:4px; }
   footer { grid-template-columns:repeat(2,minmax(0,1fr)); }
 }
+#comboOptions { display:grid; gap:8px; margin-top:8px; }
+#comboOptions[hidden] { display:none; }
+#comboOptions fieldset { min-width:0; margin:0; padding:0; border:0; }
+#comboOptions legend { font-weight:800; margin-bottom:4px; }
+.combo-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(39px,1fr)); gap:4px; }
+.combo-grid button { min-height:44px; padding:4px; font-size:18px; }
+#comboEquation { margin:0; text-align:center; font-weight:900; }
+.settings .check-setting { justify-content:flex-start; align-items:center; min-height:44px; }
+.settings .check-setting input { width:20px; min-height:0; }
 </style>
 </head>
 <body>
@@ -108,6 +118,11 @@ summary { cursor:pointer; font-weight:700; padding:8px 0; }
       <button id="chooseS" type="button" aria-pressed="false">한 글자</button>
     </div>
     <div id="letters" role="group" aria-label="글자 선택"></div>
+    <div id="comboOptions" hidden>
+      <fieldset><legend>자음 고르기</legend><div class="combo-grid" id="comboConsonants"></div></fieldset>
+      <fieldset><legend>모음 고르기</legend><div class="combo-grid" id="comboVowels"></div></fieldset>
+      <p id="comboEquation"></p>
+    </div>
   </div>
   <section class="play" aria-label="따라 쓰기 놀이">
     <div class="guide-panel">
@@ -138,6 +153,11 @@ summary { cursor:pointer; font-weight:700; padding:8px 0; }
     <label for="lineWidth">선 굵기 <output id="widthValue" for="lineWidth">100%</output></label>
     <input id="lineWidth" type="range" min="65" max="145" step="5" value="100">
   </div>
+  <div class="settings">
+    <label class="check-setting"><input id="soundEnabled" type="checkbox" checked> 성공 효과음</label>
+    <button id="soundPreview" type="button">효과음 미리 듣기</button>
+    <label class="check-setting"><input id="directionGuide" type="checkbox" checked> 획 방향 화살표</label>
+  </div>
   <details><summary>놀이 팁</summary><p>글자를 고른 뒤 ‘먼저 보여줘’를 눌러 별이 움직이는 방향을 살펴보세요. 별을 움직이다 손을 떼어도 같은 자리에서 이어갈 수 있어요.</p></details>
 </dialog>
 <dialog id="stickerBook" aria-labelledby="stickerTitle">
@@ -166,8 +186,7 @@ const V={ 'ㅏ':[[[35,7],[35,93]],[[35,50],[87,50]]], 'ㅑ':[[[35,7],[35,93]],[[
 'ㅐ':[[[16,7],[16,93]],[[16,50],[76,50]],[[76,7],[76,93]]], 'ㅒ':[[[16,7],[16,93]],[[16,34],[76,34]],[[16,66],[76,66]],[[76,7],[76,93]]], 'ㅔ':[[[5,50],[47,50]],[[47,7],[47,93]],[[86,7],[86,93]]], 'ㅖ':[[[5,34],[47,34]],[[5,66],[47,66]],[[47,7],[47,93]],[[86,7],[86,93]]]};
 const groups = {
   consonants: [...'ㄱㄴㄷㄹㅁㅂㅅㅇㅈㅊㅋㅌㅍㅎ'],
-  vowels: [...'ㅏㅑㅓㅕㅗㅛㅜㅠㅡㅣ'],
-  syllables: [...'가나다라마바사아자차카타파하']
+  vowels: [...'ㅏㅑㅓㅕㅗㅛㅜㅠㅡㅣ']
 };
 function fitLetter(paths, x, y, width, height) {
   return paths.map(path => path.map(([a,b]) => [x + a * width / 100, y + b * height / 100]));
@@ -178,12 +197,21 @@ const readings = {
   ㅏ:'아', ㅑ:'야', ㅓ:'어', ㅕ:'여', ㅗ:'오', ㅛ:'요', ㅜ:'우', ㅠ:'유', ㅡ:'으', ㅣ:'이'
 };
 const patterns = { ...C, ...V };
-groups.syllables.forEach((value,index) => {
-  patterns[value] = [
-    ...fitLetter(C[groups.consonants[index]], 5, 10, 53, 80),
-    ...fitLetter(V['ㅏ'], 55, 5, 44, 90)
-  ];
-});
+const onsetOrder = 'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ';
+const vowelOrder = 'ㅏㅐㅑㅒㅓㅔㅕㅖㅗㅘㅙㅚㅛㅜㅝㅞㅟㅠㅡㅢㅣ';
+const horizontalVowels = 'ㅗㅛㅜㅠㅡ';
+const syllableFor = (consonant, vowel) => String.fromCharCode(
+  0xAC00 + (onsetOrder.indexOf(consonant) * 21 + vowelOrder.indexOf(vowel)) * 28
+);
+for (const consonant of groups.consonants) {
+  for (const vowel of groups.vowels) {
+    const stacked = horizontalVowels.includes(vowel);
+    patterns[syllableFor(consonant, vowel)] = stacked
+      ? [...fitLetter(C[consonant], 12, 4, 76, 49), ...fitLetter(V[vowel], 7, 55, 86, 41)]
+      : [...fitLetter(C[consonant], 5, 10, 53, 80), ...fitLetter(V[vowel], 55, 5, 44, 90)];
+  }
+}
+let comboConsonant = 0, comboVowel = 0;
 const stickerArt = ['⭐','🐰','🚗','🦋','🍓','🌈','🐢','🎈','🐻','🍀','🚀','🌙','🐝','🍎','🌻','🎁'];
 const storeKey = 'wiggledeggle-hangul-writing';
 const today = () => new Date().toLocaleDateString('sv-SE');
@@ -257,7 +285,7 @@ function drawGuide(currentStroke, currentProgress) {
   drawLine(points.slice(0,currentProgress+1),'#2149d8',15*width);
   element('circle',{cx:goal[0],cy:goal[1],r:7,fill:'#fff',stroke:'#6489bd','stroke-width':2});
   const ahead = points[Math.min(currentProgress+8,points.length-1)];
-  if (distance(point,ahead)>18) {
+  if ($('directionGuide').checked && distance(point,ahead)>18) {
     const angle = Math.atan2(ahead[1]-point[1],ahead[0]-point[0])*180/Math.PI;
     element('path',{d:'M-6 -5 L1 0 L-6 5',transform:'translate('+ahead.join(' ')+') rotate('+angle+')',
       fill:'none',stroke:'#2149d8','stroke-width':3,'stroke-linecap':'round','stroke-linejoin':'round'});
@@ -279,6 +307,11 @@ function updateSelection() {
   $('chooseV').setAttribute('aria-pressed',String(group === 'vowels'));
   $('chooseS').setAttribute('aria-pressed',String(group === 'syllables'));
   for (const button of $('letters').children) button.setAttribute('aria-pressed',String(button.dataset.letter === letter));
+  for (const [id, selected] of [['comboConsonants', comboConsonant], ['comboVowels', comboVowel]]) {
+    Array.from($(id).children).forEach((button, index) => button.setAttribute('aria-pressed', String(index === selected)));
+  }
+  $('comboEquation').textContent = group === 'syllables'
+    ? groups.consonants[comboConsonant] + ' + ' + groups.vowels[comboVowel] + ' = ' + letter : '';
 }
 function pick(value) {
   stopDemo();
@@ -296,6 +329,12 @@ function pick(value) {
 }
 function selectGroup(nextGroup) {
   group = nextGroup;
+  $('comboOptions').hidden = group !== 'syllables';
+  $('letters').hidden = group === 'syllables';
+  if (group === 'syllables') {
+    pickCombination();
+    return;
+  }
   $('letters').replaceChildren(...groups[group].map(value => {
     const button = document.createElement('button');
     button.type = 'button';
@@ -306,9 +345,34 @@ function selectGroup(nextGroup) {
   }));
   pick(groups[group][0]);
 }
+function pickCombination() {
+  const value = syllableFor(groups.consonants[comboConsonant], groups.vowels[comboVowel]);
+  if (value !== letter) pick(value);
+}
 function nextLetter() {
+  if (group === 'syllables') {
+    comboConsonant = (comboConsonant + 1) % groups.consonants.length;
+    pickCombination();
+    return;
+  }
   const choices = groups[group];
   pick(choices[(choices.indexOf(letter)+1)%choices.length]);
+}
+let audio = null;
+const sound = () => $('soundEnabled').checked;
+function unlockSound() {
+  if (!sound()) return;
+  try {
+    const Audio = window.AudioContext || window.webkitAudioContext;
+    if (Audio && !audio) audio = new Audio();
+    if (audio?.state === 'suspended') return audio.resume();
+  } catch {}
+}
+function chime(){if(!sound()||!audio)return;try{const t=audio.currentTime+.015;[523.25,659.25,783.99,1046.5].forEach((f,i)=>{const o=audio.createOscillator(),g=audio.createGain(),s=t+i*.115;o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(.0001,s);g.gain.exponentialRampToValueAtTime(.075,s+.025);g.gain.exponentialRampToValueAtTime(.0001,s+.25);o.connect(g);g.connect(audio.destination);o.start(s);o.stop(s+.27);});}catch(e){}}
+function playSuccessSound() {
+  const resume = unlockSound();
+  if (resume) resume.then(chime).catch(() => {});
+  else chime();
 }
 function completeLetter() {
   const count = dailyCount()+1;
@@ -318,6 +382,7 @@ function completeLetter() {
   $('completionContent').hidden = false;
   $('completionMessage').textContent = '잘했어요!';
   $('next').classList.add('primary');
+  playSuccessSound();
 }
 function move(point) {
   const points = samples[stroke];
@@ -343,6 +408,7 @@ function svgPoint(point) {
     (point.clientY-rect.top-(rect.height-side)/2)*300/side];
 }
 function begin(point,id) {
+  unlockSound()?.catch(() => {});
   if (active !== null || demoFrame !== null || stroke >= paths.length) return false;
   const position = svgPoint(point);
   if (!position || distance(position,samples[stroke][progress]) > 25) return false;
@@ -427,8 +493,7 @@ $('demo').onclick = showDemo;
 $('again').onclick = () => pick(letter);
 $('next').onclick = nextLetter;
 $('settingsOpen').onclick = () => {
-  stopDrag(); stopDemo(); paint(); refreshVoiceOptions();
-  $('settingsSoundStatus').textContent = '';
+  stopDrag(); stopDemo(); paint();
   $('settings').showModal();
 };
 $('stickerOpen').onclick = () => { stopDrag(); stopDemo(); paint(); page=0; paintStickerBook(); $('stickerBook').showModal(); };
@@ -449,6 +514,29 @@ for (const [id, output] of [['letterSize','sizeValue'],['lineWidth','widthValue'
 document.querySelectorAll('.brand-home').forEach(link => link.addEventListener('click',() => {
   if (window.parent !== window) window.parent.postMessage('wiggledeggle:home','https://wiggledeggle.imweb.me');
 }));
+for (const [id, key] of [['soundEnabled','-success-sound'], ['directionGuide','-direction-guide']]) {
+  const input = $(id);
+  input.checked = read(key) !== false;
+  input.addEventListener('change', () => {
+    save(key, input.checked);
+    $('soundPreview').disabled = !sound();
+    if (id === 'directionGuide') paint();
+  });
+}
+$('soundPreview').disabled = !sound();
+$('soundPreview').onclick = playSuccessSound;
+for (const [id, values, choose] of [
+  ['comboConsonants', groups.consonants, index => { comboConsonant = index; }],
+  ['comboVowels', groups.vowels, index => { comboVowel = index; }]
+]) {
+  $(id).replaceChildren(...values.map((value, index) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = value;
+    button.onclick = () => { choose(index); pickCombination(); };
+    return button;
+  }));
+}
 selectGroup(group);
 updateStickerCount();
 /* HANGUL_TEST */
