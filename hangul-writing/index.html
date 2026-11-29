@@ -43,6 +43,8 @@ h1 img { display:block; width:min(145px,90%); height:auto; }
 #stickerCount { font-size:27px; font-weight:900; }
 #letterMenu { grid-area:3 / 1; display:grid; align-content:start; gap:6px; min-height:0; overflow:auto; padding:2px; }
 .tabs, .actions { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; }
+.tabs { grid-template-columns:repeat(3,minmax(0,1fr)); }
+.tabs button { padding-inline:3px; white-space:nowrap; }
 #letters { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:5px; }
 #letters button { font-size:clamp(20px,2.6vw,28px); line-height:1; }
 .play { grid-area:1 / 2 / 5 / 3; display:grid; grid-template-rows:auto minmax(0,1fr) auto; gap:6px; min-height:0; min-width:0; }
@@ -93,9 +95,10 @@ summary { cursor:pointer; font-weight:700; padding:8px 0; }
     <button id="menuToggle" type="button" aria-expanded="true" aria-controls="letterMenu">메뉴 접기 ▴</button>
   </div>
   <div id="letterMenu">
-    <div class="tabs" role="group" aria-label="자음 또는 모음 선택">
+    <div class="tabs" role="group" aria-label="자음, 모음, 한 글자 선택">
       <button id="chooseC" type="button" aria-pressed="true">자음</button>
       <button id="chooseV" type="button" aria-pressed="false">모음</button>
+      <button id="chooseS" type="button" aria-pressed="false">한 글자</button>
     </div>
     <div id="letters" role="group" aria-label="글자 선택"></div>
   </div>
@@ -152,8 +155,21 @@ const C={
 'ㅎ':[[[32,9],[68,9]],[[10,28],[90,28]],circle(50,65,32,25)]};
 const V={ 'ㅏ':[[[35,7],[35,93]],[[35,50],[87,50]]], 'ㅑ':[[[35,7],[35,93]],[[35,34],[87,34]],[[35,66],[87,66]]], 'ㅓ':[[[10,50],[65,50]],[[65,7],[65,93]]], 'ㅕ':[[[10,34],[65,34]],[[10,66],[65,66]],[[65,7],[65,93]]], 'ㅣ':[[[50,7],[50,93]]], 'ㅡ':[[[7,50],[93,50]]], 'ㅗ':[[[50,10],[50,68]],[[7,68],[93,68]]], 'ㅛ':[[[33,10],[33,68]],[[67,10],[67,68]],[[7,68],[93,68]]], 'ㅜ':[[[7,32],[93,32]],[[50,32],[50,90]]], 'ㅠ':[[[7,32],[93,32]],[[33,32],[33,90]],[[67,32],[67,90]]],
 'ㅐ':[[[16,7],[16,93]],[[16,50],[76,50]],[[76,7],[76,93]]], 'ㅒ':[[[16,7],[16,93]],[[16,34],[76,34]],[[16,66],[76,66]],[[76,7],[76,93]]], 'ㅔ':[[[5,50],[47,50]],[[47,7],[47,93]],[[86,7],[86,93]]], 'ㅖ':[[[5,34],[47,34]],[[5,66],[47,66]],[[47,7],[47,93]],[[86,7],[86,93]]]};
-const groups = { consonants: [...'ㄱㄴㄷㄹㅁㅂㅅㅇㅈㅊㅋㅌㅍㅎ'], vowels: [...'ㅏㅑㅓㅕㅗㅛㅜㅠㅡㅣ'] };
+const groups = {
+  consonants: [...'ㄱㄴㄷㄹㅁㅂㅅㅇㅈㅊㅋㅌㅍㅎ'],
+  vowels: [...'ㅏㅑㅓㅕㅗㅛㅜㅠㅡㅣ'],
+  syllables: [...'가나다라마바사아자차카타파하']
+};
+function fitLetter(paths, x, y, width, height) {
+  return paths.map(path => path.map(([a,b]) => [x + a * width / 100, y + b * height / 100]));
+}
 const patterns = { ...C, ...V };
+groups.syllables.forEach((value,index) => {
+  patterns[value] = [
+    ...fitLetter(C[groups.consonants[index]], 5, 10, 53, 80),
+    ...fitLetter(V['ㅏ'], 55, 5, 44, 90)
+  ];
+});
 const stickerArt = ['⭐','🐰','🚗','🦋','🍓','🌈','🐢','🎈','🐻','🍀','🚀','🌙','🐝','🍎','🌻','🎁'];
 const storeKey = 'wiggledeggle-hangul-writing';
 const today = () => new Date().toLocaleDateString('sv-SE');
@@ -247,6 +263,7 @@ function stopDrag() { active = null; last = null; }
 function updateSelection() {
   $('chooseC').setAttribute('aria-pressed',String(group === 'consonants'));
   $('chooseV').setAttribute('aria-pressed',String(group === 'vowels'));
+  $('chooseS').setAttribute('aria-pressed',String(group === 'syllables'));
   for (const button of $('letters').children) button.setAttribute('aria-pressed',String(button.dataset.letter === letter));
 }
 function pick(value) {
@@ -382,6 +399,7 @@ function showDemo() {
 }
 $('chooseC').onclick = () => selectGroup('consonants');
 $('chooseV').onclick = () => selectGroup('vowels');
+$('chooseS').onclick = () => selectGroup('syllables');
 $('menuToggle').onclick = () => {
   const menu = $('letterMenu'), expanded = menu.hidden;
   menu.hidden = !expanded;
