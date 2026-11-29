@@ -715,6 +715,7 @@ function fitShapeInstruction() {
   const sentence = message.querySelector('.shape-instruction-text');
   if (!sentence || sentence.hidden || !message.clientWidth) return;
   sentence.style.removeProperty('font-size');
+  if (sentence.dataset.completionFontSize) sentence.style.fontSize = sentence.dataset.completionFontSize;
   const picture = message.querySelector('.shape-picture-instruction');
   const style = getComputedStyle(message);
   const preferred = parseFloat(getComputedStyle(sentence).fontSize);
@@ -810,6 +811,8 @@ function advance(q){if(done)return;const r=lineRoutes[route],a=r.p[seg],b=r.p[se
  t=Math.max(t,u);if(t>.96 && dist(q,b)<=Math.min(halfTrack+accuracy.margin,accuracy.arrival)){if(seg<r.p.length-2){seg++;t=0}else{finish();return}}const p=pos();const line=$('#trail');if(line)line.setAttribute('d',trail(r,seg,t));if(token)token.setAttribute('transform',`translate(${p[0]} ${p[1]})`)}
 function finish(){const s=stages[stage];drag=null;last=null;if(route<s.routes.length-1){route++;seg=0;t=0;draw();paintShapeInstruction()}else{done=true;draw();const completion = document.createElement('span');
  completion.className = 'shape-instruction-text';
+ const guide = $('#message .shape-instruction-text[data-guide]');
+ if (guide && !guide.hidden) completion.dataset.completionFontSize = getComputedStyle(guide).fontSize;
  completion.textContent = [3,4,8].includes(s.cat) ? '우와! 반짝이는 모양 길이 완성됐어! ✨' : '우와! 친구가 도착했어! ✨';
  $('#message').replaceChildren(completion);
  fitShapeInstruction();$('#next').hidden=false;window.celebrateAdventure('shape')}}
