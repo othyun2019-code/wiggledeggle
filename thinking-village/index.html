@@ -132,8 +132,8 @@ dialog input { width:20px; height:20px; accent-color:var(--blue); }
   <div class="dialog-head"><h2 id="settings-title">설정</h2><form method="dialog"><button>닫기 ×</button></form></div>
   <label><input type="checkbox" id="sound-enabled" checked> 칭찬 효과음</label>
   <label><input type="checkbox" id="listen-enabled" checked> 문제 듣기 버튼 표시</label>
-  <label for="listen-speed">읽는 속도 <output id="listen-speed-value" for="listen-speed">0.8배</output></label>
-  <input type="range" id="listen-speed" min="60" max="120" step="10" value="80">
+  <label for="listen-speed">읽는 속도 <output id="listen-speed-value" for="listen-speed">1.0배</output></label>
+  <input type="range" id="listen-speed" min="60" max="120" step="10" value="100">
 </dialog>
 <dialog id="sticker-book" aria-labelledby="stickers-title">
   <div class="dialog-head"><h2 id="stickers-title">오늘의 칭찬 스티커</h2><form method="dialog"><button>닫기 ×</button></form></div>
@@ -308,7 +308,10 @@ function readQuestion() {
     return;
   }
   stopReading();
-  const utterance = new SpeechSynthesisUtterance(scenes[index].situation);
+  const scene = scenes[index];
+  const choiceText = scene.choices.map(([choice],i) =>
+    (scene.choices.length > 1 ? (i === 0 ? '첫 번째. ' : '두 번째. ') : '') + choice);
+  const utterance = new SpeechSynthesisUtterance([scene.situation, ...choiceText].join(' '));
   utterance.lang = 'ko-KR';
   utterance.rate = speed.valueAsNumber / 100;
   const voices = window.speechSynthesis.getVoices();
