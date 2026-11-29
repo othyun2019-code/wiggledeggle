@@ -232,17 +232,23 @@ body, main > h1, #hint, #stageLabel { color: var(--wiggle-ink); }
   margin: 0 auto 3px;
 }
 @font-face {
-  font-family: 'Jua';
-  src: url('./jua-heading.woff2') format('woff2');
+  font-family: 'Paperlogy';
+  src: url('https://cdn.jsdelivr.net/gh/fonts-archive/Paperlogy@d73efc3cd471a7faf198f39b1783b14da13dd7c4/Paperlogy-9Black.woff2') format('woff2');
   font-style: normal;
-  font-weight: 400;
+  font-weight: 900;
   font-display: swap;
 }
 main > h1.shape-heading { text-align: center; }
 .shape-heading span {
   display: block;
-  font-family: 'Jua', system-ui, sans-serif;
-  font-weight: 400;
+  font-family: 'Paperlogy', system-ui, sans-serif;
+  font-size: clamp(24px, 4vw, 34px);
+  font-weight: 900;
+  line-height: 1.12;
+  letter-spacing: -.035em;
+}
+@media (orientation: landscape) and (max-height: 490px) {
+  .shape-heading span { font-size: clamp(18px, 3vw, 24px); }
 }
 @media (orientation: landscape) and (max-height: 490px) {
   main > h1.shape-heading { display: block; grid-row: 1; }
