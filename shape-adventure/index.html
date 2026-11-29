@@ -375,6 +375,8 @@ main > .modebar #stickerNavCount {
   <input id="shapeLineSize" type="range" min="25" max="100" step="5" value="100">
   <label for="shapeLineWidth">선 굵기 <output id="shapeLineWidthValue" for="shapeLineWidth">100%</output></label>
   <input id="shapeLineWidth" type="range" min="25" max="140" step="5" value="100">
+  <label for="shapeMarkerSize">캐릭터 크기 <output id="shapeMarkerSizeValue" for="shapeMarkerSize">65%</output></label>
+  <input id="shapeMarkerSize" type="range" min="25" max="110" step="5" value="65">
 </div></dialog><dialog id="stickerDialog" aria-labelledby="stickerTitle"><header class="stickerHead"><span aria-hidden="true" style="font-size:clamp(25px,5vw,52px)">🌟</span><h2 id="stickerTitle">오늘의 칭찬 스티커</h2></header><div class="stickerSummary"><strong id="stickerTotal">오늘 0개의 칭찬 스티커를 모았어요!</strong></div><div id="stickerGrid" aria-label="오늘 모은 스티커"></div><footer class="stickerFooter"><button id="stickerPrev" type="button">‹ 이전</button><span id="stickerPage" aria-live="polite"></span><button id="stickerNext" type="button">다음 ›</button></footer><p class="stickerNote">하나씩 도전하는 힘이 자라고 있어요.</p><button id="stickerClose" type="button">놀이로 돌아가기</button></dialog><div id="happyOverlay" hidden><div class="happyCard" role="group" aria-label="성공 축하 화면"><div role="status" aria-live="polite"><div class="happyStars" aria-hidden="true">✨ ⭐ ✨</div><div id="happyConfetti" aria-hidden="true"></div><div class="happyTitle">잘했어요!</div><div class="happySub"></div><div id="happySticker" class="happySticker" aria-live="polite"><span id="happyStickerArt" aria-hidden="true"></span><span id="happyStickerText"></span></div></div><div class="happyActions"><button id="happyAgain" type="button">🔄 한 번 더!</button><button id="happyNext" type="button">다음! ➜</button></div></div></div><script>
 (()=>{let audio=null,activeKind=null;const overlay=document.getElementById('happyOverlay');const sound=()=>document.getElementById('soundEnabled').checked;
 function unlock(){if(!sound())return;try{const A=window.AudioContext||window.webkitAudioContext;if(!A)return;if(!audio)audio=new A();if(audio.state==='suspended')audio.resume().catch(()=>{});}catch(e){}}
@@ -448,7 +450,8 @@ const catIcons=['M5 5 H19 V19','M5 19 L19 5','M5 5 L19 19 M19 5 L5 19','M12 4 L2
 let stage=0,route=0,seg=0,t=0,drag=null,last=null,done=false,token,difficulty=0;
 const lineSettings = [
   document.getElementById('shapeLineSize'),
-  document.getElementById('shapeLineWidth')
+  document.getElementById('shapeLineWidth'),
+  document.getElementById('shapeMarkerSize')
 ];
 const lineSettingsKey = 'wiggledeggle-shape-lines-v1';
 let linePreferences = {};
@@ -554,7 +557,7 @@ function tabs(){const cat=stages[stage].cat;function btn(label,active,action){co
 function start(i){window.hideAdventureCelebration();if(i!==stage)updateShapeTheme();stage=i;lineRoutes=scaledLineRoutes(stages[i]);route=0;seg=0;t=0;done=false;drag=null;last=null;tabs();draw();paintShapeInstruction();$('#next').hidden=true;}
 function icon(x,y,emoji,color,parent=svg) {
   const marker = add('g', {transform: `translate(${x} ${y})`}, undefined, parent);
-  const visual = add('g', {class: 'shape-marker-visual', transform: `scale(${lineScale()})`}, undefined, marker);
+  const visual = add('g', {class: 'shape-marker-visual', transform: `scale(${lineSettings[2].valueAsNumber / 100})`}, undefined, marker);
   add('circle', {cy: 3, r: 25, fill: color, opacity: .23, 'pointer-events': 'none'}, undefined, visual);
   add('circle', {r: 24, fill: '#fffdf9', stroke: color, 'stroke-width': 3}, undefined, visual);
   add('circle', {cx: -10, cy: -11, r: 4, fill: 'white', opacity: .85, 'pointer-events': 'none'}, undefined, visual);
