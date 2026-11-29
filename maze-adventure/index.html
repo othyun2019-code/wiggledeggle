@@ -894,7 +894,7 @@ if (useTouchEvents) {
     if (touch && beginMazeDrag(touch, 'touch:' + touch.identifier)) event.preventDefault();
   }, { passive: false });
   window.addEventListener('touchmove', event => {
-    for (const touch of event.changedTouches) {
+    for (const touch of Array.from(event.changedTouches)) {
       if (moveMazeDrag(touch, 'touch:' + touch.identifier)) {
         event.preventDefault();
         break;
@@ -903,7 +903,7 @@ if (useTouchEvents) {
   }, { passive: false });
   for (const type of ['touchend', 'touchcancel']) {
     window.addEventListener(type, event => {
-      for (const touch of event.changedTouches) {
+      for (const touch of Array.from(event.changedTouches)) {
         if (drag === 'touch:' + touch.identifier) endMazeDrag();
       }
     });
