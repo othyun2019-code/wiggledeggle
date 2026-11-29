@@ -762,7 +762,7 @@ function paintShapeInstruction() {
   const instructionText = document.createElement('span');
   instructionText.className = 'shape-instruction-text';
   instructionText.dataset.guide = '';
-  instructionText.textContent = instruction;
+  instructionText.textContent = isClosedShape(lineRoutes[route].p) ? '선을 따라 한 바퀴 돌아와!' : instruction;
   const pictures = document.createElement('span');
   pictures.className = 'shape-picture-instruction';
   pictures.setAttribute('aria-hidden', 'true');
@@ -791,29 +791,29 @@ function icon(x,y,emoji,color,parent=svg) {
 }
 function pos(){const p=lineRoutes[route].p;let a=p[seg],b=p[seg+1];return [a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t]}
 function trail(r, upto, fraction){const a=r.p[upto],b=r.p[upto+1];return r.p.slice(0,upto+1).map((p,k)=>(k?'L':'M')+p.join(' ')).join(' ')+' L'+(a[0]+(b[0]-a[0])*fraction)+' '+(a[1]+(b[1]-a[1])*fraction)}
-function shapeGoalPosition(points) {
-  const end = points.at(-1);
+function isClosedShape(points) {
+  return dist(points[0], points.at(-1)) < 0.5;
+}
+function drawShapeDirection(path) {
   const markerRadius = 25 * lineSettings[2].valueAsNumber / 100;
-  const spacing = markerRadius * 2 + 6;
-  if (dist(points[0], end) >= spacing) return end;
-  const [x, y] = end;
-  const center = points.reduce(([cx, cy], [px, py]) => [cx + px / points.length, cy + py / points.length], [0, 0]);
-  const outward = [x - center[0], y - center[1]];
-  const directions = [[0,-1], [1,0], [-1,0], [0,1]];
-  directions.sort(([ax,ay],[bx,by]) => (bx-ax)*outward[0] + (by-ay)*outward[1]);
-  const padding = markerRadius + 4;
-  return directions
-    .map(([dx, dy]) => [x + dx * spacing, y + dy * spacing])
-    .find(([gx, gy]) => gx >= padding && gx <= 360-padding && gy >= padding && gy <= 300-padding) || end;
+  const at = Math.min(markerRadius + 15, path.getTotalLength() / 3);
+  const start = path.getPointAtLength(at - 4);
+  const tip = path.getPointAtLength(at + 4);
+  const angle = Math.atan2(tip.y - start.y, tip.x - start.x) * 180 / Math.PI;
+  add('path', {
+    class: 'shape-start-arrow',
+    d: 'M -5 -5 L 2 0 L -5 5',
+    transform: `translate(${tip.x} ${tip.y}) rotate(${angle})`,
+    fill: 'none', stroke: '#2149d8', 'stroke-width': 3,
+    'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'pointer-events': 'none'
+  });
 }
 function draw(){const s=stages[stage];const theme=shapeThemes[activeShapeTheme];const routes=lineRoutes.map((r,i)=>{const [a,b]=shapeScene(i);return {...r,a,b,c:theme.colors[i%theme.colors.length]};});svg.replaceChildren();svg.style.background='radial-gradient(ellipse at 50% 35%, #ffffff66, transparent 65%), '+theme.background;[[19,23],[340,26],[20,276],[340,273]].forEach(([x,y],i)=>{add('circle',{cx:x,cy:y,r:14,fill:'#fff',opacity:.28,'pointer-events':'none'});add('text',{x,y:y+4,'font-size':i%2?13:17,fill:'#a18caf',opacity:.48,'text-anchor':'middle'},i%2?'✦':'✧');});
- routes.forEach((r,i)=>{const d=r.p.map((p,k)=>(k?'L':'M')+p.join(' ')).join(' ');add('path',{d,stroke:'#ffffff','stroke-width':lineWidth(shapeTrackWidth),'stroke-linecap':'round','stroke-linejoin':'round',fill:'none',opacity:i===route?.85:.3});add('path',{d,stroke:r.c,'stroke-width':lineWidth(48),'stroke-linecap':'round','stroke-linejoin':'round',fill:'none',opacity:i===route?0.78:0.40});add('path',{d,stroke:'#fff','stroke-width':lineWidth(3),'stroke-dasharray':'4 8','stroke-linecap':'round',fill:'none',opacity:.9});});
+ routes.forEach((r,i)=>{const d=r.p.map((p,k)=>(k?'L':'M')+p.join(' ')).join(' ');add('path',{d,stroke:'#ffffff','stroke-width':lineWidth(shapeTrackWidth),'stroke-linecap':'round','stroke-linejoin':'round',fill:'none',opacity:i===route?.85:.3});add('path',{d,stroke:r.c,'stroke-width':lineWidth(48),'stroke-linecap':'round','stroke-linejoin':'round',fill:'none',opacity:i===route?0.78:0.40});const guide=add('path',{d,stroke:'#fff','stroke-width':lineWidth(3),'stroke-dasharray':'4 8','stroke-linecap':'round',fill:'none',opacity:.9});if(i===route&&!done&&isClosedShape(r.p))drawShapeDirection(guide);});
  routes.forEach((r,i)=>{if(i<route||done){add('path',{d:r.p.map((p,k)=>(k?'L':'M')+p.join(' ')).join(' '),stroke:r.c,'stroke-width':lineWidth(18),'stroke-linecap':'round','stroke-linejoin':'round',fill:'none'})}else if(i===route){add('path',{id:'trail',d:trail(r,seg,t),stroke:r.c,'stroke-width':lineWidth(18),'stroke-linecap':'round','stroke-linejoin':'round',fill:'none'});}
  if(![5,7,8,9].includes(s.cat))r.p.slice(1,-1).forEach(([x,y])=>{add('circle',{cx:x,cy:y,r:5*lineScale(),fill:'#fff',opacity:.9})});});
  routes.forEach((r,i)=>{const [x,y]=r.p.at(-1);
- const [gx,gy]=i===route&&!done ? shapeGoalPosition(r.p) : [x,y];
- if(gx!==x||gy!==y) add('line',{x1:x,y1:y,x2:gx,y2:gy,stroke:'#2149d8','stroke-width':2,'stroke-dasharray':'3 3','pointer-events':'none'});
- const goal=icon(gx,gy,r.b,r.c);
+ const goal=icon(x,y,r.b,r.c);
  goal.setAttribute('pointer-events','none');
  if(i===route&&!done)goal.classList.add('goalFriend');if(i<route||done){add('text',{x:x+19,y:y-19,'font-size':17},'✨')}else if(i>route){const [a,b]=r.p[0];const g=icon(a,b,r.a,r.c);g.setAttribute('opacity','.65')}});
  if(!done){const r=routes[route],p=pos();token=icon(p[0],p[1],r.a,r.c);token.id='token';token.classList.add('playFriend');add('circle',{r:30,fill:'transparent'},undefined,token)}else{token=null;add('text',{x:180,y:150,'text-anchor':'middle','font-size':44,class:'spark'},'✨');}
