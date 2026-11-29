@@ -231,7 +231,19 @@ body, main > h1, #hint, #stageLabel { color: var(--wiggle-ink); }
   height: auto;
   margin: 0 auto 3px;
 }
-.shape-heading span { display: block; }
+@font-face {
+  font-family: 'Jua';
+  src: url('./jua-heading.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+main > h1.shape-heading { text-align: center; }
+.shape-heading span {
+  display: block;
+  font-family: 'Jua', system-ui, sans-serif;
+  font-weight: 400;
+}
 @media (orientation: landscape) and (max-height: 490px) {
   main > h1.shape-heading { display: block; grid-row: 1; }
   main:has(> .shape-heading) > .modebar { grid-row: 2; }
