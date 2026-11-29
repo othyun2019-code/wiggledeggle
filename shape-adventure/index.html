@@ -1,4 +1,4 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>모양 모험 | 위글디글</title><style>
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>선긋기 모험 | 위글디글</title><style>
 *{box-sizing:border-box}body{margin:0;background:#faf6f1;font-family:system-ui,-apple-system,'Malgun Gothic',sans-serif;color:#493d55}main{max-width:760px;margin:auto;padding:18px 14px 24px}h1{font-size:clamp(22px,5vw,32px);margin:0 0 5px;text-align:center}p{margin:5px 0 12px;text-align:center;font-size:15px}.tabs,.actions{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:12px 0}button{font:inherit;font-weight:650;color:#59466a;background:white;border:1px solid #e3d7e8;border-radius:18px;padding:10px 15px;cursor:pointer}button.active,#next{background:#70528d;color:white;border-color:#70528d}button:focus-visible{outline:3px solid #e7a8c5;outline-offset:2px}#board{display:block;width:100%;height:auto;max-height:58vh;touch-action:none;user-select:none;-webkit-user-select:none;border-radius:24px;background:#f4e9f7;box-shadow:0 4px 15px #59466a15}#message{min-height:29px;font-size:clamp(16px,3.5vw,21px);font-weight:700;text-align:center;margin-top:12px}#hint{font-size:13px;color:#796985}details{font-size:13px;line-height:1.6;margin-top:16px;background:#fff9;padding:10px 13px;border-radius:14px}summary{cursor:pointer}svg text{font-family:system-ui,'Apple Color Emoji','Segoe UI Emoji',sans-serif;pointer-events:none}#token{cursor:grab}#token:active{cursor:grabbing}#token:focus-visible{outline:none} .spark{animation:pop .7s ease-out both;transform-box:fill-box;transform-origin:center}@keyframes pop{0%{opacity:0;transform:scale(.3)}40%{opacity:1;transform:scale(1.25)}100%{opacity:1;transform:scale(1)}}@media(prefers-reduced-motion:reduce){.spark{animation:none}}
 .variants{margin:5px 0 12px}.variants button{font-size:13px;padding:7px 13px}button[hidden],#variants[hidden]{display:none!important}.stagebar{display:flex;align-items:center;justify-content:center;gap:7px;flex-wrap:wrap;margin:5px 0 12px}.stagebar button{font-size:13px;padding:7px 11px}.stagebar span{font-size:13px;color:#796985}.variants{background:#fff8;border-radius:16px;padding:8px}.variants button{white-space:nowrap}#board{max-height:57vh}details select{font:inherit;border:1px solid #d8cbe1;border-radius:9px;padding:4px;color:#59466a;background:white}
 [hidden]{display:none!important}#nameBoard{display:block;width:100%;max-height:57vh;height:auto;touch-action:none;user-select:none;background:#fbf1fa;border-radius:24px;box-shadow:0 4px 15px #59466a15}#nameInput{font:inherit;font-size:19px;padding:12px 15px;border-radius:15px;border:1px solid #d8cbe1;min-width:0;width:190px;color:#493d55}#nameLetters button{font-size:25px;min-width:52px}#nameStatus{font-weight:700;font-size:18px;margin:12px 0}#nameError{color:#92506d}#namePanel h2{text-align:center;font-size:21px}.modebar button{padding:12px 20px}#namePanel label{align-self:center;font-size:14px}
@@ -10,7 +10,7 @@ main{max-width:1100px;height:100vh;height:100dvh;width:100%;padding:max(8px,env(
 main>h1{font-size:clamp(19px,3vw,29px);line-height:1.2;margin:0}main>p{display:none}
 .tabs,.actions,.stagebar{margin:0;gap:6px;flex-shrink:0}button{padding:8px 12px;min-height:40px;line-height:1.2;border-radius:13px}
 .modebar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;gap:6px}.modebar button{padding:8px 10px;min-width:0;font-size:clamp(12px,2vw,16px)}
-main>section{flex:1;min-height:0;display:flex;flex-direction:column;gap:6px;position:relative}#tabs{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:5px}#tabs button{font-size:clamp(12px,1.6vw,15px);padding:6px 4px;min-width:0;min-height:40px}
+main>section{flex:1;min-height:0;display:flex;flex-direction:column;gap:6px;position:relative}#tabs{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:5px}#tabs button{font-size:clamp(12px,1.6vw,15px);padding:6px 4px;min-width:0;min-height:40px}#shapeTheme{font-size:clamp(12px,1.6vw,15px)}
 .stagebar{align-items:center;gap:5px}.stagebar span{font-size:14px;font-weight:650}.stagebar button{min-height:38px;font-size:14px;padding:6px 10px}.pickwrap{position:relative;z-index:2;flex-shrink:0}
 #variants{position:absolute;top:calc(100% + 4px);left:50%;transform:translateX(-50%);width:min(100%,650px);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;z-index:5;background:#fffafc;border:1px solid #d9cbe3;box-shadow:0 8px 26px #51435a38;padding:9px;margin:0;max-height:min(58vh,340px);max-height:min(58dvh,340px);overflow:auto}#variants button{min-height:39px;white-space:normal;text-align:left}
 .playframe{flex:1;min-height:0;min-width:0;width:100%;display:flex;justify-content:center;align-items:center;container-type:size;overflow:hidden;position:relative}
@@ -20,10 +20,10 @@ main>section{flex:1;min-height:0;display:flex;flex-direction:column;gap:6px;posi
 #mazePanel h2,#namePanel h2,#mazePanel>p:first-of-type,#namePanel>p:first-of-type{display:none}#mazeLevel{margin:0;font-size:13px;line-height:1.15}#mazeSelect{min-width:0;max-width:70%;font-size:15px;padding:8px}
 #namePanel>.actions{align-items:center;flex-wrap:wrap}#nameInput{padding:8px 12px;font-size:18px;width:180px}#nameError{margin:0;font-size:13px}#nameError:empty{display:none}#namePlay{display:flex;flex:1;flex-direction:column;gap:6px;min-height:0}#nameLetters{display:flex;flex-wrap:wrap;gap:5px}#nameLetters button{font-size:21px;min-width:40px;min-height:39px;padding:5px 9px}#namePlay .actions button{font-size:14px}
 #helpDialog{width:min(550px,94vw);max-height:85vh;max-height:85dvh;color:#493d55;border:1px solid #dfd4e7;border-radius:20px;padding:18px;background:#fffaf8;overflow:auto}#helpDialog::backdrop{background:#35274366}#helpDialog .dialoghead{display:flex;align-items:center;justify-content:space-between;gap:8px;position:sticky;top:0;background:#fffaf8;z-index:1}#helpDialog h2{font-size:20px;margin:0}#helpDialog details{margin-top:8px;background:#f7f1fa;padding:10px}#helpDialog p{margin:6px 0}#helpDialog summary{font-weight:650}
-@media(max-width:850px){#tabs{grid-template-columns:repeat(4,minmax(0,1fr))}#tabs button{font-size:14px}}
-@media(max-width:480px){main{padding:6px 8px;gap:4px}.modebar{gap:3px}.modebar button{padding:6px 3px;font-size:11px;min-height:37px}#tabs button{font-size:11px;min-height:34px;padding:4px 2px}.stagebar{gap:4px}.stagebar span{font-size:12px}.stagebar button{font-size:12px;min-height:34px;padding:5px 7px}#nameInput{width:130px}#nameLetters button{font-size:18px;min-width:32px;padding:4px 5px}#namePlay .actions button{font-size:12px;padding:6px 8px}#hint,#mazePanel>p:last-of-type,#namePlay>p:last-child{font-size:11px}}
+@media(max-width:850px){#tabs{grid-template-columns:repeat(4,minmax(0,1fr))}#tabs button{font-size:14px}#shapeTheme{font-size:14px}}
+@media(max-width:480px){main{padding:6px 8px;gap:4px}.modebar{gap:3px}.modebar button{padding:6px 3px;font-size:11px;min-height:37px}#tabs button{font-size:11px;min-height:34px;padding:4px 2px}#shapeTheme{font-size:11px}.stagebar{gap:4px}.stagebar span{font-size:12px}.stagebar button{font-size:12px;min-height:34px;padding:5px 7px}#nameInput{width:130px}#nameLetters button{font-size:18px;min-width:32px;padding:4px 5px}#namePlay .actions button{font-size:12px;padding:6px 8px}#hint,#mazePanel>p:last-of-type,#namePlay>p:last-child{font-size:11px}}
 @media(max-height:650px){main{gap:4px;padding-top:5px;padding-bottom:5px}main>h1{font-size:20px}main>section,#namePlay{gap:4px}button,.modebar button,#tabs button{min-height:34px;padding-top:5px;padding-bottom:5px}.stagebar button{min-height:31px;padding-top:4px;padding-bottom:4px}#hint,#mazePanel>p:last-of-type,#namePlay>p:last-child{display:none}#nameLetters button{min-height:33px;font-size:19px;padding-top:4px;padding-bottom:4px}}
-@media(max-height:470px) and (orientation:landscape){main>h1{display:none}main{gap:3px}#tabs{grid-template-columns:repeat(8,minmax(0,1fr))}#tabs button{font-size:11px;min-height:28px}.modebar button{min-height:29px;font-size:12px}#namePanel>.actions{gap:4px}#nameInput{font-size:15px;padding:5px 8px}#mazeLevel{font-size:11px}#message,#nameStatus,#mazeStatus{font-size:14px}}
+@media(max-height:470px) and (orientation:landscape){main>h1{display:none}main{gap:3px}#tabs{grid-template-columns:repeat(8,minmax(0,1fr))}#tabs button{font-size:11px;min-height:28px}#shapeTheme{font-size:11px}.modebar button{min-height:29px;font-size:12px}#namePanel>.actions{gap:4px}#nameInput{font-size:15px;padding:5px 8px}#mazeLevel{font-size:11px}#message,#nameStatus,#mazeStatus{font-size:14px}}
 #happyOverlay{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;z-index:9}
 .happyCard{text-align:center;padding:clamp(12px,4vw,28px);border-radius:24px;background:#fffdf5f5;box-shadow:0 8px 30px #6c4a8c30;border:2px solid #e7c985;min-width:min(70%,240px);animation:happyIn .35s ease-out both}
 .happyStars{font-size:clamp(28px,6vw,56px);line-height:1.2;letter-spacing:4px}.happyTitle{font-size:clamp(24px,5vw,44px);font-weight:850;color:#70528d;margin:4px 0}.happySub{font-size:clamp(13px,2vw,19px);color:#70528d}
@@ -67,7 +67,7 @@ main>section{flex:1;min-height:0;display:flex;flex-direction:column;gap:6px;posi
 @media (min-width:700px) and (max-height:740px), (orientation:landscape) and (min-width:540px) and (max-height:740px){
   main{row-gap:5px;column-gap:10px;--rail:clamp(172px,21vw,225px)}
   main>h1{font-size:18px}.modebar button{font-size:13px;min-height:34px;padding:6px 8px}
-  .leftControls{gap:5px;padding:7px 6px}#tabs button{min-height:31px;font-size:12px;padding:5px 2px}
+  .leftControls{gap:5px;padding:7px 6px}#tabs button{min-height:31px;font-size:12px;padding:5px 2px}#shapeTheme{font-size:12px}
   .stagebar button,.leftControls .actions button{min-height:32px;font-size:12px;padding:5px 4px}
   #hint,#mazeHint,#nameHint{display:none}#message,#mazeStatus,#nameStatus{font-size:13px;padding:3px 1px}
   #nameControls{gap:4px}#nameLetters button{min-height:30px;font-size:17px}
@@ -100,8 +100,8 @@ main>section{flex:1;min-height:0;display:flex;flex-direction:column;gap:6px;posi
 
 /* 9차: 새 모양 두 종류를 좌측 메뉴에 추가 */
 @media (min-width:700px) and (max-height:740px), (orientation:landscape) and (min-width:540px) and (max-height:740px){#tabs{gap:4px}.leftControls{gap:5px}}
-@media (orientation:landscape) and (min-width:540px) and (max-height:490px){#tabs{grid-template-columns:repeat(5,minmax(0,1fr))}#tabs button{font-size:9px;white-space:normal;overflow-wrap:anywhere}}
-@media (max-width:699px) and (orientation:portrait), (max-width:539px){#tabs{grid-template-columns:repeat(5,minmax(0,1fr));gap:3px}#tabs button{font-size:10px;min-height:34px;padding:4px 2px}}
+@media (orientation:landscape) and (min-width:540px) and (max-height:490px){#tabs{grid-template-columns:repeat(5,minmax(0,1fr))}#tabs button{font-size:9px;white-space:normal;overflow-wrap:anywhere}#shapeTheme{font-size:9px}}
+@media (max-width:699px) and (orientation:portrait), (max-width:539px){#tabs{grid-template-columns:repeat(5,minmax(0,1fr));gap:3px}#tabs button{font-size:10px;min-height:34px;padding:4px 2px}#shapeTheme{font-size:10px}}
 /* 수정본 10차: 성공 화면에서 바로 다음 또는 반복 선택 */
 #happyOverlay{pointer-events:none}
 .happyCard{pointer-events:auto;width:min(90%,430px);max-height:100%;padding:clamp(10px,3.5vw,25px);display:flex;flex-direction:column;gap:clamp(8px,2vw,20px)}
@@ -145,7 +145,7 @@ main>section{flex:1;min-height:0;display:flex;flex-direction:column;gap:6px;posi
 /* 수정본 13차: 간결한 메뉴 및 하단 설정 */
 .modebar button small{font-size:.78em;font-weight:600;opacity:.72;margin-left:3px}
 #stickerNavCount{background:#f6e8bd;border-radius:8px;padding:1px 5px;margin-left:4px;color:#735321}
-#tabs button{letter-spacing:-.025em;white-space:nowrap;border-radius:9px;border:1px solid #e5ddea;background:#f8f5fa;font-weight:650;color:#59466a}
+#tabs button{letter-spacing:-.025em;white-space:nowrap;border-radius:9px;border:1px solid #e5ddea;background:#f8f5fa;font-weight:650;color:#59466a}#shapeTheme{font-weight:650}
 #tabs button.active{background:#d7c4e7;border-color:#bea6d4;color:#48345f}
 #stageLabel{font-variant-numeric:tabular-nums;color:#786987;font-weight:600}
 .settingsFooter{flex:0 0 auto;order:9;display:flex;justify-content:flex-start;min-width:0;padding:0;margin:0}
@@ -158,7 +158,7 @@ main>.modebar button,#stickerOpen{grid-column:1/-1;min-height:38px;padding:7px 1
 #stickerOpen{margin-top:2px;background:#fff4db;border-color:#e7d5a8;color:#775a2d}
 .leftControls{grid-row:3;align-self:start;gap:8px;padding:9px 0 0;border:none;border-top:1px solid #e4dce8;border-radius:0;background:transparent}
 #tabs{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
-#tabs button{min-height:38px;font-size:14px;padding:5px 2px}
+#tabs button{min-height:38px;font-size:14px;padding:5px 2px}#shapeTheme{font-size:14px}
 .stagebar{grid-template-columns:1fr 1fr;gap:5px}
 #stageLabel{grid-column:1/-1;font-size:13px;text-align:center;padding:2px}
 .stagebar button{min-height:35px;font-size:12px;padding:5px 2px;border-radius:9px;white-space:nowrap}
@@ -169,7 +169,7 @@ main>.modebar button,#stickerOpen{grid-column:1/-1;min-height:38px;padding:7px 1
 @media(min-width:700px) and (max-height:740px),(orientation:landscape) and (min-width:540px) and (max-height:740px){
 main{row-gap:5px;--rail:clamp(160px,21vw,220px)}
 main>h1{font-size:17px}main>.modebar button,#stickerOpen{min-height:32px;font-size:13px;padding:5px 7px}
-.leftControls{gap:5px;padding-top:6px}#tabs button{min-height:32px;font-size:13px;padding:4px 2px}
+.leftControls{gap:5px;padding-top:6px}#tabs button{min-height:32px;font-size:13px;padding:4px 2px}#shapeTheme{font-size:13px}
 .stagebar button{min-height:31px;font-size:11px}.settingsFooter #helpOpen{min-height:31px;font-size:12px;padding:5px 8px}
 }
 @media(orientation:landscape) and (min-width:540px) and (max-height:490px){
@@ -177,7 +177,7 @@ main{--rail:clamp(156px,27vw,205px);row-gap:3px}
 main>h1{display:none}main>.modebar{grid-row:1/3;grid-template-columns:1fr 1fr;gap:3px}
 main>.modebar button,#stickerOpen{grid-column:auto;min-height:25px;font-size:10px;padding:3px 4px;margin:0;white-space:normal}
 #tabs{grid-template-columns:repeat(5,minmax(0,1fr));gap:3px}
-#tabs button{font-size:10px;min-height:25px;padding:3px 1px;white-space:normal;overflow-wrap:normal}
+#tabs button{font-size:10px;min-height:25px;padding:3px 1px;white-space:normal;overflow-wrap:normal}#shapeTheme{font-size:10px}
 .leftControls{padding-top:4px;gap:3px}.stagebar button{min-height:25px;font-size:10px}.settingsFooter #helpOpen{min-height:25px;font-size:10px;padding:3px 5px}
 }
 @media(max-width:699px) and (orientation:portrait),(max-width:539px){
@@ -187,7 +187,7 @@ main>.modebar{grid-template-columns:repeat(3,minmax(0,1fr))}
 #hint,#mazeHint,#nameHint{display:none!important}
 }
 /* 14차: 조용한 그림책풍 놀이 UI, 캐릭터 반응과 보상 연출 */
-body{background:#f9f5ef}
+body{background:#ddf1fc}
 #tabs button{display:flex;align-items:center;justify-content:center;gap:5px}
 .catSymbol{width:19px;height:19px;flex:0 0 19px;opacity:.84;pointer-events:none}
 #tabs button.active .catSymbol{opacity:1}
@@ -217,8 +217,228 @@ body{background:#f9f5ef}
 html[data-motion="off"] .friendFace,html[data-motion="off"] #happyConfetti i,html[data-motion="off"] #happyStickerArt,html[data-motion="off"] .happyCard,html[data-motion="off"] .spark{animation:none!important;transition:none!important;transform:none!important}
 @media(prefers-reduced-motion:reduce){.friendFace,#happyConfetti i,#happyStickerArt,.happyCard,.spark{animation:none!important;transition:none!important;transform:none!important}}
 @media(max-width:699px) and (orientation:portrait),(max-width:539px){main>.modebar{grid-template-columns:repeat(2,minmax(0,1fr))}#stickerOpen,#helpOpen{grid-column:auto}}
+/* 위글디글 모양 모험 */
+:root {
+  --wiggle-blue: #2149d8;
+  --wiggle-ink: #172b4d;
+  --wiggle-line: #bddef0;
+  --deggle-yellow: #ffe39b;
+}
+body, main > h1, #hint, #stageLabel { color: var(--wiggle-ink); }
+.shape-heading img {
+  display: block;
+  width: min(168px, 100%);
+  height: auto;
+  margin: 0 auto 3px;
+}
+@font-face {
+  font-family: 'Paperlogy';
+  src: url('https://cdn.jsdelivr.net/gh/fonts-archive/Paperlogy@d73efc3cd471a7faf198f39b1783b14da13dd7c4/Paperlogy-9Black.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 900;
+  font-display: swap;
+}
+main > h1.shape-heading { text-align: center; }
+.shape-heading span {
+  display: block;
+  font-family: 'Paperlogy', system-ui, sans-serif;
+  font-size: clamp(24px, 4vw, 34px);
+  font-weight: 900;
+  line-height: 1.12;
+  letter-spacing: -.035em;
+}
+@media (orientation: landscape) and (max-height: 490px) {
+  .shape-heading span { font-size: clamp(18px, 3vw, 24px); }
+}
+@media (orientation: landscape) and (max-height: 490px) {
+  main > h1.shape-heading { display: block; grid-row: 1; }
+  main:has(> .shape-heading) > .modebar { grid-row: 2; }
+  .shape-heading img { width: min(95px, 100%); margin-bottom: 1px; }
+}
+main button, #happyAgain {
+  color: var(--wiggle-ink);
+  border-color: var(--wiggle-line);
+}
+main button:focus-visible, #happyOverlay button:focus-visible {
+  outline: 3px solid var(--wiggle-blue);
+  outline-offset: 2px;
+}
+#tabs button.active, #happyNext {
+  background: var(--wiggle-blue);
+  border-color: var(--wiggle-blue);
+  color: #fff;
+}
+#happyNext { box-shadow: 0 3px 0 #1635a5; }
+#happyAgain { box-shadow: 0 3px 0 var(--wiggle-line); }
+#stickerOpen {
+  background: var(--deggle-yellow);
+  border-color: #dfb855;
+  color: #4b350d;
+}
+#shapePanel .activityArea .activityInstruction {
+  color: var(--wiggle-ink);
+  background: #fff;
+  border-color: var(--wiggle-line);
+  box-shadow: 0 2px 0 #bddef080;
+}
+#shapePanel .activityArea > .playframe {
+  background: #f5fbff;
+  border-color: var(--wiggle-line);
+}
 </style><link rel="stylesheet" href="../sticker-book.css">
-</head><body><main><h1>모양 모험</h1><p>친구들의 선물을 배달해 볼까?</p><div class="tabs modebar"><button id="modeShape" hidden class="active">모양 모험 <small>100</small></button><button id="modeMaze" hidden>미로 탐험 <small>40</small></button><button id="modeName" hidden>내 이름 마법</button><button id="stickerOpen" type="button" aria-label="오늘의 칭찬 스티커북">칭찬 스티커 <span id="stickerNavCount">0</span></button></div><section id="shapePanel"><div class="leftControls"><div class="tabs" id="tabs"></div><div class="pickwrap"><div class="stagebar"><span id="stageLabel"></span><button id="choose" aria-expanded="false" aria-controls="variants">모험 고르기 ▾</button><button id="random">깜짝 모험</button></div><div class="tabs variants" id="variants" hidden></div></div><div class="actions" id="shapeReplay" hidden aria-hidden="true"><button id="again">한 번 더</button><button id="next" hidden>다른 모험 ✨</button></div><p id="hint">손가락이나 마우스로 친구를 잡고 움직여요.</p></div><div class="activityArea"><div class="activityInstruction" id="message" aria-live="polite"></div><div class="playframe"><svg id="board" viewBox="0 0 360 300" role="img" aria-label="캐릭터를 길을 따라 목적지로 끌어가는 놀이"></svg></div></div><details><summary>엄마를 위한 놀이 팁 · 길 너비 설정</summary><p style="text-align:left">길 너비: <select id="difficulty"><option value="0">넓은 길 (처음 놀이)</option><option value="1">보통 길</option><option value="2">좁은 길</option></select></p>한 번에 한두 가지 놀이만 해도 충분해요. 길에서 벗어나면 캐릭터가 기다려 주고, 손을 떼어도 이어서 움직일 수 있어요. 세모와 네모 길은 모든 모퉁이를 돌아 출발점으로 돌아오는 놀이예요. 직각 길에서는 모퉁이에서 방향 바꾸기, 대각선 길에서는 반대쪽 모서리로 이동하기, 교차 길에서는 서로 만나는 두 방향을 경험해요. 곡선 길은 부드럽게 돌아가고, 지그재그 길은 모퉁이에서 비스듬한 방향을 바꾸고, 물결 길은 굽이굽이 움직여요. 지나간 길은 색깔로 표시돼요. 모양 이름을 외우게 하거나 끝까지 완성하도록 요구하지 않아도 괜찮아요. 교차 길의 두 친구는 차례대로 배달합니다. 아이가 원하면 같은 놀이를 반복해 주세요. 이 게임은 시각운동협응과 방향 조절을 경험하는 놀이이며, 평가 도구는 아닙니다.</details><details><summary>업데이트 내용</summary>수정본 2차: 기존 10개를 보존하고 40개를 추가해 총 50개(각 모양 10개)로 확장했습니다. 모험 선택 메뉴, 무작위 모험, 3단계 길 너비를 추가했습니다. 같은 모양을 다양한 방향과 이야기로 반복할 수 있습니다.<br>수정본 4차: 곡선·지그재그·물결 길을 각각 10개씩 추가하여 총 80개로 확장했습니다. 이름 쓰기와 획순 안내 및 기존 50개 게임은 유지했습니다. 곡선과 물결 길은 중간 꼭짓점 표시 없이 부드럽게 이어지며, 드래그 이동 간격을 세밀하게 조정했습니다.<br>수정본 5차: 미로 탐험 10개(쉬운 길 3개, 보통 길 3개, 탐험 길 4개)를 추가했습니다. 갈림길과 막다른 길이 있는 자유 탐색 방식이며, 벽을 통과하지 않고 돌아갈 수 있습니다. 기존 80개 모양 놀이와 이름 쓰기 기능은 유지했습니다.</details></section><section id="mazePanel" hidden><h2>🗺️ 비밀 길 탐험</h2><p>친구를 잡고 길을 찾아 선물을 만나러 가요!</p><div class="leftControls"><div class="actions"><label for="mazeSelect" class="sr">모험 고르기</label><select id="mazeSelect"></select><button id="mazeRandom">깜짝 미로</button></div><p id="mazeLevel"></p><div class="actions" id="mazeReplay" hidden aria-hidden="true"><button id="mazeAgain">한 번 더</button><button id="mazeNext">다른 미로 ✨</button></div><p id="mazeHint">막다른 길에서는 돌아오면 돼요. 손을 떼고 다시 잡아도 좋아요!</p></div><div class="activityArea"><div class="activityInstruction" id="mazeStatus" aria-live="polite"></div><div class="playframe"><svg id="mazeBoard" viewBox="0 0 360 300" role="img" aria-label="갈림길에서 친구를 움직여 목적지를 찾는 미로"></svg></div></div><details><summary>엄마를 위한 놀이 팁</summary>처음에는 넓고 갈림길이 적은 미로를 골라 주세요. 아이가 막다른 길에 도착해도 정답을 바로 알려주기보다 “다른 길도 있을까?”라고 함께 탐색해 보세요. 벽을 만나면 친구가 멈추며, 실패나 감점은 없습니다. 미로는 격자무늬 없이 길과 주변 풍경만 표시됩니다. 아이가 원할 때 반복하거나 중단해도 좋아요.</details></section><section id="namePanel" hidden><h2>⭐ 내 이름에 별빛을 입혀요</h2><p>별이 지나간 자리에 마법의 글자가 생겨요!</p><div class="leftControls"><div class="actions" id="nameEntry"><label for="nameInput">이름 또는 별명</label><input id="nameInput" placeholder="예: 하윤" maxlength="16" autocomplete="off"><button id="nameStart">마법 시작 ✨</button></div><p id="nameError" role="status"></p><div id="nameControls"><div class="tabs" id="nameLetters"></div><div class="actions" id="nameReplay"><button id="nameDemo">🪄 요정이 먼저 보여줘</button><span hidden aria-hidden="true"><button id="nameReset">한 번 더</button><button id="nameNext" hidden>다음 글자 ✨</button></span></div><p id="nameHint">노란 별에서 시작해서 길을 따라 움직여요. 손을 떼었다 다시 잡아도 좋아요.</p></div></div><div class="nameWelcome"><span aria-hidden="true">⭐</span><strong>내 이름에 별빛을 입혀요!</strong><p>왼쪽에서 이름을 입력하고 마법을 시작해요.</p></div><div id="namePlay" hidden><div class="activityArea"><div class="activityInstruction" id="nameStatus" aria-live="polite"></div><div class="playframe"><svg id="nameBoard" viewBox="0 0 330 320" role="img" aria-label="별을 움직여 한글 획을 따라가는 놀이"></svg></div></div></div><details><summary>엄마를 위한 놀이 팁 · 업데이트</summary>수정본 3차: 기존 모양 놀이를 유지하고, 현대 한글 이름·별명을 음절별로 분해하여 획순 시범과 별 따라 쓰기 기능을 추가했습니다. 시범은 한국산업인력공단 한국어 표준교재의 자모 쓰기 순서를 참고한 단순화된 손글씨 모형입니다. 실제 교과서 글씨체나 개인 필기와 모양이 다를 수 있습니다. 이름은 외부로 전송하거나 저장하지 않습니다. 한 번에 글자 하나만 해도 충분해요.</details></section><footer class="settingsFooter"><button id="helpOpen" aria-label="보호자 설정 및 놀이 안내">⚙ 설정</button></footer></main><dialog id="helpDialog"><div class="dialoghead"><h2>엄마를 위한 놀이 안내</h2><button id="helpClose">닫기 ✕</button></div><p><label><input type="checkbox" id="soundEnabled" checked> 성공 효과음 켜기</label> <button id="soundPreview" type="button">🔊 소리 들어보기</button></p><p class="motionSetting"><label><input type="checkbox" id="motionEnabled" checked> 반짝이·캐릭터 움직임 효과</label></p><div id="helpContent"></div></dialog><dialog id="stickerDialog" aria-labelledby="stickerTitle"><header class="stickerHead"><span aria-hidden="true" style="font-size:clamp(25px,5vw,52px)">🌟</span><h2 id="stickerTitle">오늘의 칭찬 스티커</h2></header><div class="stickerSummary"><strong id="stickerTotal">오늘 0개의 칭찬 스티커를 모았어요!</strong></div><div id="stickerGrid" aria-label="오늘 모은 스티커"></div><footer class="stickerFooter"><button id="stickerPrev" type="button">‹ 이전</button><span id="stickerPage" aria-live="polite"></span><button id="stickerNext" type="button">다음 ›</button></footer><p class="stickerNote">하나씩 도전하는 힘이 자라고 있어요.</p><button id="stickerClose" type="button">놀이로 돌아가기</button></dialog><div id="happyOverlay" hidden><div class="happyCard" role="group" aria-label="성공 축하 화면"><div role="status" aria-live="polite"><div class="happyStars" aria-hidden="true">✨ ⭐ ✨</div><div id="happyConfetti" aria-hidden="true"></div><div class="happyTitle">잘했어요!</div><div class="happySub"></div><div id="happySticker" class="happySticker" aria-live="polite"><span id="happyStickerArt" aria-hidden="true"></span><span id="happyStickerText"></span></div></div><div class="happyActions"><button id="happyAgain" type="button">🔄 한 번 더!</button><button id="happyNext" type="button">다음! ➜</button></div></div></div><script>
+<style>
+@font-face {
+  font-family: 'Paperlogy';
+  src: url('https://cdn.jsdelivr.net/gh/fonts-archive/Paperlogy@d73efc3cd471a7faf198f39b1783b14da13dd7c4/Paperlogy-4Regular.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 400 600;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Paperlogy';
+  src: url('https://cdn.jsdelivr.net/gh/fonts-archive/Paperlogy@d73efc3cd471a7faf198f39b1783b14da13dd7c4/Paperlogy-7Bold.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 650 800;
+  font-display: swap;
+}
+body, button, input, select, textarea, output {
+  font-family: 'Paperlogy', system-ui, sans-serif;
+}
+button, label, summary { font-weight: 700; }
+svg text {
+  font-family: 'Paperlogy', 'Apple Color Emoji', 'Segoe UI Emoji', sans-serif;
+}
+</style>
+<style>
+main > .modebar #stickerOpen {
+  display: grid;
+  place-content: center;
+  gap: .2em;
+  padding: 8px 6px;
+  min-height: 65px;
+  text-align: center;
+  white-space: normal;
+  font-size: clamp(15px, 2vw, 18px);
+  font-weight: 700;
+}
+main > .modebar #stickerNavCount {
+  padding: 0;
+  margin: 0;
+  background: transparent;
+  font-size: clamp(25px, 3vw, 36px);
+  font-weight: 900;
+  line-height: 1.1;
+}
+@media (orientation: landscape) and (max-height: 490px) {
+  main > .modebar #stickerOpen { min-height: 49px; padding-block: 3px; }
+  main > .modebar #stickerNavCount { font-size: 23px; }
+}
+</style>
+<style>
+#shapePanel #tabs button:not(.active) {
+  background: #fff;
+  border-color: var(--wiggle-line);
+  color: var(--wiggle-blue);
+}
+.shape-theme {
+  display: flex;
+  width: 100%;
+  justify-content: center;
+  align-items: center;
+  gap: .3em;
+  color: var(--wiggle-blue);
+  font-size: 16px;
+  font-weight: 700;
+}
+#shapeTheme {
+  flex: 1;
+  max-width: 100%;
+  min-height: 42px;
+  padding: 4px 6px;
+  border: 1px solid var(--wiggle-line);
+  border-radius: 9px;
+  background: #fff;
+  color: var(--wiggle-blue);
+}
+#shapeTheme option { font-size: inherit; font-weight: inherit; }
+#shapeTheme:focus-visible { outline: 3px solid var(--wiggle-blue); outline-offset: 2px; }
+</style>
+<style>
+.line-settings { display: grid; gap: 9px; margin: 16px 0 4px; }
+.line-settings label { display: flex; justify-content: space-between; gap: 8px; }
+.line-settings output { color: var(--wiggle-blue); }
+.line-settings input { width: 100%; margin: 0 0 12px; accent-color: var(--wiggle-blue); }
+.line-settings input:focus-visible { outline: 2px solid var(--wiggle-blue); outline-offset: 2px; }
+</style>
+<style>
+main .settingsFooter #helpOpen {
+  display: grid;
+  gap: 4px;
+  width: 100%;
+  min-height: 64px;
+  padding: 9px 10px;
+  border-color: var(--wiggle-line);
+  background: #fff;
+  color: var(--wiggle-ink);
+  text-align: center;
+  white-space: normal;
+  font-size: 16px;
+  font-weight: 700;
+}
+#helpOpen #shapeSettingsHint { color: #385778; font-size: 12px; font-weight: 400; }
+dialog#helpDialog { width: min(620px, 94vw); padding: clamp(16px, 4vw, 30px); }
+#helpDialog h2 { font-size: clamp(22px, 4vw, 28px); }
+@media (max-height: 490px) and (orientation: landscape) {
+  main .settingsFooter #helpOpen { min-height: 45px; padding: 4px; font-size: 14px; }
+  #helpOpen #shapeSettingsHint { font-size: 10px; }
+}
+</style>
+<style>
+.shape-picture-instruction {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .45em;
+  line-height: 1;
+  font-family: 'Apple Color Emoji', 'Segoe UI Emoji', sans-serif;
+}
+.shape-instruction-arrow { font-family: 'Paperlogy', system-ui, sans-serif; color: var(--wiggle-blue); }
+#shapePanel #message {
+  flex-wrap: wrap;
+  gap: .25em .5em;
+}
+.shape-instruction-text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+</style>
+<style>
+.shape-display-settings {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 20px;
+  margin: 0;
+  padding: 8px 12px;
+  border: 1px solid var(--wiggle-line);
+  border-radius: 10px;
+}
+.line-settings .shape-display-settings label { justify-content: flex-start; align-items: center; gap: 6px; }
+.line-settings .shape-display-settings input { width: 18px; height: 18px; margin: 0; }
+#shapePanel #message:has(.shape-picture-instruction[hidden]):has(.shape-instruction-text[hidden]) { display: none; }
+</style>
+</head><body><main><h1 class="shape-heading"><img src="./wiggle-deggle-logo.png" alt="위글디글"><span>선긋기 모험</span></h1><p>친구들의 선물을 배달해 볼까?</p><div class="tabs modebar"><button id="modeShape" hidden class="active">모양 모험 <small>100</small></button><button id="modeMaze" hidden>미로 탐험 <small>40</small></button><button id="modeName" hidden>내 이름 마법</button><button id="stickerOpen" type="button" ><span>칭찬 스티커</span><span id="stickerNavCount">0개</span></button></div><section id="shapePanel"><div class="leftControls"><div class="tabs" id="tabs"></div><div class="stagebar"><label class="shape-theme"><span>주제 :</span><select id="shapeTheme"><option value="cars">자동차</option><option value="animals" selected>동물</option><option value="dinosaurs">공룡</option><option value="fairies">요정</option><option value="random">랜덤</option></select></label></div><div class="actions" id="shapeReplay" hidden aria-hidden="true"><button id="again">한 번 더</button><button id="next" hidden>다른 모험 ✨</button></div><p id="hint">손가락이나 마우스로 친구를 잡고 움직여요.</p></div><div class="activityArea"><div class="activityInstruction" id="message" aria-live="polite"></div><div class="playframe"><svg id="board" viewBox="0 0 360 300" role="img" aria-label="캐릭터를 길을 따라 목적지로 끌어가는 놀이"></svg></div></div><details><summary>엄마를 위한 놀이 팁 · 길 너비 설정</summary><p style="text-align:left">길 너비: <select id="difficulty"><option value="0">넓은 길 (처음 놀이)</option><option value="1">보통 길</option><option value="2">좁은 길</option></select></p>한 번에 한두 가지 놀이만 해도 충분해요. 길에서 벗어나면 캐릭터가 기다려 주고, 손을 떼어도 이어서 움직일 수 있어요. 세모와 네모 길은 모든 모퉁이를 돌아 출발점으로 돌아오는 놀이예요. 직각 길에서는 모퉁이에서 방향 바꾸기, 대각선 길에서는 반대쪽 모서리로 이동하기, 교차 길에서는 서로 만나는 두 방향을 경험해요. 곡선 길은 부드럽게 돌아가고, 지그재그 길은 모퉁이에서 비스듬한 방향을 바꾸고, 물결 길은 굽이굽이 움직여요. 지나간 길은 색깔로 표시돼요. 모양 이름을 외우게 하거나 끝까지 완성하도록 요구하지 않아도 괜찮아요. 교차 길의 두 친구는 차례대로 배달합니다. 아이가 원하면 같은 놀이를 반복해 주세요. 이 게임은 시각운동협응과 방향 조절을 경험하는 놀이이며, 평가 도구는 아닙니다.</details><details><summary>업데이트 내용</summary>수정본 2차: 기존 10개를 보존하고 40개를 추가해 총 50개(각 모양 10개)로 확장했습니다. 모험 선택 메뉴, 무작위 모험, 3단계 길 너비를 추가했습니다. 같은 모양을 다양한 방향과 이야기로 반복할 수 있습니다.<br>수정본 4차: 곡선·지그재그·물결 길을 각각 10개씩 추가하여 총 80개로 확장했습니다. 이름 쓰기와 획순 안내 및 기존 50개 게임은 유지했습니다. 곡선과 물결 길은 중간 꼭짓점 표시 없이 부드럽게 이어지며, 드래그 이동 간격을 세밀하게 조정했습니다.<br>수정본 5차: 미로 탐험 10개(쉬운 길 3개, 보통 길 3개, 탐험 길 4개)를 추가했습니다. 갈림길과 막다른 길이 있는 자유 탐색 방식이며, 벽을 통과하지 않고 돌아갈 수 있습니다. 기존 80개 모양 놀이와 이름 쓰기 기능은 유지했습니다.</details></section><section id="mazePanel" hidden><h2>🗺️ 비밀 길 탐험</h2><p>친구를 잡고 길을 찾아 선물을 만나러 가요!</p><div class="leftControls"><div class="actions"><label for="mazeSelect" class="sr">모험 고르기</label><select id="mazeSelect"></select><button id="mazeRandom">깜짝 미로</button></div><p id="mazeLevel"></p><div class="actions" id="mazeReplay" hidden aria-hidden="true"><button id="mazeAgain">한 번 더</button><button id="mazeNext">다른 미로 ✨</button></div><p id="mazeHint">막다른 길에서는 돌아오면 돼요. 손을 떼고 다시 잡아도 좋아요!</p></div><div class="activityArea"><div class="activityInstruction" id="mazeStatus" aria-live="polite"></div><div class="playframe"><svg id="mazeBoard" viewBox="0 0 360 300" role="img" aria-label="갈림길에서 친구를 움직여 목적지를 찾는 미로"></svg></div></div><details><summary>엄마를 위한 놀이 팁</summary>처음에는 넓고 갈림길이 적은 미로를 골라 주세요. 아이가 막다른 길에 도착해도 정답을 바로 알려주기보다 “다른 길도 있을까?”라고 함께 탐색해 보세요. 벽을 만나면 친구가 멈추며, 실패나 감점은 없습니다. 미로는 격자무늬 없이 길과 주변 풍경만 표시됩니다. 아이가 원할 때 반복하거나 중단해도 좋아요.</details></section><section id="namePanel" hidden><h2>⭐ 내 이름에 별빛을 입혀요</h2><p>별이 지나간 자리에 마법의 글자가 생겨요!</p><div class="leftControls"><div class="actions" id="nameEntry"><label for="nameInput">이름 또는 별명</label><input id="nameInput" placeholder="예: 하윤" maxlength="16" autocomplete="off"><button id="nameStart">마법 시작 ✨</button></div><p id="nameError" role="status"></p><div id="nameControls"><div class="tabs" id="nameLetters"></div><div class="actions" id="nameReplay"><button id="nameDemo">🪄 요정이 먼저 보여줘</button><span hidden aria-hidden="true"><button id="nameReset">한 번 더</button><button id="nameNext" hidden>다음 글자 ✨</button></span></div><p id="nameHint">노란 별에서 시작해서 길을 따라 움직여요. 손을 떼었다 다시 잡아도 좋아요.</p></div></div><div class="nameWelcome"><span aria-hidden="true">⭐</span><strong>내 이름에 별빛을 입혀요!</strong><p>왼쪽에서 이름을 입력하고 마법을 시작해요.</p></div><div id="namePlay" hidden><div class="activityArea"><div class="activityInstruction" id="nameStatus" aria-live="polite"></div><div class="playframe"><svg id="nameBoard" viewBox="0 0 330 320" role="img" aria-label="별을 움직여 한글 획을 따라가는 놀이"></svg></div></div></div><details><summary>엄마를 위한 놀이 팁 · 업데이트</summary>수정본 3차: 기존 모양 놀이를 유지하고, 현대 한글 이름·별명을 음절별로 분해하여 획순 시범과 별 따라 쓰기 기능을 추가했습니다. 시범은 한국산업인력공단 한국어 표준교재의 자모 쓰기 순서를 참고한 단순화된 손글씨 모형입니다. 실제 교과서 글씨체나 개인 필기와 모양이 다를 수 있습니다. 이름은 외부로 전송하거나 저장하지 않습니다. 한 번에 글자 하나만 해도 충분해요.</details></section><footer class="settingsFooter"><button id="helpOpen" type="button" aria-labelledby="shapeSettingsButtonTitle" aria-describedby="shapeSettingsHint"><span id="shapeSettingsButtonTitle">보호자 설정</span><span id="shapeSettingsHint">선과 캐릭터 크기, 놀이 안내를 조절해요.</span></button></footer></main><dialog id="helpDialog" aria-labelledby="shapeSettingsTitle"><div class="dialoghead"><h2 id="shapeSettingsTitle">보호자 설정</h2><button id="helpClose">닫기 ✕</button></div><p hidden><label><input type="checkbox" id="soundEnabled" checked> 성공 효과음 켜기</label> <button id="soundPreview" type="button">🔊 소리 들어보기</button></p><p class="motionSetting" hidden><label><input type="checkbox" id="motionEnabled" checked> 반짝이·캐릭터 움직임 효과</label></p><div id="helpContent" hidden></div><div class="line-settings">
+  <label for="shapeLineSize">선긋기 크기 <output id="shapeLineSizeValue" for="shapeLineSize">100%</output></label>
+  <input id="shapeLineSize" type="range" min="25" max="100" step="5" value="100">
+  <label for="shapeLineWidth">선 굵기 <output id="shapeLineWidthValue" for="shapeLineWidth">100%</output></label>
+  <input id="shapeLineWidth" type="range" min="25" max="140" step="5" value="100">
+  <label for="shapeMarkerSize">캐릭터 크기 <output id="shapeMarkerSizeValue" for="shapeMarkerSize">65%</output></label>
+  <input id="shapeMarkerSize" type="range" min="25" max="110" step="5" value="65">
+  <fieldset class="shape-display-settings">
+    <legend>놀이 안내</legend>
+    <label><input id="shapeShowText" type="checkbox" checked> 문장 표시</label>
+    <label><input id="shapeShowPictures" type="checkbox" checked> 그림 표시</label>
+  </fieldset>
+</div></dialog><dialog id="stickerDialog" aria-labelledby="stickerTitle"><header class="stickerHead"><span aria-hidden="true" style="font-size:clamp(25px,5vw,52px)">🌟</span><h2 id="stickerTitle">오늘의 칭찬 스티커</h2></header><div class="stickerSummary"><strong id="stickerTotal">오늘 0개의 칭찬 스티커를 모았어요!</strong></div><div id="stickerGrid" aria-label="오늘 모은 스티커"></div><footer class="stickerFooter"><button id="stickerPrev" type="button">‹ 이전</button><span id="stickerPage" aria-live="polite"></span><button id="stickerNext" type="button">다음 ›</button></footer><p class="stickerNote">하나씩 도전하는 힘이 자라고 있어요.</p><button id="stickerClose" type="button">놀이로 돌아가기</button></dialog><div id="happyOverlay" hidden><div class="happyCard" role="group" aria-label="성공 축하 화면"><div role="status" aria-live="polite"><div class="happyStars" aria-hidden="true">✨ ⭐ ✨</div><div id="happyConfetti" aria-hidden="true"></div><div class="happyTitle">잘했어요!</div><div class="happySub"></div><div id="happySticker" class="happySticker" aria-live="polite"><span id="happyStickerArt" aria-hidden="true"></span><span id="happyStickerText"></span></div></div><div class="happyActions"><button id="happyAgain" type="button">🔄 한 번 더!</button><button id="happyNext" type="button">다음! ➜</button></div></div></div><script>
 (()=>{let audio=null,activeKind=null;const overlay=document.getElementById('happyOverlay');const sound=()=>document.getElementById('soundEnabled').checked;
 function unlock(){if(!sound())return;try{const A=window.AudioContext||window.webkitAudioContext;if(!A)return;if(!audio)audio=new A();if(audio.state==='suspended')audio.resume().catch(()=>{});}catch(e){}}
 document.addEventListener('pointerdown',unlock,{passive:true,capture:true});document.addEventListener('keydown',unlock,{capture:true});
@@ -244,7 +464,7 @@ let cache={day:dayKey(),count:0},page=0;
 function read(){const day=dayKey();if(cache.day!==day)cache={day,count:0};try{const raw=localStorage.getItem(key),v=raw?JSON.parse(raw):null;if(valid(v,day)&&v.count>=cache.count)cache=v;}catch(e){}return cache;}
 function save(count){cache={day:dayKey(),count};try{localStorage.setItem(key,JSON.stringify(cache));}catch(e){}return cache;}
 function symbol(n){return art[(n-1)%art.length];}
-function paintNav(){q('#stickerNavCount').textContent=String(read().count);}
+function paintNav(){q('#stickerNavCount').textContent=read().count.toLocaleString('ko-KR')+'개';}
 function paintBook(){const {count}=read();const pages=Math.max(1,Math.ceil(count/perPage));page=Math.max(0,Math.min(page,pages-1));q('#stickerTotal').textContent='오늘 '+count.toLocaleString('ko-KR')+'개의 칭찬 스티커를 모았어요!';const grid=q('#stickerGrid');grid.replaceChildren();for(let slot=0;slot<perPage;slot++){
   const n=page*perPage+slot+1;
   const earned=n<=count;
@@ -289,29 +509,175 @@ const cats=['직각','대각선','교차선','세모','네모','곡선','지그�
 const catIcons=['M5 5 H19 V19','M5 19 L19 5','M5 5 L19 19 M19 5 L5 19','M12 4 L21 20 H3 Z','M5 5 H19 V19 H5 Z','M4 18 Q12 -6 20 18','M3 18 L8 6 L13 18 L18 6 L22 18','M2 12 Q7 1 12 12 T22 12','M12 4 A8 8 0 1 1 11.99 4','M21 12 A9 9 0 1 1 12 3 A7 7 0 1 1 5 10 A5 5 0 1 1 10 15 A3 3 0 1 1 13 12'];
 
 let stage=0,route=0,seg=0,t=0,drag=null,last=null,done=false,token,difficulty=0;
+const lineSettings = [
+  document.getElementById('shapeLineSize'),
+  document.getElementById('shapeLineWidth'),
+  document.getElementById('shapeMarkerSize')
+];
+const lineSettingsKey = 'wiggledeggle-shape-lines-v1';
+let linePreferences = {};
+let lineRoutes = [];
+try { linePreferences = JSON.parse(localStorage.getItem(lineSettingsKey)) || {}; } catch {}
+function paintLineSettings() {
+  for (const input of lineSettings) {
+    document.getElementById(input.id + 'Value').value = input.value + '%';
+    input.setAttribute('aria-valuetext', input.value + '%');
+  }
+}
+for (const input of lineSettings) {
+  if (Number.isFinite(linePreferences[input.id])) input.value = String(linePreferences[input.id]);
+  function changeLineSetting() {
+    linePreferences[input.id] = input.valueAsNumber;
+    try { localStorage.setItem(lineSettingsKey, JSON.stringify(linePreferences)); } catch {}
+    paintLineSettings();
+    start(stage);
+  }
+  input.addEventListener('input', changeLineSetting);
+  input.addEventListener('wheel', event => {
+    if (!event.deltaY || event.ctrlKey) return;
+    event.preventDefault();
+    const previous = input.value;
+    if (event.deltaY < 0) input.stepUp();
+    else input.stepDown();
+    if (input.value !== previous) changeLineSetting();
+  }, {passive: false});
+}
+paintLineSettings();
+
+// Scale the path and its pointer geometry together within the fixed SVG viewBox.
+function lineScale() {
+  return lineSettings[0].valueAsNumber / 100;
+}
+function scaledLineRoutes(stageData) {
+  const scale = lineScale();
+  return stageData.routes.map(routeData => ({
+    ...routeData,
+    p: routeData.p.map(([x, y]) => [180 + (x - 180) * scale, 150 + (y - 150) * scale])
+  }));
+}
+function lineWidth(factor) {
+  return factor * lineSettings[1].valueAsNumber / 100;
+}
+const shapeThemes = {
+  cars: {
+    background: '#e6f1ff', colors: ['#6a8caa', '#769ebd'],
+    scenes: [
+      ['🚗', '🏁', '자동차를 결승 깃발까지 데려다줘!'],
+      ['🚕', '🏠', '택시를 집까지 데려다줘!'],
+      ['🚙', '⛽', '자동차를 주유소까지 데려다줘!']
+    ]
+  },
+  animals: {
+    background: '#edf5e5', colors: ['#8ebc82', '#6fae92'],
+    scenes: [
+      ['🐰', '🥕', '토끼를 당근까지 데려다줘!'],
+      ['🐱', '🐟', '고양이를 물고기까지 데려다줘!'],
+      ['🐿️', '🌰', '다람쥐를 도토리까지 데려다줘!']
+    ]
+  },
+  dinosaurs: {
+    background: '#e9f4e8', colors: ['#79a575', '#a8a36d'],
+    scenes: [
+      ['🦕', '🌿', '공룡을 푸른 잎까지 데려다줘!'],
+      ['🦖', '🥚', '공룡을 알이 있는 곳까지 데려다줘!'],
+      ['🦕', '🌴', '공룡을 야자나무까지 데려다줘!']
+    ]
+  },
+  fairies: {
+    background: '#f8edf7', colors: ['#bf8cba', '#9f99cf'],
+    scenes: [
+      ['🧚', '⭐', '요정을 반짝이는 별까지 데려다줘!'],
+      ['🧚', '💎', '요정을 보석까지 데려다줘!'],
+      ['🧚', '🌷', '요정을 꽃까지 데려다줘!']
+    ]
+  }
+};
+const shapeThemeKeys = Object.keys(shapeThemes);
+const shapeThemeSelect = $('#shapeTheme');
+let activeShapeTheme = 'animals';
+function updateShapeTheme() {
+  const selected = shapeThemeSelect.value;
+  if (selected !== 'random') {
+    activeShapeTheme = selected;
+    return;
+  }
+  const choices = shapeThemeKeys.filter(key => key !== activeShapeTheme);
+  activeShapeTheme = choices[Math.floor(Math.random() * choices.length)];
+}
+function shapeScene(index) {
+  const theme = shapeThemes[activeShapeTheme];
+  return theme.scenes[(stage + index) % theme.scenes.length];
+}
+const shapeDisplayControls = [
+  [$('#shapeShowText'), '.shape-instruction-text'],
+  [$('#shapeShowPictures'), '.shape-picture-instruction']
+];
+function updateShapeInstructionVisibility() {
+  for (const [input, selector] of shapeDisplayControls) {
+    const part = $('#message').querySelector(selector);
+    if (part) part.hidden = !input.checked;
+  }
+}
+for (const [input] of shapeDisplayControls) {
+  if (typeof linePreferences[input.id] === 'boolean') input.checked = linePreferences[input.id];
+  input.addEventListener('change', () => {
+    linePreferences[input.id] = input.checked;
+    try { localStorage.setItem(lineSettingsKey, JSON.stringify(linePreferences)); } catch {}
+    updateShapeInstructionVisibility();
+  });
+}
+function paintShapeInstruction() {
+  const [character, goal, instruction] = shapeScene(route);
+  const instructionText = document.createElement('span');
+  instructionText.className = 'shape-instruction-text';
+  instructionText.textContent = instruction;
+  const pictures = document.createElement('span');
+  pictures.className = 'shape-picture-instruction';
+  pictures.setAttribute('aria-hidden', 'true');
+  for (const [index, symbol] of [character, '→', goal].entries()) {
+    const item = document.createElement('span');
+    if (index === 1) item.className = 'shape-instruction-arrow';
+    item.textContent = symbol;
+    pictures.append(item);
+  }
+  $('#message').replaceChildren(pictures, instructionText);
+  updateShapeInstructionVisibility();
+}
+
 function el(tag,attrs={},txt){const e=document.createElementNS(NS,tag);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,v);if(txt!==undefined)e.textContent=txt;return e}
 function add(tag,attrs,txt,parent=svg){const e=el(tag,attrs,txt);parent.append(e);return e}
-function tabs(){const cat=stages[stage].cat;function btn(label,active,action){const b=document.createElement('button');b.textContent=label;b.className=active?'active':'';b.onclick=action;return b}$('#tabs').replaceChildren(...cats.map((c,i)=>{const b=btn(c,i===cat,()=>start(stages.findIndex(s=>s.cat===i)));b.setAttribute('aria-pressed',String(i===cat));const symbol=el('svg',{viewBox:'0 0 24 24',class:'catSymbol','aria-hidden':'true'});symbol.append(el('path',{d:catIcons[i],fill:'none',stroke:'currentColor','stroke-width':2.4,'stroke-linecap':'round','stroke-linejoin':'round'}));b.prepend(symbol);return b;}));$('#variants').replaceChildren(...stages.map((s,i)=>({s,i})).filter(o=>o.s.cat===cat).map(({s,i})=>btn(s.tab,i===stage,()=>start(i))));}
-function closeMenu(){$('#variants').hidden=true;$('#choose').setAttribute('aria-expanded','false');$('#choose').textContent='모험 고르기 ▾'}
-function start(i){window.hideAdventureCelebration();stage=i;closeMenu();const group=stages.filter(s=>s.cat===stages[i].cat);$('#stageLabel').textContent=(group.indexOf(stages[i])+1)+' / '+group.length;$('#stageLabel').title=stages[i].tab;route=0;seg=0;t=0;done=false;drag=null;last=null;tabs();draw();$('#message').textContent=stages[i].title;$('#next').hidden=true;}
-function icon(x,y,emoji,color,parent=svg){const g=add('g',{transform:`translate(${x} ${y})`},undefined,parent);add('circle',{cy:3,r:25,fill:color,opacity:.23,'pointer-events':'none'},undefined,g);add('circle',{r:24,fill:'#fffdf9',stroke:color,'stroke-width':3},undefined,g);add('circle',{cx:-10,cy:-11,r:4,fill:'white',opacity:.85,'pointer-events':'none'},undefined,g);add('text',{'text-anchor':'middle','dominant-baseline':'central','font-size':30,y:1,class:'friendFace'},emoji,g);return g;}
-function pos(){const p=stages[stage].routes[route].p;let a=p[seg],b=p[seg+1];return [a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t]}
+function tabs(){const cat=stages[stage].cat;function btn(label,active,action){const b=document.createElement('button');b.textContent=label;b.className=active?'active':'';b.onclick=action;return b}$('#tabs').replaceChildren(...cats.map((c,i)=>{const b=btn(c,i===cat,()=>start(stages.findIndex(s=>s.cat===i)));b.setAttribute('aria-pressed',String(i===cat));const symbol=el('svg',{viewBox:'0 0 24 24',class:'catSymbol','aria-hidden':'true'});symbol.append(el('path',{d:catIcons[i],fill:'none',stroke:'currentColor','stroke-width':2.4,'stroke-linecap':'round','stroke-linejoin':'round'}));b.prepend(symbol);return b;}));}
+function start(i){window.hideAdventureCelebration();if(i!==stage)updateShapeTheme();stage=i;lineRoutes=scaledLineRoutes(stages[i]);route=0;seg=0;t=0;done=false;drag=null;last=null;tabs();draw();paintShapeInstruction();$('#next').hidden=true;}
+function icon(x,y,emoji,color,parent=svg) {
+  const marker = add('g', {transform: `translate(${x} ${y})`}, undefined, parent);
+  const visual = add('g', {class: 'shape-marker-visual', transform: `scale(${lineSettings[2].valueAsNumber / 100})`}, undefined, marker);
+  add('circle', {cy: 3, r: 25, fill: color, opacity: .23, 'pointer-events': 'none'}, undefined, visual);
+  add('circle', {r: 24, fill: '#fffdf9', stroke: color, 'stroke-width': 3}, undefined, visual);
+  add('circle', {cx: -10, cy: -11, r: 4, fill: 'white', opacity: .85, 'pointer-events': 'none'}, undefined, visual);
+  add('text', {'text-anchor': 'middle', 'dominant-baseline': 'central', 'font-size': 30, y: 1, class: 'friendFace'}, emoji, visual);
+  return marker;
+}
+function pos(){const p=lineRoutes[route].p;let a=p[seg],b=p[seg+1];return [a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t]}
 function trail(r, upto, fraction){const a=r.p[upto],b=r.p[upto+1];return r.p.slice(0,upto+1).map((p,k)=>(k?'L':'M')+p.join(' ')).join(' ')+' L'+(a[0]+(b[0]-a[0])*fraction)+' '+(a[1]+(b[1]-a[1])*fraction)}
-function draw(){const s=stages[stage];svg.replaceChildren();svg.style.background='radial-gradient(ellipse at 50% 35%, #ffffff66, transparent 65%), '+s.bg;[[19,23],[340,26],[20,276],[340,273]].forEach(([x,y],i)=>{add('circle',{cx:x,cy:y,r:14,fill:'#fff',opacity:.28,'pointer-events':'none'});add('text',{x,y:y+4,'font-size':i%2?13:17,fill:'#a18caf',opacity:.48,'text-anchor':'middle'},i%2?'✦':'✧');});
- s.routes.forEach((r,i)=>{const d=r.p.map((p,k)=>(k?'L':'M')+p.join(' ')).join(' ');add('path',{d,stroke:'#ffffff','stroke-width':[54,42,32][difficulty],'stroke-linecap':'round','stroke-linejoin':'round',fill:'none',opacity:i===route?.85:.3});add('path',{d,stroke:r.c,'stroke-width':[48,36,26][difficulty],'stroke-linecap':'round','stroke-linejoin':'round',fill:'none',opacity:i===route?0.78:0.40});add('path',{d,stroke:'#fff','stroke-width':3,'stroke-dasharray':'4 8','stroke-linecap':'round',fill:'none',opacity:.9});});
- s.routes.forEach((r,i)=>{if(i<route||done){add('path',{d:r.p.map((p,k)=>(k?'L':'M')+p.join(' ')).join(' '),stroke:r.c,'stroke-width':[18,14,10][difficulty],'stroke-linecap':'round','stroke-linejoin':'round',fill:'none'})}else if(i===route){add('path',{id:'trail',d:trail(r,seg,t),stroke:r.c,'stroke-width':[18,14,10][difficulty],'stroke-linecap':'round','stroke-linejoin':'round',fill:'none'});}
- if(![5,7,8,9].includes(s.cat))r.p.slice(1,-1).forEach(([x,y])=>{add('circle',{cx:x,cy:y,r:5,fill:'#fff',opacity:.9})});});
- s.routes.forEach((r,i)=>{const [x,y]=r.p.at(-1);const goal=icon(x,y,r.b,r.c);if(i===route&&!done)goal.classList.add('goalFriend');if(i<route||done){add('text',{x:x+19,y:y-19,'font-size':17},'✨')}else if(i>route){const [a,b]=r.p[0];const g=icon(a,b,r.a,r.c);g.setAttribute('opacity','.65')}});
- if(!done){const r=s.routes[route],p=pos();token=icon(p[0],p[1],r.a,r.c);token.id='token';token.classList.add('playFriend');add('circle',{r:30,fill:'transparent'},undefined,token)}else{token=null;add('text',{x:180,y:150,'text-anchor':'middle','font-size':44,class:'spark'},'✨');}
+function draw(){const s=stages[stage];const theme=shapeThemes[activeShapeTheme];const routes=lineRoutes.map((r,i)=>{const [a,b]=shapeScene(i);return {...r,a,b,c:theme.colors[i%theme.colors.length]};});svg.replaceChildren();svg.style.background='radial-gradient(ellipse at 50% 35%, #ffffff66, transparent 65%), '+theme.background;[[19,23],[340,26],[20,276],[340,273]].forEach(([x,y],i)=>{add('circle',{cx:x,cy:y,r:14,fill:'#fff',opacity:.28,'pointer-events':'none'});add('text',{x,y:y+4,'font-size':i%2?13:17,fill:'#a18caf',opacity:.48,'text-anchor':'middle'},i%2?'✦':'✧');});
+ routes.forEach((r,i)=>{const d=r.p.map((p,k)=>(k?'L':'M')+p.join(' ')).join(' ');add('path',{d,stroke:'#ffffff','stroke-width':lineWidth([54,42,32][difficulty]),'stroke-linecap':'round','stroke-linejoin':'round',fill:'none',opacity:i===route?.85:.3});add('path',{d,stroke:r.c,'stroke-width':lineWidth([48,36,26][difficulty]),'stroke-linecap':'round','stroke-linejoin':'round',fill:'none',opacity:i===route?0.78:0.40});add('path',{d,stroke:'#fff','stroke-width':lineWidth(3),'stroke-dasharray':'4 8','stroke-linecap':'round',fill:'none',opacity:.9});});
+ routes.forEach((r,i)=>{if(i<route||done){add('path',{d:r.p.map((p,k)=>(k?'L':'M')+p.join(' ')).join(' '),stroke:r.c,'stroke-width':lineWidth([18,14,10][difficulty]),'stroke-linecap':'round','stroke-linejoin':'round',fill:'none'})}else if(i===route){add('path',{id:'trail',d:trail(r,seg,t),stroke:r.c,'stroke-width':lineWidth([18,14,10][difficulty]),'stroke-linecap':'round','stroke-linejoin':'round',fill:'none'});}
+ if(![5,7,8,9].includes(s.cat))r.p.slice(1,-1).forEach(([x,y])=>{add('circle',{cx:x,cy:y,r:5*lineScale(),fill:'#fff',opacity:.9})});});
+ routes.forEach((r,i)=>{const [x,y]=r.p.at(-1);const goal=icon(x,y,r.b,r.c);if(i===route&&!done)goal.classList.add('goalFriend');if(i<route||done){add('text',{x:x+19,y:y-19,'font-size':17},'✨')}else if(i>route){const [a,b]=r.p[0];const g=icon(a,b,r.a,r.c);g.setAttribute('opacity','.65')}});
+ if(!done){const r=routes[route],p=pos();token=icon(p[0],p[1],r.a,r.c);token.id='token';token.classList.add('playFriend');add('circle',{r:30,fill:'transparent'},undefined,token)}else{token=null;add('text',{x:180,y:150,'text-anchor':'middle','font-size':44,class:'spark'},'✨');}
 }
 function xy(e){const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const q=p.matrixTransform(svg.getScreenCTM().inverse());return [q.x,q.y]}
 function dist(a,b){return Math.hypot(a[0]-b[0],a[1]-b[1])}
-function advance(q){if(done)return;const r=stages[stage].routes[route],a=r.p[seg],b=r.p[seg+1],dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy);const projection=((q[0]-a[0])*dx+(q[1]-a[1])*dy)/(L*L);const u=Math.max(0,Math.min(1,projection));const nearest=[a[0]+dx*u,a[1]+dy*u];if(dist(q,nearest)>[34,25,19][difficulty] || u<t-0.13 || (u-t)*L>42)return;
+function advance(q){if(done)return;const r=lineRoutes[route],a=r.p[seg],b=r.p[seg+1],dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy);const projection=((q[0]-a[0])*dx+(q[1]-a[1])*dy)/(L*L);const u=Math.max(0,Math.min(1,projection));const nearest=[a[0]+dx*u,a[1]+dy*u];if(dist(q,nearest)>Math.max(12,lineWidth([34,25,19][difficulty])) || u<t-0.13 || (u-t)*L>42)return;
  t=Math.max(t,u);if(t>.96 && dist(q,b)<22){if(seg<r.p.length-2){seg++;t=0}else{finish();return}}const p=pos();const line=$('#trail');if(line)line.setAttribute('d',trail(r,seg,t));if(token)token.setAttribute('transform',`translate(${p[0]} ${p[1]})`)}
-function finish(){const s=stages[stage],r=s.routes[route];drag=null;last=null;if(route<s.routes.length-1){route++;seg=0;t=0;draw();$('#message').textContent=r.msg||'다음 친구 차례야!'}else{done=true;draw();$('#message').textContent=([3,4,8].includes(s.cat))?'우와! 반짝이는 모양 길이 완성됐어! ✨':'우와! 친구가 도착했어! ✨';$('#next').hidden=false;window.celebrateAdventure('shape')}}
+function finish(){const s=stages[stage];drag=null;last=null;if(route<s.routes.length-1){route++;seg=0;t=0;draw();paintShapeInstruction()}else{done=true;draw();$('#message').textContent=([3,4,8].includes(s.cat))?'우와! 반짝이는 모양 길이 완성됐어! ✨':'우와! 친구가 도착했어! ✨';$('#next').hidden=false;window.celebrateAdventure('shape')}}
 svg.addEventListener('pointerdown',e=>{if(done||drag!==null)return;const q=xy(e);if(dist(q,pos())>38)return;e.preventDefault();drag=e.pointerId;last=q;if(token)token.classList.add('carriedFriend');window.adventurePickup();svg.setPointerCapture(e.pointerId)});svg.addEventListener('pointermove',e=>{if(drag!==e.pointerId)return;e.preventDefault();const q=xy(e),prev=last||q,n=Math.max(1,Math.ceil(dist(prev,q)/2));for(let i=1;i<=n&&drag!==null;i++)advance([prev[0]+(q[0]-prev[0])*i/n,prev[1]+(q[1]-prev[1])*i/n]);last=q});for(const ev of ['pointerup','pointercancel','lostpointercapture'])svg.addEventListener(ev,e=>{if(drag===e.pointerId){drag=null;last=null;if(token)token.classList.remove('carriedFriend')}});
-$('#choose').onclick=()=>{const menu=$('#variants');menu.hidden=!menu.hidden;$('#choose').setAttribute('aria-expanded',String(!menu.hidden));$('#choose').textContent=menu.hidden?'모험 고르기 ▾':'모험 접기 ▴'};$('#random').onclick=()=>start((stage+1+Math.floor(Math.random()*(stages.length-1)))%stages.length);$('#difficulty').onchange=e=>{difficulty=Number(e.target.value);start(stage)};
-$('#again').onclick=()=>start(stage);$('#next').onclick=()=>start((stage+1)%stages.length);start(0);
+shapeThemeSelect.addEventListener('change',()=>{updateShapeTheme();start(stage);});$('#difficulty').onchange=e=>{difficulty=Number(e.target.value);start(stage)};
+$('#again').onclick=()=>start(stage);$('#next').onclick=()=>{
+  const category = stages[stage].cat;
+  const remaining = stages.findIndex((item, index) => index > stage && item.cat === category);
+  start(remaining >= 0 ? remaining : stages.findIndex(item => item.cat === category));
+};start(0);
 </script><script>(()=>{
 const $=s=>document.querySelector(s), board=$('#nameBoard'), NS='http://www.w3.org/2000/svg';
 const circle=(cx=50,cy=50,rx=34,ry=34)=>Array.from({length:33},(_,i)=>[cx-rx*Math.sin(i*Math.PI/16),cy-ry*Math.cos(i*Math.PI/16)]);
@@ -395,7 +761,8 @@ board.addEventListener('pointerdown',e=>{if(done||drag!==null)return;let q=xy(e)
 $('#mazeSelect').replaceChildren(...['🌱 쉬운 미로','🌼 보통 미로','🌟 복잡한 미로'].map((label,tier)=>{const g=document.createElement('optgroup');g.label=label;themes.forEach((t,i)=>{if(maps[i].tier!==tier)return;const o=document.createElement('option');o.value=i;o.textContent=`${i+1}. ${t[0]} ${t[2]}`;g.append(o);});return g;}));$('#mazeSelect').onchange=e=>start(Number(e.target.value));$('#mazeAgain').onclick=()=>start(index);$('#mazeNext').onclick=()=>start((index+1)%maps.length);$('#mazeRandom').onclick=()=>start((index+1+Math.floor(Math.random()*(maps.length-1)))%maps.length);
 const oldShape=$('#modeShape').onclick,oldName=$('#modeName').onclick;function leave(){drag=null;$('#mazePanel').hidden=true;$('#modeMaze').classList.remove('active');}$('#modeShape').onclick=()=>{leave();oldShape();if(document.querySelector('#board')&&!document.querySelector('#next').hidden)document.querySelector('#again').click();};$('#modeName').onclick=()=>{leave();oldName();if(!document.querySelector('#namePlay').hidden&&!document.querySelector('#nameNext').hidden)document.querySelector('#nameReset').click();};$('#modeMaze').onclick=()=>{oldShape();$('#shapePanel').hidden=true;$('#namePanel').hidden=true;$('#mazePanel').hidden=false;$('#modeShape').classList.remove('active');$('#modeName').classList.remove('active');$('#modeMaze').classList.add('active');if(done)start(index);};start(0);
 /*TEST_HOOK*/
-})();</script><script>(()=>{const q=s=>document.querySelector(s),dialog=q('#helpDialog'),content=q('#helpContent');for(const panel of document.querySelectorAll('main>section')){const group=document.createElement('div');group.dataset.panel=panel.id;for(const d of [...panel.querySelectorAll('details')])group.append(d);content.append(group);}const change=document.createElement('details');change.innerHTML='<summary>수정본 6차·7차 변경 이력</summary>아이패드 한 화면에 놀이판 크기를 맞추고 설정을 팝업으로 분리했습니다. 모양·미로·이름 쓰기 완료 시 칭찬 화면과 짧은 효과음을 추가했습니다. 설정에서 소리를 끌 수 있습니다. 기존 90개 놀이와 획순 안내를 유지합니다.<br>수정본 8차: 아이패드에서 왼쪽에 메뉴와 조작 버튼을 모으고 오른쪽에 놀이판을 최대 크기로 표시하도록 변경했습니다. 작은 세로형 휴대폰에서는 기존 세로 구성을 유지합니다.<br>수정본 9차: 동그라미 10개, 나선형 10개 및 미로 30개를 추가하여 모양 모험 100개·미로 40개로 확장했습니다. 이름 쓰기와 축하 효과를 유지합니다.<br>수정본 10차: 성공 축하 화면을 자동으로 닫지 않고 한 번 더 또는 다음 버튼으로 이어서 놀 수 있도록 했습니다. 이름의 마지막 글자에서는 처음부터 다시 할 수 있습니다.<br>수정본 11차: 모양·미로 모험 또는 이름 쓰기의 글자 하나를 완료할 때마다 오늘의 칭찬 스티커 한 장을 지급합니다. 반복 놀이도 인정하며, 날짜가 바뀌면 새 스티커북으로 시작합니다. 이름은 저장하지 않고 스티커 수와 날짜만 해당 브라우저에 저장합니다.<br>수정본 12차: 활동 안내 문장을 놀이판 바로 위에 크게 배치하고 좌측의 중복 반복·다음 버튼을 숨겼습니다. 성공 화면의 두 버튼과 이름 쓰기 획순 시범은 유지합니다.<br>수정본 13차: 모양 메뉴를 직각·대각선 등 짧은 이름으로 변경하고 장식 이모지와 중복 설명을 줄였습니다. 설정을 왼쪽 하단에 고정하고 스티커북과 게임 선택 기능은 유지합니다.<br>수정본 14차: 모양 선택에 작은 그림을 넣고 놀이판을 부드러운 그림책풍으로 정리했습니다. 친구를 잡으면 작은 효과음과 움직임이 생기며, 성공 시 새 스티커와 짧은 별빛 축하 효과를 표시합니다. 설정에서 움직임 효과를 끌 수 있습니다.';content.append(change);q('#helpOpen').onclick=()=>{for(const g of content.querySelectorAll('[data-panel]')){g.hidden=q('#'+g.dataset.panel).hidden;if(!g.hidden){const first=g.querySelector('details');if(first)first.open=true;}}dialog.showModal();};q('#helpClose').onclick=()=>dialog.close();const motion=q('#motionEnabled');try{motion.checked=localStorage.getItem('adventure-motion')!=='off';}catch(e){}const setMotion=()=>{document.documentElement.dataset.motion=motion.checked?'on':'off';try{localStorage.setItem('adventure-motion',motion.checked?'on':'off');}catch(e){}};motion.onchange=setMotion;setMotion();dialog.addEventListener('click',e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close();}});document.addEventListener('pointerdown',e=>{const menu=q('#variants');if(!menu.hidden&&!e.target.closest('.pickwrap'))q('#choose').click();});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!q('#variants').hidden)q('#choose').click();});})();</script><script>
+})();</script><script>(()=>{const q=s=>document.querySelector(s),dialog=q('#helpDialog'),content=q('#helpContent');for(const panel of document.querySelectorAll('main>section')){const group=document.createElement('div');group.dataset.panel=panel.id;for(const d of [...panel.querySelectorAll('details')])group.append(d);content.append(group);}q('#helpOpen').onclick=()=>{for(const g of content.querySelectorAll('[data-panel]')){g.hidden=q('#'+g.dataset.panel).hidden;if(!g.hidden){const first=g.querySelector('details');if(first)first.open=true;}}dialog.showModal();};q('#helpClose').onclick=()=>dialog.close();const motion=q('#motionEnabled');try{motion.checked=localStorage.getItem('adventure-motion')!=='off';}catch(e){}const setMotion=()=>{document.documentElement.dataset.motion=motion.checked?'on':'off';try{localStorage.setItem('adventure-motion',motion.checked?'on':'off');}catch(e){}};motion.onchange=setMotion;setMotion();dialog.addEventListener('click',e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close();}});})();</script><script>
   document.getElementById('modeShape').click();
 </script>
+
 </body></html>
