@@ -440,13 +440,76 @@ themes.push(...[["🐶","🎾","강아지의 공 찾기","#eaf4e1","#a9c79a","�
 const mazeTargets = [["토끼","당근"],["고양이","생선"],["나비","꽃"],["곰돌이","꿀단지"],["물고기","조개"],["유니콘","무지개"],["펭귄","눈사람"],["로켓","행성"],["여우","버섯"],["요정","왕관"],["강아지","공"],["다람쥐","도토리"],["거북이","연꽃"],["꿀벌","꿀단지"],["개구리","파리"],["생쥐","치즈"],["병아리","해바라기"],["고슴도치","사과"],["판다","대나무"],["코알라","나뭇잎"],["돌고래","파도"],["문어","조개"],["게","모래사장"],["앵무새","파인애플"],["코끼리","바나나"],["기린","나뭇잎"],["공룡","알"],["아기 용","보석"],["소방차","집"],["기차","기차역"],["자동차","가방"],["우주선","별"],["인어","진주"],["공주","성"],["조랑말","사과"],["부엉이","달"],["홍학","연꽃"],["고래","섬"],["딸기","바구니"],["풍선","선물"]];
 function rng(seed){return()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};}
 const signature=m=>m.nodes.length+':'+m.edges.map(([a,b])=>[Math.min(a,b),Math.max(a,b)].join('-')).sort().join(',');
-function generate(i,salt=0,excluded=new Set()){const tier=i<10?(i<3?0:i<6?1:2):Math.floor((i-10)/10), cols=tier===0?3:4, rows=tier===2?4:3, w=tier===0?48:tier===1?41:35, N=cols*rows;const nodes=Array.from({length:N},(_,j)=>[48+(j%cols)*264/(cols-1),43+Math.floor(j/cols)*214/(rows-1)]);let best=null,score=-Infinity;const rand=rng(20261126+i*7169+salt*104729);
-function neighbors(j){let x=j%cols,y=Math.floor(j/cols);return [x>0?j-1:-1,x<cols-1?j+1:-1,y>0?j-cols:-1,y<rows-1?j+cols:-1].filter(k=>k>=0);}
-for(let trial=0;trial<250;trial++){let adj=Array.from({length:N},()=>[]),seen=new Set([0]),front=neighbors(0).map(b=>[0,b]),edges=[];while(front.length){const k=Math.floor(rand()*front.length),[a,b]=front.splice(k,1)[0];if(seen.has(b))continue;seen.add(b);edges.push([a,b]);adj[a].push(b);adj[b].push(a);for(const c of neighbors(b))if(!seen.has(c))front.push([b,c]);}
-const start=i%2===0?0:cols-1,end=i%2===0?N-1:N-cols;let path=[];function walk(n,prev,p){if(n===end){path=p;return;}for(const k of adj[n])if(k!==prev)walk(k,n,[...p,k]);}walk(start,-1,[start]);let branches=path.filter(k=>adj[k].length>2).length;let turns=0;for(let k=2;k<path.length;k++){const a=nodes[path[k-2]],b=nodes[path[k-1]],c=nodes[path[k]];if((a[0]===b[0])!==(b[0]===c[0]))turns++;}let target=tier===0?5+i%2:tier===1?8+i%2:11+i%3;let val= -Math.abs(path.length-target)*4+Math.min(branches,3)*3+Math.min(turns,7)*.5; if(branches===0)val-=20;const candidate={nodes,edges,adj,start,end,path,w,tier};if(!excluded.has(signature(candidate))&&val>score){score=val;best=candidate;}}
-return best;}
 const difficultyLabels = ['매우 쉬움', '쉬움', '보통', '어려움', '매우 어려움'];
-const difficultyHints = ['갈림길 없이 한 번 꺾어요.', '넓은 길에서 갈림길을 골라요.', '갈림길에서 목적지까지 이어지는 길을 찾아요.', '여러 번 방향을 바꾸며 길을 찾아요.', '좁은 길과 더 많은 굽이를 탐험해요.'];
+const difficultyHints = ['갈림길 없이 한 번 꺾어요.', '정답 길은 두 번 꺾어요.', '정답 길은 세 번에서 네 번 꺾어요.', '정답 길은 다섯 번에서 일곱 번 꺾어요.', '정답 길은 여덟 번 이상 꺾어요.'];
+const levelRules = [
+  null,
+  { columns: 3, rows: 3, width: 48, minTurns: 2, maxTurns: 2, minBranches: 1, targetTurns: 2 },
+  { columns: 4, rows: 3, width: 41, minTurns: 3, maxTurns: 4, minBranches: 2, targetTurns: 4 },
+  { columns: 4, rows: 4, width: 35, minTurns: 5, maxTurns: 7, minBranches: 3, targetTurns: 6 },
+  { columns: 6, rows: 5, width: 30, minTurns: 8, maxTurns: Infinity, minBranches: 5, targetTurns: 12 }
+];
+function countTurns(nodes, path) {
+  let turns = 0;
+  for (let index = 2; index < path.length; index++) {
+    const a = nodes[path[index - 2]], b = nodes[path[index - 1]], c = nodes[path[index]];
+    if ((a[0] === b[0]) !== (b[0] === c[0])) turns++;
+  }
+  return turns;
+}
+function generate(i, level, salt, excluded) {
+  const rule = levelRules[level];
+  const {columns, rows, width} = rule;
+  const count = columns * rows;
+  const nodes = Array.from({length: count}, (_, j) => [
+    48 + (j % columns) * 264 / (columns - 1),
+    43 + Math.floor(j / columns) * 214 / (rows - 1)
+  ]);
+  const start = i % 2 === 0 ? 0 : columns - 1;
+  const end = i % 2 === 0 ? count - 1 : count - columns;
+  const random = rng(20261126 + i * 7169 + salt * 104729);
+  let best = null, bestScore = -Infinity;
+  function neighbors(j) {
+    const x = j % columns, y = Math.floor(j / columns);
+    return [x > 0 ? j - 1 : -1, x < columns - 1 ? j + 1 : -1,
+      y > 0 ? j - columns : -1, y < rows - 1 ? j + columns : -1].filter(k => k >= 0);
+  }
+  for (let trial = 0; trial < 250; trial++) {
+    const adj = Array.from({length: count}, () => []);
+    const seen = new Set([start]), frontier = neighbors(start).map(b => [start, b]), edges = [];
+    while (frontier.length) {
+      const [a, b] = frontier.splice(Math.floor(random() * frontier.length), 1)[0];
+      if (seen.has(b)) continue;
+      seen.add(b);
+      edges.push([a, b]);
+      adj[a].push(b);
+      adj[b].push(a);
+      for (const neighbor of neighbors(b)) {
+        if (!seen.has(neighbor)) frontier.push([b, neighbor]);
+      }
+    }
+    function findPath(node, parent) {
+      if (node === end) return [node];
+      for (const neighbor of adj[node]) {
+        if (neighbor === parent) continue;
+        const tail = findPath(neighbor, node);
+        if (tail) return [node, ...tail];
+      }
+      return null;
+    }
+    const path = findPath(start, -1);
+    const turns = countTurns(nodes, path);
+    const branches = path.filter(node => adj[node].length > 2).length;
+    if (turns < rule.minTurns || turns > rule.maxTurns || branches < rule.minBranches) continue;
+    const map = { nodes, edges, start, end, path, w: width, level };
+    const score = -Math.abs(turns - rule.targetTurns) * 2 + Math.min(branches, rule.minBranches + 2);
+    if (score > bestScore && !excluded.has(signature(map))) {
+      best = map;
+      bestScore = score;
+    }
+  }
+  return best;
+}
 const starterPaths = [
   [[70, 78], [286, 78], [286, 225]],
   [[72, 220], [72, 76], [286, 76]],
@@ -454,32 +517,19 @@ const starterPaths = [
   [[286, 76], [286, 220], [72, 220]]
 ];
 const usedMaps = new Set();
-const originalMaps = themes.map((theme, i) => {
+const regularMaps = themes.map((theme, i) => {
+  const level = i < 13 ? 1 : i < 26 ? 2 : i < 33 ? 3 : 4;
   let salt = 0;
-  let map = generate(i, salt, usedMaps);
-  while (!map && salt < 100) map = generate(i, ++salt, usedMaps);
+  let map = generate(i, level, salt, usedMaps);
+  while (!map && salt < 100) map = generate(i, level, ++salt, usedMaps);
   if (!map) throw new Error('Maze generation failed');
   usedMaps.add(signature(map));
-  return { ...map, theme, target: mazeTargets[i], level: map.tier + 1 };
+  return { ...map, theme, target: mazeTargets[i] };
 });
-function routeComplexity(map) {
-  let turns = 0;
-  for (let i = 2; i < map.path.length; i++) {
-    const [a, b, c] = map.path.slice(i - 2, i + 1).map(node => map.nodes[node]);
-    if ((a[0] === b[0]) !== (b[0] === c[0])) turns++;
-  }
-  return map.path.length * 2 + turns + map.path.filter(node => map.adj[node].length > 2).length;
-}
-const hardest = originalMaps.filter(map => map.tier === 2)
-  .sort((a, b) => routeComplexity(b) - routeComplexity(a));
-for (const map of hardest.slice(0, Math.floor(hardest.length / 2))) {
-  map.level = 4;
-  map.w = 30;
-}
 const starterMaps = starterPaths.map((nodes, i) => ({
   nodes, edges: [[0, 1], [1, 2]], start: 0, end: 2, w: 62, level: 0, theme: themes[i], target: mazeTargets[i]
 }));
-const maps = [...starterMaps, ...originalMaps];
+const maps = [...starterMaps, ...regularMaps];
 const mapChoices = difficultyLabels.map((_, level) =>
   maps.map((map, i) => ({ map, i })).filter(choice => choice.map.level === level));
 const difficultySelect = $('#mazeDifficulty');
