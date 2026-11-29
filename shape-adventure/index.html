@@ -411,6 +411,12 @@ dialog#helpDialog { width: min(620px, 94vw); padding: clamp(16px, 4vw, 30px); }
   min-width: 0;
   overflow-wrap: anywhere;
 }
+@media (min-width: 700px) and (max-width: 1366px) and (min-height: 491px) {
+  #shapePanel #message .shape-instruction-text {
+    font-size: clamp(34px, 4.1vw, 48px);
+    line-height: 1.2;
+  }
+}
 </style>
 <style>
 .shape-display-settings {
