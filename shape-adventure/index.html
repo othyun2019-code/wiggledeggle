@@ -772,11 +772,24 @@ function lineScale() {
   return lineSettings[0].valueAsNumber / 100;
 }
 function scaledLineRoutes(stageData) {
-  const scale = lineScale();
   const heightScale = usesPortraitRoute(stageData) ? 1.4 : 1;
+  const points = stageData.routes.flatMap(route => route.p);
+  const xs = points.map(([x]) => x);
+  const ys = points.map(([, y]) => y);
+  // Center the whole stage together so that intersecting routes stay aligned.
+  const left = Math.min(...xs), right = Math.max(...xs);
+  const top = Math.min(...ys), bottom = Math.max(...ys);
+  const centerX = (left + right) / 2;
+  const centerY = (top + bottom) / 2;
+  const padding = Math.max(lineWidth(shapeTrackWidth) / 2, 28 * lineSettings[2].valueAsNumber / 100) + 1;
+  const scale = Math.min(
+    lineScale(),
+    (180 - padding) / Math.max(1, (right - left) / 2),
+    (150 - padding / heightScale) / Math.max(1, (bottom - top) / 2)
+  );
   return stageData.routes.map(routeData => ({
     ...routeData,
-    p: routeData.p.map(([x, y]) => [180 + (x - 180) * scale, (150 + (y - 150) * scale) * heightScale])
+    p: routeData.p.map(([x, y]) => [180 + (x - centerX) * scale, (150 + (y - centerY) * scale) * heightScale])
   }));
 }
 function lineWidth(factor) {
@@ -801,6 +814,7 @@ shapeAccuracy.addEventListener('change', event => {
 });
 updateAccuracyHint();
 const shapeTrackWidth = 54;
+const tracedLineColor = '#172a4d';
 const shapeThemes = {
   cars: {
     background: '#e6f1ff', colors: ['#6a8caa', '#769ebd'],
@@ -1008,8 +1022,8 @@ function draw(){const s=stages[stage];const theme=shapeThemes[activeShapeTheme];
  svg.replaceChildren();svg.closest('.activityArea').style.setProperty('--tracing-scene', theme.background);
  routes.forEach((r,i)=>{const d=r.p.map((p,k)=>(k?'L':'M')+p.join(' ')).join(' ');add('path',{d,stroke:'#ffffff','stroke-width':lineWidth(shapeTrackWidth),'stroke-linecap':'round','stroke-linejoin':'round',fill:'none',opacity:freeTrace.checked||i===route?.85:.3});add('path',{d,stroke:r.c,'stroke-width':lineWidth(48),'stroke-linecap':'round','stroke-linejoin':'round',fill:'none',opacity:freeTrace.checked||i===route?0.78:0.40});const guide=add('path',{d,stroke:'#fff','stroke-width':lineWidth(3),'stroke-dasharray':'4 8','stroke-linecap':'round',fill:'none',opacity:.9});if(!freeTrace.checked&&i===route&&!done&&isClosedShape(r.p))drawShapeDirection(guide);});
  routes.forEach((r,i)=>{if(freeTrace.checked&&!done){
-   add('path',{id:'freeTrail'+i,d:freeTrail(freeRoutes[i]),stroke:r.c,'stroke-width':lineWidth(18),'stroke-linecap':'round','stroke-linejoin':'round',fill:'none'});
- }else if(i<route||done){add('path',{d:r.p.map((p,k)=>(k?'L':'M')+p.join(' ')).join(' '),stroke:r.c,'stroke-width':lineWidth(18),'stroke-linecap':'round','stroke-linejoin':'round',fill:'none'})}else if(i===route){add('path',{id:'trail',d:trail(r,seg,t),stroke:r.c,'stroke-width':lineWidth(18),'stroke-linecap':'round','stroke-linejoin':'round',fill:'none'});}
+   add('path',{id:'freeTrail'+i,d:freeTrail(freeRoutes[i]),stroke:tracedLineColor,'stroke-width':lineWidth(18),'stroke-linecap':'round','stroke-linejoin':'round',fill:'none'});
+ }else if(i<route||done){add('path',{d:r.p.map((p,k)=>(k?'L':'M')+p.join(' ')).join(' '),stroke:tracedLineColor,'stroke-width':lineWidth(18),'stroke-linecap':'round','stroke-linejoin':'round',fill:'none'})}else if(i===route){add('path',{id:'trail',d:trail(r,seg,t),stroke:tracedLineColor,'stroke-width':lineWidth(18),'stroke-linecap':'round','stroke-linejoin':'round',fill:'none'});}
  if(![5,7,8,9].includes(s.cat))r.p.slice(1,-1).forEach(([x,y])=>{add('circle',{cx:x,cy:y,r:5*lineScale(),fill:'#fff',opacity:.9})});});
  routes.forEach((r,i)=>{const [x,y]=r.p.at(-1);
  if(freeTrace.checked&&!done){
