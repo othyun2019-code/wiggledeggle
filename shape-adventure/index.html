@@ -614,7 +614,7 @@ main > .modebar #shapeMenuToggle {
   <fieldset class="shape-display-settings">
     <legend>긋기 방식</legend>
     <label><input id="shapeFreeTrace" type="checkbox" aria-describedby="shapeFreeTraceHelp"> 어디서나 시작</label>
-    <p id="shapeFreeTraceHelp">길 위 어디에서든 시작해요. 손을 떼거나 방향을 바꿔도 이어서 그릴 수 있어요.</p>
+    <p id="shapeFreeTraceHelp">길 위 어디에서든 시작하면 가까운 그림이 따라와요. 손을 떼거나 방향을 바꿔도 이어서 그릴 수 있어요.</p>
   </fieldset>
   <fieldset class="shape-display-settings">
     <legend>놀이 안내</legend>
@@ -890,7 +890,10 @@ function makeFreeRoutes() {
         points.push([x + (endX - x) * j / steps, y + (endY - y) * j / steps]);
       }
     }
-    return {points, visited: new Uint8Array(points.length), count: 0};
+    return {
+      points, visited: new Uint8Array(points.length), count: 0,
+      markerSteps: [0, points.length - 1], markers: [], movingMarker: null
+    };
   });
 }
 
@@ -906,6 +909,38 @@ function nearestFreePoint(point) {
     }
   }
   return best;
+}
+
+function freeMarkerPoint(path, step) {
+  const index = Math.floor(step);
+  const start = path.points[index];
+  const end = path.points[Math.min(index + 1, path.points.length - 1)];
+  return start.map((value, axis) => value + (end[axis] - value) * (step - index));
+}
+
+function moveFreeMarker({path, index}, point) {
+  if (path.movingMarker === null) {
+    const [first, second] = path.markerSteps.map(step => dist(point, freeMarkerPoint(path, step)));
+    path.movingMarker = first <= second ? 0 : 1;
+    svg.append(path.markers[path.movingMarker]);
+  }
+  let bestStep = index;
+  let bestDistance = dist(point, path.points[index]);
+  for (let i = Math.max(0, index - 1); i <= index && i < path.points.length - 1; i++) {
+    const [x, y] = path.points[i];
+    const dx = path.points[i + 1][0] - x;
+    const dy = path.points[i + 1][1] - y;
+    const lengthSquared = dx * dx + dy * dy;
+    if (!lengthSquared) continue;
+    const fraction = Math.max(0, Math.min(1, ((point[0] - x) * dx + (point[1] - y) * dy) / lengthSquared));
+    const distance = dist(point, [x + dx * fraction, y + dy * fraction]);
+    if (distance >= bestDistance) continue;
+    bestDistance = distance;
+    bestStep = i + fraction;
+  }
+  path.markerSteps[path.movingMarker] = bestStep;
+  const [x, y] = freeMarkerPoint(path, bestStep);
+  path.markers[path.movingMarker].setAttribute('transform', `translate(${x} ${y})`);
 }
 
 function freeTrail({points, visited}) {
@@ -977,9 +1012,17 @@ function draw(){const s=stages[stage];const theme=shapeThemes[activeShapeTheme];
  }else if(i<route||done){add('path',{d:r.p.map((p,k)=>(k?'L':'M')+p.join(' ')).join(' '),stroke:r.c,'stroke-width':lineWidth(18),'stroke-linecap':'round','stroke-linejoin':'round',fill:'none'})}else if(i===route){add('path',{id:'trail',d:trail(r,seg,t),stroke:r.c,'stroke-width':lineWidth(18),'stroke-linecap':'round','stroke-linejoin':'round',fill:'none'});}
  if(![5,7,8,9].includes(s.cat))r.p.slice(1,-1).forEach(([x,y])=>{add('circle',{cx:x,cy:y,r:5*lineScale(),fill:'#fff',opacity:.9})});});
  routes.forEach((r,i)=>{const [x,y]=r.p.at(-1);
+ if(freeTrace.checked&&!done){
+   const path=freeRoutes[i];
+   path.markers=[r.a,r.b].map((emoji,index)=> {
+     const [markerX,markerY]=freeMarkerPoint(path,path.markerSteps[index]);
+     return icon(markerX,markerY,emoji,r.c);
+   });
+   return;
+ }
  const goal=icon(x,y,r.b,r.c);
  goal.setAttribute('pointer-events','none');
- if(i<route||done){add('text',{x:x+19,y:y-19,'font-size':17},'✨')}else if(freeTrace.checked||i>route){const [a,b]=r.p[0];const g=icon(a,b,r.a,r.c);if(!freeTrace.checked)g.setAttribute('opacity','.65')}});
+ if(i<route||done){add('text',{x:x+19,y:y-19,'font-size':17},'✨')}else if(i>route){const [a,b]=r.p[0];const g=icon(a,b,r.a,r.c);g.setAttribute('opacity','.65')}});
  token=null;
  if(!done&&!freeTrace.checked){const r=routes[route],p=pos();token=icon(p[0],p[1],r.a,r.c);token.id='token';add('circle',{r:30,fill:'transparent'},undefined,token)}else if(done){add('text',{x:180,y:portrait ? 210 : 150,'text-anchor':'middle','font-size':44,class:'spark'},'✨');}
 }
@@ -1008,7 +1051,12 @@ function finish(){const s=stages[stage];drag=null;last=null;if(!freeTrace.checke
 svg.addEventListener('pointerdown', event => {
   if (done || drag !== null) return;
   const point = xy(event);
-  if (freeTrace.checked ? !nearestFreePoint(point) : dist(point, pos()) > 38) return;
+  const hit = freeTrace.checked ? nearestFreePoint(point) : null;
+  if (freeTrace.checked ? !hit : dist(point, pos()) > 38) return;
+  if (hit) {
+    freeRoutes.forEach(path => { path.movingMarker = null; });
+    moveFreeMarker(hit, point);
+  }
   event.preventDefault();
   drag = event.pointerId;
   last = point;
@@ -1031,6 +1079,8 @@ svg.addEventListener('pointermove', event => {
       changed.add(hit.path);
     }
     last = point;
+    const hit = nearestFreePoint(point);
+    if (hit) moveFreeMarker(hit, point);
     if (!changed.size) return;
     if (freeRoutes.every(path => path.count >= Math.ceil(path.points.length * .94))) {
       finish();
