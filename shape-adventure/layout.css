@@ -1,0 +1,180 @@
+/* The tracing screen uses a shared toolbar and a theme-colored play area. */
+body {
+  --wiggle-line: #deddd5;
+  --tracing-paper: #faf7ef;
+  --tracing-panel: #fdfbf6;
+  background: var(--tracing-paper);
+}
+
+main > .shape-toolbar {
+  grid-column: 1 / -1;
+  grid-row: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 8px 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--wiggle-line);
+}
+
+.shape-toolbar .shape-heading {
+  display: flex;
+  align-items: center;
+  gap: clamp(6px, 1.5vw, 18px);
+  min-width: 0;
+  margin: 0;
+  text-align: left;
+}
+
+.shape-toolbar .shape-heading span {
+  font-size: clamp(21px, 3vw, 35px);
+}
+
+.shape-toolbar .shape-heading img {
+  width: clamp(68px, 11vw, 155px);
+  margin: 0;
+}
+
+.shape-toolbar .modebar,
+main .shape-toolbar .settingsFooter {
+  grid-area: auto;
+  display: flex;
+  flex-direction: row;
+  margin: 0;
+  gap: 6px;
+  align-items: center;
+}
+
+.shape-toolbar .modebar button,
+main .shape-toolbar .settingsFooter :is(.shape-footer-home, #helpOpen) {
+  width: auto;
+  min-height: 44px;
+  margin: 0;
+  padding: 6px 12px;
+  border: 1px solid var(--wiggle-line);
+  border-radius: 12px;
+  background: var(--tracing-panel);
+  color: var(--wiggle-ink);
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+.shape-toolbar .modebar #stickerOpen {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: #ffe6a0;
+  border-color: #ffe6a0;
+  color: #553913;
+}
+
+.shape-toolbar #stickerNavCount {
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  color: inherit;
+  font-weight: 900;
+}
+
+#shapePanel .activityArea {
+  gap: 0;
+  background: var(--tracing-scene, #e9f4e8);
+  border-radius: 20px;
+}
+
+#shapePanel #message.activityInstruction {
+  --guide-size: clamp(23px, 3.5vw, 43px);
+  min-height: calc(var(--guide-size) * 1.25 + 20px);
+  padding: 10px 12px !important;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  font-size: var(--guide-size) !important;
+}
+
+#shapePanel #message .shape-instruction-text {
+  font-size: inherit;
+  white-space: normal;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+#shapePanel .activityArea > .playframe {
+  background: transparent;
+  border: 0;
+}
+
+#shapePanel #board { background: transparent; }
+
+#shapeMenuOptions {
+  padding: 12px;
+  border: 1px solid var(--wiggle-line);
+  border-radius: 16px;
+  background: var(--tracing-panel);
+}
+
+#shapeMenuOptions #tabs { gap: 6px; }
+
+#shapePanel #tabs button:not(.active) {
+  background: var(--tracing-panel);
+  color: var(--wiggle-ink);
+}
+
+#shapePanel #tabs button.active {
+  background: #d6e9ff;
+  border-color: #b5d6fa;
+  color: #193faf;
+}
+
+#shapePanel .shape-theme {
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  color: var(--wiggle-ink);
+  font-size: 14px;
+}
+
+@media (min-width: 820px), (orientation: landscape) and (min-width: 640px) {
+  main {
+    --rail: clamp(168px, 22vw, 290px);
+    grid-template-rows: auto minmax(0, 1fr);
+    gap: 10px;
+  }
+
+  main > section > .leftControls { grid-row: 2; }
+  main .activityArea, main .nameWelcome { grid-row: 2; }
+  #shapeMenuOptions #tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+  main:has(#shapeMenuOptions[hidden]):has(#shapePanel:not([hidden])) #shapePanel .activityArea {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 819px) and (orientation: portrait), (max-width: 639px) and (orientation: landscape) {
+  main { display: flex; flex-direction: column; gap: 8px; }
+  main > section { display: flex; }
+  main > section[hidden] { display: none !important; }
+  main > .shape-toolbar { grid-template-columns: minmax(0, 1fr) auto; }
+  .shape-toolbar .modebar { grid-row: 2; grid-column: 1 / -1; justify-content: space-between; }
+  .shape-toolbar .settingsFooter { grid-row: 1; grid-column: 2; }
+  .shape-toolbar .shape-heading span { font-size: clamp(15px, 4.2vw, 23px); }
+  main .shape-toolbar .settingsFooter :is(.shape-footer-home, #helpOpen) { padding-inline: 7px; font-size: 13px; }
+  #shapeMenuOptions #tabs { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  #shapePanel > .leftControls {
+    flex: 0 1 auto;
+    overflow-y: auto;
+    max-height: 37dvh;
+  }
+  #shapePanel > .leftControls:has(#shapeMenuOptions[hidden]) { display: none; }
+  #shapePanel #message.activityInstruction { --guide-size: clamp(20px, 5vw, 32px); }
+  #shapePanel .activityArea { min-height: min(360px, 46dvh); }
+}
+
+@supports (width: 1cqh) {
+  #shapePanel #board[data-portrait-route] {
+    width: min(100cqw, 85.7143cqh);
+    height: min(100cqh, 116.6667cqw);
+  }
+}
