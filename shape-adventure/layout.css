@@ -15,6 +15,7 @@ body {
 }
 
 main > .shape-toolbar {
+  --toolbar-title-size: clamp(22px, 3vw, 36px);
   grid-column: 1 / -1;
   grid-row: 1;
   display: grid;
@@ -35,17 +36,19 @@ main > .shape-toolbar {
 }
 
 .shape-toolbar .shape-heading span {
-  font-size: clamp(22px, 3vw, 36px);
+  font-size: var(--toolbar-title-size);
+  white-space: nowrap;
 }
 
 .shape-toolbar .shape-heading img {
-  width: clamp(68px, 11vw, 155px);
+  width: calc(var(--toolbar-title-size) * 5.66);
   margin: 0;
 }
 
 .shape-toolbar .modebar,
 main .shape-toolbar .settingsFooter {
   grid-area: auto;
+  align-self: center;
   display: flex;
   flex-direction: row;
   margin: 0;
@@ -54,21 +57,21 @@ main .shape-toolbar .settingsFooter {
 }
 
 .shape-toolbar .modebar button,
+.shape-toolbar .modebar #stickerOpen,
 main .shape-toolbar .settingsFooter :is(.shape-footer-home, #helpOpen) {
   width: auto;
-  min-height: 44px;
+  min-height: 52px;
   margin: 0;
-  padding: 6px 12px;
+  padding: 7px 16px;
   border: 1px solid var(--wiggle-line);
   border-radius: 12px;
   background: var(--tracing-panel);
   color: var(--wiggle-ink);
-  font-size: 16px;
+  font: 400 21px/1.15 'Jua', system-ui, sans-serif;
   white-space: nowrap;
 }
 
 .shape-toolbar .modebar #stickerOpen {
-  min-height: 44px;
   display: inline-flex;
   align-items: center;
   gap: 5px;
@@ -82,7 +85,11 @@ main .shape-toolbar .settingsFooter :is(.shape-footer-home, #helpOpen) {
   padding: 0;
   background: transparent;
   color: inherit;
-  font-weight: 900;
+  font: inherit;
+}
+
+main .shape-toolbar .settingsFooter :is(.shape-footer-home, #helpOpen) {
+  min-width: 72px;
 }
 
 #shapePanel .activityArea {
@@ -164,16 +171,6 @@ main .shape-toolbar .settingsFooter :is(.shape-footer-home, #helpOpen) {
   main { display: flex; flex-direction: column; gap: 8px; }
   main > section { display: flex; }
   main > section[hidden] { display: none !important; }
-  main > .shape-toolbar { grid-template-columns: minmax(0, 1fr) auto; }
-  .shape-toolbar .modebar { grid-row: 2; grid-column: 1 / -1; justify-content: space-between; }
-  .shape-toolbar .settingsFooter { grid-row: 1; grid-column: 2; }
-  .shape-toolbar .shape-heading span { font-size: clamp(15px, 4.2vw, 23px); }
-  main .shape-toolbar .settingsFooter :is(.shape-footer-home, #helpOpen) {
-    min-width: clamp(54px, 15vw, 72px);
-    min-height: 46px;
-    padding-inline: 10px;
-    font-size: 16px;
-  }
   #shapeMenuOptions #tabs { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   #shapePanel > .leftControls {
     flex: 0 1 auto;
@@ -183,6 +180,40 @@ main .shape-toolbar .settingsFooter :is(.shape-footer-home, #helpOpen) {
   #shapePanel > .leftControls:has(#shapeMenuOptions[hidden]) { display: none; }
   #shapePanel #message.activityInstruction { --guide-size: clamp(22px, 6.4vw, 34px); }
   #shapePanel .activityArea { min-height: min(360px, 46dvh); }
+}
+
+@media (min-width: 720px) and (max-width: 900px) {
+  main > .shape-toolbar { column-gap: 8px; }
+  .shape-toolbar .modebar button,
+  .shape-toolbar .modebar #stickerOpen {
+    padding-inline: 10px;
+  }
+
+  .shape-toolbar .shape-heading { gap: 8px; }
+}
+
+@media (max-width: 719px) {
+  main > .shape-toolbar {
+    --toolbar-title-size: clamp(17px, 5vw, 25px);
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 8px;
+  }
+  .shape-toolbar .modebar { grid-row: 2; grid-column: 1 / -1; justify-content: space-between; }
+  .shape-toolbar .settingsFooter { grid-row: 1; grid-column: 2; }
+  main .shape-toolbar .settingsFooter :is(.shape-footer-home, #helpOpen) {
+    min-width: clamp(58px, 16vw, 88px);
+    padding-inline: 12px;
+  }
+}
+
+@media (max-width: 480px) {
+  .shape-toolbar .modebar button,
+  .shape-toolbar .modebar #stickerOpen,
+  main .shape-toolbar .settingsFooter :is(.shape-footer-home, #helpOpen) {
+    min-height: 50px;
+    padding-inline: 12px;
+    font-size: 19px;
+  }
 }
 
 @supports (width: 1cqh) {
