@@ -133,6 +133,11 @@ main .shape-toolbar .settingsFooter :is(.shape-footer-home, #helpOpen) {
 
 #shapeMenuOptions #tabs { gap: 6px; }
 
+#shapeMenuOptions #tabs button {
+  flex-direction: row;
+  white-space: nowrap;
+}
+
 #shapePanel #tabs button:not(.active) {
   background: var(--tracing-panel);
   color: var(--wiggle-ink);
@@ -171,15 +176,31 @@ main .shape-toolbar .settingsFooter :is(.shape-footer-home, #helpOpen) {
   main { display: flex; flex-direction: column; gap: 8px; }
   main > section { display: flex; }
   main > section[hidden] { display: none !important; }
-  #shapeMenuOptions #tabs { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  #shapeMenuOptions { padding: 8px; }
+  #shapeMenuOptions #tabs {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 4px;
+  }
+  #shapeMenuOptions #tabs button {
+    gap: 3px;
+    padding-inline: 2px;
+    font-size: clamp(12px, 3.4vw, 15px);
+  }
+  #shapeMenuOptions .catSymbol {
+    width: 13px;
+    height: 13px;
+    flex-basis: 13px;
+  }
   #shapePanel > .leftControls {
     flex: 0 1 auto;
     overflow-y: auto;
-    max-height: 37dvh;
   }
   #shapePanel > .leftControls:has(#shapeMenuOptions[hidden]) { display: none; }
   #shapePanel #message.activityInstruction { --guide-size: clamp(22px, 6.4vw, 34px); }
   #shapePanel .activityArea { min-height: min(360px, 46dvh); }
+  #shapePanel:has(#shapeMenuOptions:not([hidden])) .activityArea {
+    min-height: min(140px, 30dvh);
+  }
 }
 
 @media (min-width: 720px) and (max-width: 900px) {
