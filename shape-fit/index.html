@@ -726,6 +726,45 @@ main > .modebar #shapeMenuToggle {
 #helpDialog .difficulty-guide li span,#helpDialog .difficulty-guide p{font-size:14px;line-height:1.4}
 #helpDialog .difficulty-guide p{margin:8px 0 0}
 </style>
+<style>
+@media (max-width:699px) and (orientation:portrait) {
+  main > .modebar {
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:6px;
+  }
+  main > .modebar #stickerOpen,
+  main > .modebar #shapeMenuToggle {
+    grid-column:auto;
+    min-height:44px;
+    padding:4px 6px;
+    font-size:clamp(12px,3.5vw,15px);
+  }
+  main > .modebar #stickerOpen {
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:5px;
+  }
+  main > .modebar #stickerNavCount {
+    font-size:clamp(15px,4.4vw,20px);
+    white-space:nowrap;
+  }
+  #shapePanel .puzzle {
+    width:calc(100% - 10px);
+    padding:clamp(4px,1.5cqh,9px);
+  }
+  #slots,#pieces { padding:clamp(3px,1.3cqh,9px); }
+  #slots .tile { height:clamp(36px,34cqh,195px); }
+  #pieces .tile { height:clamp(29px,23cqh,128px); }
+  .puzzle .tile { --shape-size:clamp(16px,min(18cqh,14cqw),90px); }
+  .puzzle .row[data-count="2"] .tile {
+    --shape-size:clamp(19px,min(23cqh,25cqw),118px);
+  }
+  .puzzle .row[data-count="5"] .tile {
+    --shape-size:clamp(16px,min(18cqh,13cqw),78px);
+  }
+}
+</style>
 </head>
 <body><main>
 <h1 class="shape-heading"><a class="shape-home-link" href="https://wiggledeggle.imweb.me/" target="_top" aria-label="위글디글 홈으로"><img draggable="false" src="https://othyun2019-code.github.io/wiggledeggle/shape-adventure/wiggle-deggle-logo.png" alt="위글디글"></a><span>도형 끼우기</span></h1>
@@ -739,7 +778,7 @@ main > .modebar #shapeMenuToggle {
     <option value="position">3단계 · 다른 색과 자리</option>
   </select>
 </label><label class="shape-theme" for="shapeTheme"><span>조각 수</span>
-      <select id="shapeTheme"><option value="3">3개</option><option value="4">4개</option><option value="5">5개</option></select>
+      <select id="shapeTheme"><option value="2" selected>2개</option><option value="3">3개</option><option value="4">4개</option><option value="5">5개</option></select>
     </label></div><p id="difficulty-note"></p></div>
   </div>
   <div class="activityArea">
@@ -769,7 +808,7 @@ main > .modebar #shapeMenuToggle {
         <li><strong>다른 색</strong><span>홈의 색 힌트가 없어져요. 다음 판에서는 홈 자리는 그대로이고 조각 색만 바뀌어요.</span></li>
         <li><strong>다른 색과 자리</strong><span>다음 판에서 조각 색과 홈 자리가 모두 바뀌어요. 같은 모양을 다시 찾아요.</span></li>
       </ol>
-      <p>처음에는 1단계에서 3조각으로 시작해 보세요. 익숙해지면 조각 수를 그대로 두고 난이도를 바꿔 볼 수 있어요.</p>
+      <p>처음에는 1단계에서 2조각으로 시작해 보세요. 익숙해지면 조각 수를 그대로 두고 난이도를 바꿔 볼 수 있어요.</p>
     </section>
   </div>
 </dialog>
@@ -903,7 +942,9 @@ function reset(newPuzzle) {
     const previous = slotOrder;
     const canKeepShapes = previous?.length === count;
     if (!canKeepShapes || difficulty === 'basic') {
-      slotOrder = shuffle(shapes.map((_, index) => index)).slice(0, count);
+      slotOrder = count === 2
+        ? shuffle([0, Math.random() < .5 ? 1 : 2])
+        : shuffle(shapes.map((_, index) => index)).slice(0, count);
     } else if (difficulty === 'position') {
       // Rotate the same silhouettes so every socket changes places.
       const rotation = 1 + Math.floor(Math.random() * (count - 1));
@@ -932,6 +973,7 @@ function reset(newPuzzle) {
   }
   filled.clear();
   selected = null;
+  slots.dataset.count = pieces.dataset.count = slotOrder.length;
   slots.style.setProperty('--columns', slotOrder.length);
   pieces.style.setProperty('--columns', slotOrder.length);
   slots.replaceChildren(...slotOrder.map(index => tile(index, 'slot')));
