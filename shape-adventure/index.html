@@ -612,6 +612,11 @@ main > .modebar #shapeMenuToggle {
     <p id="shapeAccuracyHelp" aria-live="polite"></p>
   </fieldset>
   <fieldset class="shape-display-settings">
+    <legend>긋기 방식</legend>
+    <label><input id="shapeFreeTrace" type="checkbox" aria-describedby="shapeFreeTraceHelp"> 어디서나 시작</label>
+    <p id="shapeFreeTraceHelp">길 위 어디에서든 시작하면 가까운 그림이 따라와요. 손을 떼거나 방향을 바꿔도 이어서 그릴 수 있어요.</p>
+  </fieldset>
+  <fieldset class="shape-display-settings">
     <legend>놀이 안내</legend>
     <label><input id="shapeShowText" type="checkbox" checked> 문장 표시</label>
     <label><input id="shapeShowPictures" type="checkbox" checked> 그림 표시</label>
@@ -864,16 +869,98 @@ for (const [input] of shapeDisplayControls) {
     updateShapeInstructionVisibility();
   });
 }
+const freeTrace = $('#shapeFreeTrace');
+freeTrace.checked = linePreferences.shapeFreeTrace === true;
+freeTrace.addEventListener('change', () => {
+  linePreferences.shapeFreeTrace = freeTrace.checked;
+  try { localStorage.setItem(lineSettingsKey, JSON.stringify(linePreferences)); } catch {}
+  start(stage);
+});
+let freeRoutes = [];
+
+function makeFreeRoutes() {
+  return lineRoutes.map(({p}, index) => {
+    const original = stages[stage].routes[index].p;
+    const points = [p[0]];
+    for (let i = 1; i < p.length; i++) {
+      const [x, y] = p[i - 1];
+      const [endX, endY] = p[i];
+      const steps = Math.max(1, Math.ceil(dist(original[i - 1], original[i]) / 5));
+      for (let j = 1; j <= steps; j++) {
+        points.push([x + (endX - x) * j / steps, y + (endY - y) * j / steps]);
+      }
+    }
+    return {
+      points, visited: new Uint8Array(points.length), count: 0,
+      markerSteps: [0, points.length - 1], markers: [], movingMarker: null
+    };
+  });
+}
+
+function nearestFreePoint(point) {
+  let best = null;
+  let distance = lineWidth(shapeTrackWidth) / 2 + accuracyModes[selectedAccuracy].margin;
+  for (const path of freeRoutes) {
+    for (let i = 0; i < path.points.length; i++) {
+      const candidate = dist(point, path.points[i]);
+      if (candidate > distance || (candidate === distance && best && path.visited[i])) continue;
+      distance = candidate;
+      best = {path, index: i};
+    }
+  }
+  return best;
+}
+
+function freeMarkerPoint(path, step) {
+  const index = Math.floor(step);
+  const start = path.points[index];
+  const end = path.points[Math.min(index + 1, path.points.length - 1)];
+  return start.map((value, axis) => value + (end[axis] - value) * (step - index));
+}
+
+function moveFreeMarker({path, index}, point) {
+  if (path.movingMarker === null) {
+    const [first, second] = path.markerSteps.map(step => dist(point, freeMarkerPoint(path, step)));
+    path.movingMarker = first <= second ? 0 : 1;
+    svg.append(path.markers[path.movingMarker]);
+  }
+  let bestStep = index;
+  let bestDistance = dist(point, path.points[index]);
+  for (let i = Math.max(0, index - 1); i <= index && i < path.points.length - 1; i++) {
+    const [x, y] = path.points[i];
+    const dx = path.points[i + 1][0] - x;
+    const dy = path.points[i + 1][1] - y;
+    const lengthSquared = dx * dx + dy * dy;
+    if (!lengthSquared) continue;
+    const fraction = Math.max(0, Math.min(1, ((point[0] - x) * dx + (point[1] - y) * dy) / lengthSquared));
+    const distance = dist(point, [x + dx * fraction, y + dy * fraction]);
+    if (distance >= bestDistance) continue;
+    bestDistance = distance;
+    bestStep = i + fraction;
+  }
+  path.markerSteps[path.movingMarker] = bestStep;
+  const [x, y] = freeMarkerPoint(path, bestStep);
+  path.markers[path.movingMarker].setAttribute('transform', `translate(${x} ${y})`);
+}
+
+function freeTrail({points, visited}) {
+  return points.map(([x, y], i) => {
+    if (!visited[i]) return '';
+    const move = !i || !visited[i - 1];
+    return move ? `M${x} ${y} l0 0` : `L${x} ${y}`;
+  }).join(' ');
+}
+
 function paintShapeInstruction() {
   const [character, goal, instruction] = shapeScene(route);
   const instructionText = document.createElement('span');
   instructionText.className = 'shape-instruction-text';
   instructionText.dataset.guide = '';
-  instructionText.textContent = isClosedShape(lineRoutes[route].p) ? '선을 따라 한 바퀴 돌아와!' : instruction;
+  instructionText.textContent = freeTrace.checked ? '길 위 어디서든 시작해 선을 그어 봐!' : isClosedShape(lineRoutes[route].p) ? '선을 따라 한 바퀴 돌아와!' : instruction;
   const pictures = document.createElement('span');
   pictures.className = 'shape-picture-instruction';
   pictures.setAttribute('aria-hidden', 'true');
-  for (const [index, symbol] of [character, '→', goal].entries()) {
+  for (const [index, symbol] of [character, freeTrace.checked ? '↔' : '→', goal].entries()) {
     const item = document.createElement('span');
     if (index === 1) item.className = 'shape-instruction-arrow';
     item.textContent = symbol;
@@ -886,7 +973,7 @@ function paintShapeInstruction() {
 function el(tag,attrs={},txt){const e=document.createElementNS(NS,tag);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,v);if(txt!==undefined)e.textContent=txt;return e}
 function add(tag,attrs,txt,parent=svg){const e=el(tag,attrs,txt);parent.append(e);return e}
 function tabs(){const cat=stages[stage].cat;function btn(label,active,action){const b=document.createElement('button');b.textContent=label;b.className=active?'active':'';b.onclick=action;return b}$('#tabs').replaceChildren(...shapeCategoryOrder.map(i=>{const b=btn(cats[i],i===cat,()=>start(stages.findIndex(s=>s.cat===i)));b.setAttribute('aria-pressed',String(i===cat));const symbol=el('svg',{viewBox:'0 0 24 24',class:'catSymbol','aria-hidden':'true'});symbol.append(el('path',{d:catIcons[i],fill:'none',stroke:'currentColor','stroke-width':2.4,'stroke-linecap':'round','stroke-linejoin':'round'}));b.prepend(symbol);return b;}));}
-function start(i){window.hideAdventureCelebration();if(i!==stage)updateShapeTheme();stage=i;lineRoutes=scaledLineRoutes(stages[i]);route=0;seg=0;t=0;done=false;drag=null;last=null;tabs();draw();paintShapeInstruction();$('#next').hidden=true;}
+function start(i){window.hideAdventureCelebration();if(i!==stage)updateShapeTheme();stage=i;lineRoutes=scaledLineRoutes(stages[i]);freeRoutes=freeTrace.checked ? makeFreeRoutes() : [];route=0;seg=0;t=0;done=false;drag=null;last=null;tabs();draw();paintShapeInstruction();$('#next').hidden=true;}
 function icon(x,y,emoji,color,parent=svg) {
   const marker = add('g', {transform: `translate(${x} ${y})`}, undefined, parent);
   const visual = add('g', {class: 'shape-marker-visual', transform: `scale(${lineSettings[2].valueAsNumber / 100})`}, undefined, marker);
@@ -919,20 +1006,35 @@ function draw(){const s=stages[stage];const theme=shapeThemes[activeShapeTheme];
  svg.setAttribute('viewBox', portrait ? '0 0 360 420' : '0 0 360 300');
  svg.toggleAttribute('data-portrait-route', portrait);
  svg.replaceChildren();svg.closest('.activityArea').style.setProperty('--tracing-scene', theme.background);
- routes.forEach((r,i)=>{const d=r.p.map((p,k)=>(k?'L':'M')+p.join(' ')).join(' ');add('path',{d,stroke:'#ffffff','stroke-width':lineWidth(shapeTrackWidth),'stroke-linecap':'round','stroke-linejoin':'round',fill:'none',opacity:i===route?.85:.3});add('path',{d,stroke:r.c,'stroke-width':lineWidth(48),'stroke-linecap':'round','stroke-linejoin':'round',fill:'none',opacity:i===route?0.78:0.40});const guide=add('path',{d,stroke:'#fff','stroke-width':lineWidth(3),'stroke-dasharray':'4 8','stroke-linecap':'round',fill:'none',opacity:.9});if(i===route&&!done&&isClosedShape(r.p))drawShapeDirection(guide);});
- routes.forEach((r,i)=>{if(i<route||done){add('path',{d:r.p.map((p,k)=>(k?'L':'M')+p.join(' ')).join(' '),stroke:r.c,'stroke-width':lineWidth(18),'stroke-linecap':'round','stroke-linejoin':'round',fill:'none'})}else if(i===route){add('path',{id:'trail',d:trail(r,seg,t),stroke:r.c,'stroke-width':lineWidth(18),'stroke-linecap':'round','stroke-linejoin':'round',fill:'none'});}
+ routes.forEach((r,i)=>{const d=r.p.map((p,k)=>(k?'L':'M')+p.join(' ')).join(' ');add('path',{d,stroke:'#ffffff','stroke-width':lineWidth(shapeTrackWidth),'stroke-linecap':'round','stroke-linejoin':'round',fill:'none',opacity:freeTrace.checked||i===route?.85:.3});add('path',{d,stroke:r.c,'stroke-width':lineWidth(48),'stroke-linecap':'round','stroke-linejoin':'round',fill:'none',opacity:freeTrace.checked||i===route?0.78:0.40});const guide=add('path',{d,stroke:'#fff','stroke-width':lineWidth(3),'stroke-dasharray':'4 8','stroke-linecap':'round',fill:'none',opacity:.9});if(!freeTrace.checked&&i===route&&!done&&isClosedShape(r.p))drawShapeDirection(guide);});
+ routes.forEach((r,i)=>{if(freeTrace.checked&&!done){
+   add('path',{id:'freeTrail'+i,d:freeTrail(freeRoutes[i]),stroke:r.c,'stroke-width':lineWidth(18),'stroke-linecap':'round','stroke-linejoin':'round',fill:'none'});
+ }else if(i<route||done){add('path',{d:r.p.map((p,k)=>(k?'L':'M')+p.join(' ')).join(' '),stroke:r.c,'stroke-width':lineWidth(18),'stroke-linecap':'round','stroke-linejoin':'round',fill:'none'})}else if(i===route){add('path',{id:'trail',d:trail(r,seg,t),stroke:r.c,'stroke-width':lineWidth(18),'stroke-linecap':'round','stroke-linejoin':'round',fill:'none'});}
  if(![5,7,8,9].includes(s.cat))r.p.slice(1,-1).forEach(([x,y])=>{add('circle',{cx:x,cy:y,r:5*lineScale(),fill:'#fff',opacity:.9})});});
  routes.forEach((r,i)=>{const [x,y]=r.p.at(-1);
+ if(freeTrace.checked&&!done){
+   const path=freeRoutes[i];
+   path.markers=[r.a,r.b].map((emoji,index)=> {
+     const [markerX,markerY]=freeMarkerPoint(path,path.markerSteps[index]);
+     return icon(markerX,markerY,emoji,r.c);
+   });
+   return;
+ }
  const goal=icon(x,y,r.b,r.c);
  goal.setAttribute('pointer-events','none');
  if(i<route||done){add('text',{x:x+19,y:y-19,'font-size':17},'✨')}else if(i>route){const [a,b]=r.p[0];const g=icon(a,b,r.a,r.c);g.setAttribute('opacity','.65')}});
- if(!done){const r=routes[route],p=pos();token=icon(p[0],p[1],r.a,r.c);token.id='token';add('circle',{r:30,fill:'transparent'},undefined,token)}else{token=null;add('text',{x:180,y:portrait ? 210 : 150,'text-anchor':'middle','font-size':44,class:'spark'},'✨');}
+ token=null;
+ if(!done&&!freeTrace.checked){const r=routes[route],p=pos();token=icon(p[0],p[1],r.a,r.c);token.id='token';add('circle',{r:30,fill:'transparent'},undefined,token)}else if(done){add('text',{x:180,y:portrait ? 210 : 150,'text-anchor':'middle','font-size':44,class:'spark'},'✨');}
 }
 portraitTracing.addEventListener('change', () => {
   if (stages[stage].cat !== 0) return;
   drag = null;
   last = null;
   lineRoutes = scaledLineRoutes(stages[stage]);
+  if (freeTrace.checked) {
+    const resized = makeFreeRoutes();
+    freeRoutes.forEach((path, index) => { path.points = resized[index].points; });
+  }
   draw();
 });
 function xy(e){const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const q=p.matrixTransform(svg.getScreenCTM().inverse());return [q.x,q.y]}
@@ -941,15 +1043,20 @@ function advance(q){if(done)return;const r=lineRoutes[route],a=r.p[seg],b=r.p[se
  const halfTrack = lineWidth(shapeTrackWidth) / 2;
  if(dist(q,nearest)>halfTrack+accuracy.margin || u<t-0.13 || (u-t)*L>accuracy.step)return;
  t=Math.max(t,u);if(t>.96 && dist(q,b)<=Math.min(halfTrack+accuracy.margin,accuracy.arrival)){if(seg<r.p.length-2){seg++;t=0}else{finish();return}}}
-function finish(){const s=stages[stage];drag=null;last=null;if(route<s.routes.length-1){route++;seg=0;t=0;draw();paintShapeInstruction()}else{done=true;draw();const completion = document.createElement('span');
+function finish(){const s=stages[stage];drag=null;last=null;if(!freeTrace.checked&&route<s.routes.length-1){route++;seg=0;t=0;draw();paintShapeInstruction()}else{done=true;draw();const completion = document.createElement('span');
  completion.className = 'shape-instruction-text';
- completion.textContent = [3,4,8].includes(s.cat) ? '우와! 반짝이는 모양 길이 완성됐어! ✨' : '우와! 친구가 도착했어! ✨';
+ completion.textContent = freeTrace.checked ? '우와! 선긋기 완성! ✨' : [3,4,8].includes(s.cat) ? '우와! 반짝이는 모양 길이 완성됐어! ✨' : '우와! 친구가 도착했어! ✨';
  $('#message').replaceChildren(completion);
  $('#next').hidden=false;window.celebrateAdventure('shape')}}
 svg.addEventListener('pointerdown', event => {
   if (done || drag !== null) return;
   const point = xy(event);
-  if (dist(point, pos()) > 38) return;
+  const hit = freeTrace.checked ? nearestFreePoint(point) : null;
+  if (freeTrace.checked ? !hit : dist(point, pos()) > 38) return;
+  if (hit) {
+    freeRoutes.forEach(path => { path.movingMarker = null; });
+    moveFreeMarker(hit, point);
+  }
   event.preventDefault();
   drag = event.pointerId;
   last = point;
@@ -961,6 +1068,29 @@ svg.addEventListener('pointermove', event => {
   event.preventDefault();
   const point = xy(event);
   const previous = last || point;
+  if (freeTrace.checked) {
+    const steps = Math.ceil(dist(previous, point) / 2);
+    const changed = new Set();
+    for (let i = 0; i <= steps && steps > 0; i++) {
+      const hit = nearestFreePoint(previous.map((value, axis) => value + (point[axis] - value) * i / steps));
+      if (!hit || hit.path.visited[hit.index]) continue;
+      hit.path.visited[hit.index] = 1;
+      hit.path.count++;
+      changed.add(hit.path);
+    }
+    last = point;
+    const hit = nearestFreePoint(point);
+    if (hit) moveFreeMarker(hit, point);
+    if (!changed.size) return;
+    if (freeRoutes.every(path => path.count >= Math.ceil(path.points.length * .94))) {
+      finish();
+      return;
+    }
+    freeRoutes.forEach((path, index) => {
+      if (changed.has(path)) $('#freeTrail' + index).setAttribute('d', freeTrail(path));
+    });
+    return;
+  }
   const previousSegment = seg;
   const previousProgress = t;
   const steps = Math.max(1, Math.ceil(dist(previous, point) / 2));
