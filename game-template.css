@@ -322,3 +322,30 @@ main.game-template > #letterMenu { grid-area: 2 / 1; }
 @media (max-height: 400px) and (orientation: landscape) {
   .game-template { --template-guide-size: clamp(16px, 5vh, 20px); }
 }
+
+/* Keep each sound toggle and its label together at narrow widths. */
+dialog .game-sound-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  text-align: left;
+}
+dialog label.game-sound-setting {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
+  min-height: 44px;
+  white-space: nowrap;
+  text-align: left;
+  cursor: pointer;
+}
+dialog label.game-sound-setting input[type="checkbox"] {
+  flex: 0 0 18px;
+  width: 18px;
+  height: 18px;
+  min-height: 0;
+  margin: 0;
+  accent-color: #2149d8;
+}
