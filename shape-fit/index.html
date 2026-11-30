@@ -673,6 +673,12 @@ main > .modebar #shapeMenuToggle {
  display:grid;place-items:center;min-height:0;min-width:0;
  height:clamp(23px,23cqh,120px);--shape-size:clamp(16px,min(16cqh,12cqw),94px)
 }
+.puzzle .piece {
+  touch-action: none;
+  -webkit-touch-callout: none;
+  cursor: grab;
+}
+.puzzle .piece.lifted { cursor: grabbing; }
 .puzzle .piece.used{visibility:hidden}
 .puzzle .piece[aria-pressed="true"]{outline:3px solid var(--wiggle-blue)}
 .shape{display:block;width:var(--shape-size,clamp(33px,8.5vw,72px));aspect-ratio:1;pointer-events:none}
@@ -1006,6 +1012,9 @@ slots.addEventListener('click', event => {
   const slot = event.target.closest('.slot');
   if (slot) { unlock(); fit(slot); }
 });
+for (const type of ['dragstart', 'contextmenu']) {
+  pieces.addEventListener(type, event => event.preventDefault());
+}
 pieces.addEventListener('pointerdown', event => {
   const button = event.target.closest('.piece');
   if (drag || !event.isPrimary || event.button !== 0 || !button || button.disabled) return;
@@ -1035,12 +1044,15 @@ pieces.addEventListener('pointermove', event => {
   const y = event.clientY - drag.offsetY;
   ghost.style.left = x + 'px';
   ghost.style.top = y + 'px';
-  setTarget(slotAt(x, y));
-
+  setTarget(dropSlot(event));
 });
 function slotAt(x, y) {
   const slot = document.elementFromPoint(x, y)?.closest('.slot');
   return slot && !slot.disabled ? slot : null;
+}
+function dropSlot(event) {
+  return slotAt(event.clientX - drag.offsetX, event.clientY - drag.offsetY)
+    || slotAt(event.clientX, event.clientY);
 }
 function setTarget(slot) {
   targetSlot?.classList.remove('ready');
@@ -1058,7 +1070,7 @@ function endDrag() {
 pieces.addEventListener('pointerup', event => {
   if (!drag || drag.id !== event.pointerId) return;
   const moved = drag.moved;
-  const slot = moved ? slotAt(event.clientX - drag.offsetX, event.clientY - drag.offsetY) : null;
+  const slot = moved ? dropSlot(event) : null;
   endDrag();
   if (!moved) return;
   ignoreClick = true;
