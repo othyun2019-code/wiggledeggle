@@ -5,27 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>한글 기초 | 위글디글</title>
 <style>
-@font-face {
-  font-family: 'Paperlogy';
-  src: url('https://cdn.jsdelivr.net/gh/fonts-archive/Paperlogy@d73efc3cd471a7faf198f39b1783b14da13dd7c4/Paperlogy-9Black.woff2') format('woff2');
-  font-style: normal;
-  font-weight: 900;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'Paperlogy';
-  src: url('https://cdn.jsdelivr.net/gh/fonts-archive/Paperlogy@d73efc3cd471a7faf198f39b1783b14da13dd7c4/Paperlogy-4Regular.woff2') format('woff2');
-  font-style: normal;
-  font-weight: 400 600;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'Paperlogy';
-  src: url('https://cdn.jsdelivr.net/gh/fonts-archive/Paperlogy@d73efc3cd471a7faf198f39b1783b14da13dd7c4/Paperlogy-7Bold.woff2') format('woff2');
-  font-style: normal;
-  font-weight: 650 800;
-  font-display: swap;
-}
 :root { --sky:#ddf1fc; --ink:#172b4d; --blue:#2149d8; --line:#bdd9eb; font-family:Paperlogy,system-ui,sans-serif; color:var(--ink); }
 * { box-sizing:border-box; }
 body { margin:0; background:var(--sky); }
@@ -136,16 +115,19 @@ summary { cursor:pointer; font-weight:700; padding:8px 0; }
   #portraitNotice strong { font-size:clamp(20px,4vw,28px); }
 }
 </style>
-</head>
+<link rel="stylesheet" href="../game-template.css?v=1"><script src="../game-template.js?v=1" defer></script></head>
 <body>
 <div id="portraitNotice"><strong>휴대폰을 세로로 돌려주세요</strong><p>세로 화면에서 한글 쓰기를 이어갈 수 있어요.</p></div>
-<main>
-  <h1><a class="brand-home" href="https://wiggledeggle.imweb.me/" target="_top" aria-label="위글디글 홈"><img src="https://othyun2019-code.github.io/wiggledeggle/shape-adventure/wiggle-deggle-logo.png" alt="위글디글" draggable="false"></a>한글 기초</h1>
-  <div class="quick">
-    <button id="stickerOpen" type="button"><span>칭찬 스티커</span><strong id="stickerCount">0개</strong></button>
+<main class="game-template"><header class="shape-toolbar" data-game-menu-toggle="menuToggle"><h1 class="shape-heading"><a class="brand-home shape-home-link" href="https://wiggledeggle.imweb.me/" target="_top" aria-label="위글디글 홈"><img src="../shape-adventure/wiggle-deggle-logo.png" alt="위글디글" draggable="false"></a><span>한글 기초</span></h1><div class="modebar">
+    <button id="stickerOpen" type="button"><span aria-hidden="true">⭐</span><span>칭찬 스티커</span><strong id="stickerCount">0개</strong></button>
     <button id="menuToggle" type="button" aria-expanded="true" aria-controls="letterMenu">메뉴 접기 ▴</button>
-  </div>
-  <div id="letterMenu">
+  </div><div class="settingsFooter">
+    <a class="home brand-home shape-footer-home" href="https://wiggledeggle.imweb.me/" target="_top" aria-label="홈"><span class="shape-home-label">홈</span><svg class="shape-home-icon" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12 2.5 1.5 11h3v10h5.75v-6h3.5v6h5.75V11h3L12 2.5Z"/></svg></a>
+    <button id="settingsOpen" type="button">설정</button>
+  </div></header>
+
+
+  <div id="letterMenu" class="game-menu">
     <div class="tabs" role="group" aria-label="자음, 모음, 한 글자 선택">
       <button id="chooseC" type="button" aria-pressed="true">자음</button>
       <button id="chooseV" type="button" aria-pressed="false">모음</button>
@@ -158,7 +140,7 @@ summary { cursor:pointer; font-weight:700; padding:8px 0; }
       <p id="comboEquation"></p>
     </div>
   </div>
-  <section class="play" aria-label="따라 쓰기 놀이">
+  <section class="play game-play game-writing-play" aria-label="따라 쓰기 놀이">
     <div class="guide-panel">
       <p id="guide" aria-live="polite"></p>
     </div>
@@ -174,10 +156,7 @@ summary { cursor:pointer; font-weight:700; padding:8px 0; }
       <button id="next" type="button">다음 글자 →</button>
     </div>
   </section>
-  <footer>
-    <a class="home brand-home" href="https://wiggledeggle.imweb.me/" target="_top">홈</a>
-    <button id="settingsOpen" type="button">설정</button>
-  </footer>
+
 </main>
 <dialog id="settings" aria-labelledby="settingsTitle">
   <div class="dialog-head"><h2 id="settingsTitle">설정</h2><form method="dialog"><button>닫기 ×</button></form></div>

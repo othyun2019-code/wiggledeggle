@@ -6,27 +6,6 @@
 <title>상황놀이(긍정) | 위글디글</title>
 <style>
 
-@font-face {
-  font-family: 'Paperlogy';
-  src: url('https://cdn.jsdelivr.net/gh/fonts-archive/Paperlogy@d73efc3cd471a7faf198f39b1783b14da13dd7c4/Paperlogy-9Black.woff2') format('woff2');
-  font-style: normal;
-  font-weight: 900;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'Paperlogy';
-  src: url('https://cdn.jsdelivr.net/gh/fonts-archive/Paperlogy@d73efc3cd471a7faf198f39b1783b14da13dd7c4/Paperlogy-4Regular.woff2') format('woff2');
-  font-style: normal;
-  font-weight: 400 600;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'Paperlogy';
-  src: url('https://cdn.jsdelivr.net/gh/fonts-archive/Paperlogy@d73efc3cd471a7faf198f39b1783b14da13dd7c4/Paperlogy-7Bold.woff2') format('woff2');
-  font-style: normal;
-  font-weight: 650 800;
-  font-display: swap;
-}
 
 :root { color:#192a4b; background:#ddf1fc; font-family:Paperlogy,system-ui,sans-serif; --blue:#2149d8; --line:#bdd9eb; }
 * { box-sizing:border-box; }
@@ -98,19 +77,22 @@ dialog input { width:20px; height:20px; accent-color:var(--blue); }
   #portrait-notice { display:grid; position:fixed; inset:0; place-content:center; padding:24px; text-align:center; font-size:24px; font-weight:800; }
 }
 </style>
-</head>
+<link rel="stylesheet" href="../game-template.css?v=1"><script src="../game-template.js?v=1" defer></script></head>
 <body>
 <div id="portrait-notice"><div>가로 모드에서 오류가 발생합니다.<br>세로 모드로 바꾼 뒤 페이지를 닫았다가 다시 열어 주세요.</div></div>
-<main>
-  <aside>
-    <h1><a class="home-link" href="https://wiggledeggle.imweb.me/" target="_top" aria-label="위글디글 홈"><img src="https://othyun2019-code.github.io/wiggledeggle/shape-adventure/wiggle-deggle-logo.png" alt="위글디글"></a>상황놀이(긍정)</h1>
-    <div class="quick">
-      <button id="sticker-quick" type="button"><span>칭찬 스티커</span><strong id="sticker-count"></strong></button>
+<main class="game-template"><header class="shape-toolbar" data-game-menu-toggle="menu-toggle"><h1 class="shape-heading"><a class="home-link shape-home-link" href="https://wiggledeggle.imweb.me/" target="_top" aria-label="위글디글 홈"><img src="../shape-adventure/wiggle-deggle-logo.png" alt="위글디글"></a><span>상황놀이(긍정)</span></h1><div class="modebar">
+      <button id="sticker-quick" type="button"><span aria-hidden="true">⭐</span><span>칭찬 스티커</span><strong id="sticker-count"></strong></button>
       <button id="menu-toggle" type="button" aria-controls="scene-menu" aria-expanded="true">메뉴 접기 ▴</button>
-    </div>
-    <div class="scene-menu" id="scene-menu" role="group" aria-label="상황 주제 고르기"><select id="scene-picker" aria-label="상황 고르기"></select></div>
+    </div><div class="settingsFooter">
+    <a class="home home-link shape-footer-home" href="https://wiggledeggle.imweb.me/" target="_top" aria-label="홈"><span class="shape-home-label">홈</span><svg class="shape-home-icon" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12 2.5 1.5 11h3v10h5.75v-6h3.5v6h5.75V11h3L12 2.5Z"/></svg></a>
+    <button id="settings-open" type="button">설정</button>
+  </div></header>
+  <aside class="game-menu">
+
+
+    <div class="scene-menu" id="scene-menu" data-game-menu-body role="group" aria-label="상황 주제 고르기"><select id="scene-picker" aria-label="상황 고르기"></select></div>
   </aside>
-  <section class="play" aria-label="상황 고르고 생각하기">
+  <section class="play game-play game-story-play" aria-label="상황 고르고 생각하기">
     <div class="guide" id="guide">
       <p id="scene-caption" aria-live="polite"></p>
       <button id="listen-question" type="button">🔊 문제 듣기</button>
@@ -126,10 +108,7 @@ dialog input { width:20px; height:20px; accent-color:var(--blue); }
       <nav class="actions" aria-label="상황 이동"><button id="retry" type="button" hidden>다른 방법 골라보기</button><button id="prev" type="button">← 이전 상황</button><button id="next" class="primary" type="button">다음 상황 →</button></nav>
     </div>
   </section>
-  <footer>
-    <a class="home home-link" href="https://wiggledeggle.imweb.me/" target="_top">홈</a>
-    <button id="settings-open" type="button">설정</button>
-  </footer>
+
 </main>
 <dialog id="settings" aria-labelledby="settings-title">
   <div class="dialog-head"><h2 id="settings-title">설정</h2><form method="dialog"><button>닫기 ×</button></form></div>
