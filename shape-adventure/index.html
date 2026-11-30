@@ -618,7 +618,7 @@ main > .modebar #shapeMenuToggle {
   </fieldset>
   <fieldset class="shape-display-settings">
     <legend>선 표시</legend>
-    <label><input id="shapeHighContrast" type="checkbox" checked> 그은 선 더 뚜렷하게</label>
+    <label><input id="shapeHighContrast" type="checkbox"> 그은 선 더 뚜렷하게</label>
   </fieldset>
   <fieldset class="shape-display-settings">
     <legend>놀이 안내</legend>
@@ -818,7 +818,6 @@ shapeAccuracy.addEventListener('change', event => {
 });
 updateAccuracyHint();
 const shapeTrackWidth = 54;
-const tracedLineColor = '#172a4d';
 const shapeThemes = {
   cars: {
     background: '#e6f1ff', colors: ['#6a8caa', '#769ebd'],
@@ -895,7 +894,7 @@ freeTrace.addEventListener('change', () => {
   start(stage);
 });
 const highContrast = $('#shapeHighContrast');
-highContrast.checked = linePreferences.shapeHighContrast !== false;
+highContrast.checked = linePreferences.shapeHighContrast === true;
 highContrast.addEventListener('change', () => {
   linePreferences.shapeHighContrast = highContrast.checked;
   try { localStorage.setItem(lineSettingsKey, JSON.stringify(linePreferences)); } catch {}
@@ -989,14 +988,24 @@ function drawShapeDirection(path) {
 function draw(){const s=stages[stage];const theme=shapeThemes[activeShapeTheme];const routes=lineRoutes.map((r,i)=>{const [a,b]=shapeScene(i);return {...r,a,b,c:theme.colors[i%theme.colors.length]};});const portrait = usesPortraitRoute(s);
  svg.setAttribute('viewBox', portrait ? '0 0 360 420' : '0 0 360 300');
  svg.toggleAttribute('data-portrait-route', portrait);
- svg.replaceChildren();svg.closest('.activityArea').style.setProperty('--tracing-scene', theme.background);
- routes.forEach((r,i)=>{const d=r.p.map((p,k)=>(k?'L':'M')+p.join(' ')).join(' ');add('path',{d,stroke:'#ffffff','stroke-width':lineWidth(shapeTrackWidth),'stroke-linecap':'round','stroke-linejoin':'round',fill:'none',opacity:freeTrace.checked||i===route?.85:.3});add('path',{d,stroke:highContrast.checked?'#dce4ec':r.c,'stroke-width':lineWidth(48),'stroke-linecap':'round','stroke-linejoin':'round',fill:'none',opacity:freeTrace.checked||i===route?(highContrast.checked?1:0.78):0.40});const guide=add('path',{d,stroke:highContrast.checked?'#65768b':'#fff','stroke-width':lineWidth(3),'stroke-dasharray':'4 8','stroke-linecap':'round',fill:'none',opacity:.9});if(i===route&&!done&&isClosedShape(r.p))drawShapeDirection(guide);});
+ svg.replaceChildren();
+ svg.closest('.activityArea').style.setProperty('--tracing-scene', '#f5fbff');
+ const tracedLineColor = highContrast.checked ? '#172a4d' : '#2149d8';
+ const tracedLineWidth = lineWidth(highContrast.checked ? 18 : 15);
+ routes.forEach((routeData, index) => {
+   const d = routeData.p.map((point, i) => (i ? 'L' : 'M') + point.join(' ')).join(' ');
+   const active = freeTrace.checked || index === route;
+   const track = {d, fill:'none', 'stroke-linecap':'round', 'stroke-linejoin':'round'};
+   add('path', {...track, stroke:active ? '#b8d3f1' : '#d7e5f3', 'stroke-width':lineWidth(shapeTrackWidth)});
+   const guide = add('path', {...track, stroke:'#fff', 'stroke-width':lineWidth(2), 'stroke-dasharray':'4 7'});
+   if (index === route && !done && isClosedShape(routeData.p)) drawShapeDirection(guide);
+ });
  routes.forEach((r,i)=>{if(freeTrace.checked&&!done){
    const state = freeRoutes[i];
    const points = freeRoutePoints(i, state);
    const d = state.startMarker === null ? '' : trail({p:points}, state.segment, state.progress);
-   add('path',{id:'freeTrail'+i,d,stroke:tracedLineColor,'stroke-width':lineWidth(highContrast.checked ? 22 : 18),'stroke-linecap':'round','stroke-linejoin':'round',fill:'none'});
- }else if(i<route||done){add('path',{d:r.p.map((p,k)=>(k?'L':'M')+p.join(' ')).join(' '),stroke:tracedLineColor,'stroke-width':lineWidth(highContrast.checked ? 22 : 18),'stroke-linecap':'round','stroke-linejoin':'round',fill:'none'})}else if(i===route){add('path',{id:'trail',d:trail(r,seg,t),stroke:tracedLineColor,'stroke-width':lineWidth(highContrast.checked ? 22 : 18),'stroke-linecap':'round','stroke-linejoin':'round',fill:'none'});}
+   add('path',{id:'freeTrail'+i,d,stroke:tracedLineColor,'stroke-width':tracedLineWidth,'stroke-linecap':'round','stroke-linejoin':'round',fill:'none'});
+ }else if(i<route||done){add('path',{d:r.p.map((p,k)=>(k?'L':'M')+p.join(' ')).join(' '),stroke:tracedLineColor,'stroke-width':tracedLineWidth,'stroke-linecap':'round','stroke-linejoin':'round',fill:'none'})}else if(i===route){add('path',{id:'trail',d:trail(r,seg,t),stroke:tracedLineColor,'stroke-width':tracedLineWidth,'stroke-linecap':'round','stroke-linejoin':'round',fill:'none'});}
  if(![5,7,8,9].includes(s.cat))r.p.slice(1,-1).forEach(([x,y])=>{add('circle',{cx:x,cy:y,r:5*lineScale(),fill:'#fff',opacity:.9})});});
  routes.forEach((r,i)=>{const [x,y]=r.p.at(-1);
  if(freeTrace.checked&&!done){
