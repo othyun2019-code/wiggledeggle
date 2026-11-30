@@ -231,13 +231,6 @@ body, main > h1, #hint, #stageLabel { color: var(--wiggle-ink); }
   height: auto;
   margin: 0 auto 3px;
 }
-@font-face {
-  font-family: 'Paperlogy';
-  src: url('https://cdn.jsdelivr.net/gh/fonts-archive/Paperlogy@d73efc3cd471a7faf198f39b1783b14da13dd7c4/Paperlogy-9Black.woff2') format('woff2');
-  font-style: normal;
-  font-weight: 900;
-  font-display: swap;
-}
 main > h1.shape-heading { text-align: center; }
 .shape-heading span {
   display: block;
@@ -287,20 +280,6 @@ main button:focus-visible, #happyOverlay button:focus-visible {
 }
 </style><link rel="stylesheet" href="https://othyun2019-code.github.io/wiggledeggle/sticker-book.css">
 <style>
-@font-face {
-  font-family: 'Paperlogy';
-  src: url('https://cdn.jsdelivr.net/gh/fonts-archive/Paperlogy@d73efc3cd471a7faf198f39b1783b14da13dd7c4/Paperlogy-4Regular.woff2') format('woff2');
-  font-style: normal;
-  font-weight: 400 600;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'Paperlogy';
-  src: url('https://cdn.jsdelivr.net/gh/fonts-archive/Paperlogy@d73efc3cd471a7faf198f39b1783b14da13dd7c4/Paperlogy-7Bold.woff2') format('woff2');
-  font-style: normal;
-  font-weight: 650 800;
-  font-display: swap;
-}
 body, button, input, select, textarea, output {
   font-family: 'Paperlogy', system-ui, sans-serif;
 }
@@ -765,13 +744,13 @@ main > .modebar #shapeMenuToggle {
   }
 }
 </style>
-</head>
-<body><main>
-<h1 class="shape-heading"><a class="shape-home-link" href="https://wiggledeggle.imweb.me/" target="_top" aria-label="위글디글 홈으로"><img draggable="false" src="https://othyun2019-code.github.io/wiggledeggle/shape-adventure/wiggle-deggle-logo.png" alt="위글디글"></a><span>도형 끼우기</span></h1>
-<div class="tabs modebar"><button id="stickerOpen" type="button" ><span>칭찬 스티커</span><span id="stickerNavCount">0개</span></button><button id="shapeMenuToggle" type="button" aria-expanded="true" aria-controls="shapeMenuOptions">메뉴 접기 ▴</button></div>
-<section id="shapePanel">
-  <div class="leftControls">
-    <div id="shapeMenuOptions"><div class="stagebar"><label class="shape-theme" for="difficulty"><span>난이도</span>
+<link rel="stylesheet" href="../game-template.css?v=1"><script src="../game-template.js?v=1" defer></script></head>
+<body><main class="game-template"><header class="shape-toolbar" data-game-menu-toggle="shapeMenuToggle"><h1 class="shape-heading"><a class="shape-home-link" href="https://wiggledeggle.imweb.me/" target="_top" aria-label="위글디글 홈으로"><img draggable="false" src="../shape-adventure/wiggle-deggle-logo.png" alt="위글디글"></a><span>도형 끼우기</span></h1><div class="tabs modebar"><button id="stickerOpen" type="button" ><span aria-hidden="true">⭐</span><span>칭찬 스티커</span><span id="stickerNavCount">0개</span></button><button id="shapeMenuToggle" type="button" aria-expanded="true" aria-controls="shapeMenuOptions">메뉴 접기 ▴</button></div><div class="settingsFooter"><a class="shape-footer-home" href="https://wiggledeggle.imweb.me/" target="_top" aria-label="홈"><span class="shape-home-label">홈</span><svg class="shape-home-icon" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12 2.5 1.5 11h3v10h5.75v-6h3.5v6h5.75V11h3L12 2.5Z"/></svg></a><button id="helpOpen" type="button" aria-labelledby="shapeSettingsButtonTitle"><span id="shapeSettingsButtonTitle">설정</span></button></div></header>
+
+
+<section id="shapePanel" class="game-panel">
+  <div class="leftControls game-menu">
+    <div id="shapeMenuOptions" data-game-menu-body><div class="stagebar"><label class="shape-theme" for="difficulty"><span>난이도</span>
   <select id="difficulty" aria-describedby="difficulty-note">
     <option value="basic">1단계 · 같은 색</option>
     <option value="color">2단계 · 다른 색</option>
@@ -781,7 +760,7 @@ main > .modebar #shapeMenuToggle {
       <select id="shapeTheme"><option value="2" selected>2개</option><option value="3">3개</option><option value="4">4개</option><option value="5">5개</option></select>
     </label></div><p id="difficulty-note"></p></div>
   </div>
-  <div class="activityArea">
+  <div class="activityArea game-play">
     <div id="message" class="activityInstruction"><span class="shape-instruction-text" data-guide>같은 모양에 쏙!</span></div>
     <div class="playframe">
       <div class="puzzle" aria-label="도형 끼우기 놀이판">
@@ -795,7 +774,7 @@ main > .modebar #shapeMenuToggle {
     </div>
   </div>
 </section>
-<footer class="settingsFooter"><a class="shape-footer-home" href="https://wiggledeggle.imweb.me/" target="_top">홈</a><button id="helpOpen" type="button" aria-labelledby="shapeSettingsButtonTitle"><span id="shapeSettingsButtonTitle">설정</span></button></footer>
+
 </main>
 <dialog id="helpDialog" aria-labelledby="shapeSettingsTitle">
   <div class="dialoghead"><h2 id="shapeSettingsTitle">설정</h2><button id="helpClose" type="button">닫기 ✕</button></div>
