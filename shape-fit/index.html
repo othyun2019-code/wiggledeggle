@@ -620,7 +620,7 @@ main > .modebar #shapeMenuToggle {
 </style><style>
 /* 나뭇결이 이어지는 판과 깎아 낸 조각 */
 :root{
-  --wood-grain:repeating-linear-gradient(98deg,#8241140a 0 1px,transparent 2px 5px,#fff2bd28 8px 9px,transparent 12px 22px);
+  --wood-grain:repeating-linear-gradient(98deg, #69513d09 0 1px,transparent 2px 5px,#ffffff45 8px 9px,transparent 12px 22px);
 }
 .puzzle{
   background:#fff6e4;border:1px solid #efd9b4;padding:clamp(10px,2.6vw,21px);
@@ -628,13 +628,13 @@ main > .modebar #shapeMenuToggle {
 #slots-title,#pieces-title{color:#634226}
 #slots{
   gap:clamp(3px,1.2vw,12px);padding:clamp(6px,2vw,20px);
-  background:var(--wood-grain),linear-gradient(115deg,#f7d59e,#eab77b 50%,#f0c48a);
+  background:var(--wood-grain),linear-gradient(115deg,#fbf4e8,#eee0cc 50%,#f5ebdc);
   border:1px solid #ba8253;border-radius:21px;
   box-shadow:inset 0 2px #ffe2b8,inset 0 -3px #ad6d3d38,0 5px #a97549,0 8px 12px #5b341d30;
 }
 #pieces{
   gap:clamp(3px,1.2vw,12px);padding:clamp(6px,2vw,20px);
-  background:var(--wood-grain),linear-gradient(#f1d8b3,#f9e8c9);
+  background:var(--wood-grain),linear-gradient(#f0e5d5,#faf5eb);
   border-radius:19px;box-shadow:inset 0 2px 6px #8a563c33;
 }
 #pieces-title{margin-top:17px}
@@ -643,10 +643,10 @@ main > .modebar #shapeMenuToggle {
   position:relative;height:clamp(66px,16vw,130px);padding:0;
   background:transparent;border-color:transparent;
 }
-.slot .shape{filter:drop-shadow(0 2px 0 #ffe6b8) drop-shadow(0 -2px 0 #885534);clip-path:none;background:none!important}
+.slot .shape{filter:drop-shadow(0 1px 0 #fff);clip-path:none;background:none!important}
 .slot .shape::before,.slot .shape::after{content:"";position:absolute;inset:0;clip-path:var(--outline)}
-.slot .shape::before{background:linear-gradient(150deg,#583824,#c79663)}
-.slot .shape::after{inset:5px;background:var(--wood-grain),linear-gradient(155deg,#825940,#9e714f 45%,#bb946b);opacity:.9}
+.slot .shape::before{background:#31273a}
+.slot .shape::after{inset:4px;background:#625763}
 .shape{position:relative;flex:none;isolation:isolate}
 .piece .shape,.slot.filled .shape,#ghost .shape{
   clip-path:none;background:transparent;filter:drop-shadow(0 4px 2px #643b2a66);
@@ -655,10 +655,10 @@ main > .modebar #shapeMenuToggle {
   content:"";position:absolute;clip-path:var(--outline);opacity:1;
 }
 .piece .shape::before,.slot.filled .shape::before,#ghost .shape::before{
-  inset:0;background:linear-gradient(155deg,var(--color),color-mix(in srgb,var(--color),#63391c 40%));
+  inset:0;background:#31273a;
 }
 .piece .shape::after,.slot.filled .shape::after,#ghost .shape::after{
-  inset:0 0 5px;background:var(--wood-grain),linear-gradient(145deg,color-mix(in srgb,var(--color),#fff 34%),var(--color) 65%);
+  inset:2px 2px 5px;background:linear-gradient(145deg,color-mix(in srgb,var(--color),#fff 10%),var(--color) 58%);
 }
 .knob{
   display:none;position:absolute;z-index:1;top:51%;left:50%;
@@ -711,10 +711,10 @@ main > .modebar #shapeMenuToggle {
   #shapePanel #shapeMenuOptions .stagebar{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}
 }
 #slots[data-difficulty="basic"] .slot:not(.filled) .shape::before{
-  background:color-mix(in srgb,var(--color),#583824 45%);
+  background:#31273a;
 }
 #slots[data-difficulty="basic"] .slot:not(.filled) .shape::after{
-  background:color-mix(in srgb,var(--color),#825940 22%);
+  background:color-mix(in srgb,var(--color),#fff 42%);
 }
 </style>
 <style>
@@ -820,12 +820,12 @@ setInterval(refresh,60000);paintNav();
 })();
 const get = id => document.getElementById(id);
 const shapes = [
-  ['동그라미','#f48b9d','circle(48%)'],
-  ['세모','#f8b84c','polygon(50% 3%, 99% 94%, 1% 94%)'],
-  ['네모','#65adf1','inset(4% round 7%)'],
-  ['별','#a78deb','polygon(50% 0%, 64% 34%, 100% 38%, 73% 62%, 82% 98%, 50% 79%, 18% 98%, 27% 62%, 0% 38%, 36% 34%)'],
-  ['마름모','#66cbb2','polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%)'],
-  ['육각형','#ff9e73','polygon(25% 7%, 75% 7%, 100% 50%, 75% 93%, 25% 93%, 0% 50%)']
+  ['동그라미','#c32960','circle(48%)'],
+  ['세모','#a45c00','polygon(50% 3%, 99% 94%, 1% 94%)'],
+  ['네모','#176ac6','inset(4% round 7%)'],
+  ['별','#7546b7','polygon(50% 0%, 64% 34%, 100% 38%, 73% 62%, 82% 98%, 50% 79%, 18% 98%, 27% 62%, 0% 38%, 36% 34%)'],
+  ['마름모','#127a62','polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%)'],
+  ['육각형','#ba3e23','polygon(25% 7%, 75% 7%, 100% 50%, 75% 93%, 25% 93%, 0% 50%)']
 ];
 const slots = get('slots'), pieces = get('pieces'), status = get('status'), ghost = get('ghost');
 let slotOrder, pieceOrder, selected, drag, audio, roundDifficulty, colorOffset = 0;
