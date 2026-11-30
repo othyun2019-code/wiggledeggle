@@ -602,8 +602,8 @@ main > .modebar #shapeMenuToggle {
   <input id="shapeLineSize" type="range" min="25" max="100" step="5" value="100">
   <label for="shapeLineWidth">선 굵기 <output id="shapeLineWidthValue" for="shapeLineWidth">100%</output></label>
   <input id="shapeLineWidth" type="range" min="25" max="140" step="5" value="100">
-  <label for="shapeMarkerSize">캐릭터 크기 <output id="shapeMarkerSizeValue" for="shapeMarkerSize">65%</output></label>
-  <input id="shapeMarkerSize" type="range" min="25" max="110" step="5" value="65">
+  <label for="shapeMarkerSize">캐릭터 크기 <output id="shapeMarkerSizeValue" for="shapeMarkerSize">100%</output></label>
+  <input id="shapeMarkerSize" type="range" min="25" max="110" step="5" value="100">
   <fieldset id="shapeAccuracy" aria-describedby="shapeAccuracyHelp">
     <legend>선 따라가기 난이도</legend>
     <div class="shape-accuracy-options">
@@ -704,9 +704,11 @@ const cats=['직각','대각선','교차선','세모','네모','곡선','지그�
 const shapeCategoryOrder = [11, 10, 8, 0, 12, 1, 4, 2, 3, 5, 7, 6, 9];
 
 for (const [cat, vertical] of [[10, false], [11, true]]) {
-  const positions = vertical ? [180, 115, 245, 145, 215] : [150, 93, 207, 120, 180];
-  for (const position of positions) {
-    const ends = vertical ? [[position, 55], [position, 245]] : [[58, position], [302, position]];
+  const halfLengths = vertical ? [95, 85, 105, 90, 100] : [122, 112, 132, 117, 127];
+  for (const halfLength of halfLengths) {
+    const ends = vertical
+      ? [[180, 150 - halfLength], [180, 150 + halfLength]]
+      : [[180 - halfLength, 150], [180 + halfLength, 150]];
     for (const points of [ends, ends.slice().reverse()]) {
       stages.push({ cat, routes: [{ p: points }] });
     }
