@@ -1,0 +1,1076 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>도형 끼우기 | 위글디글</title><style>
+*{box-sizing:border-box}body{margin:0;background:#faf6f1;font-family:system-ui,-apple-system,'Malgun Gothic',sans-serif;color:#493d55}main{max-width:760px;margin:auto;padding:18px 14px 24px}h1{font-size:clamp(22px,5vw,32px);margin:0 0 5px;text-align:center}p{margin:5px 0 12px;text-align:center;font-size:15px}.tabs,.actions{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:12px 0}button{font:inherit;font-weight:650;color:#59466a;background:white;border:1px solid #e3d7e8;border-radius:18px;padding:10px 15px;cursor:pointer}button.active,#next{background:#70528d;color:white;border-color:#70528d}button:focus-visible{outline:3px solid #e7a8c5;outline-offset:2px}#board{display:block;width:100%;height:auto;max-height:58vh;touch-action:none;user-select:none;-webkit-user-select:none;border-radius:24px;background:#f4e9f7;box-shadow:0 4px 15px #59466a15}#message{min-height:29px;font-size:clamp(16px,3.5vw,21px);font-weight:700;text-align:center;margin-top:12px}#hint{font-size:13px;color:#796985}details{font-size:13px;line-height:1.6;margin-top:16px;background:#fff9;padding:10px 13px;border-radius:14px}summary{cursor:pointer}svg text{font-family:system-ui,'Apple Color Emoji','Segoe UI Emoji',sans-serif;pointer-events:none}#token{cursor:grab}#token:active{cursor:grabbing}#token:focus-visible{outline:none} .spark{animation:pop .7s ease-out both;transform-box:fill-box;transform-origin:center}@keyframes pop{0%{opacity:0;transform:scale(.3)}40%{opacity:1;transform:scale(1.25)}100%{opacity:1;transform:scale(1)}}@media(prefers-reduced-motion:reduce){.spark{animation:none}}
+.variants{margin:5px 0 12px}.variants button{font-size:13px;padding:7px 13px}button[hidden],#variants[hidden]{display:none!important}.stagebar{display:flex;align-items:center;justify-content:center;gap:7px;flex-wrap:wrap;margin:5px 0 12px}.stagebar button{font-size:13px;padding:7px 11px}.stagebar span{font-size:13px;color:#796985}.variants{background:#fff8;border-radius:16px;padding:8px}.variants button{white-space:nowrap}#board{max-height:57vh}details select{font:inherit;border:1px solid #d8cbe1;border-radius:9px;padding:4px;color:#59466a;background:white}
+[hidden]{display:none!important}#nameBoard{display:block;width:100%;max-height:57vh;height:auto;touch-action:none;user-select:none;background:#fbf1fa;border-radius:24px;box-shadow:0 4px 15px #59466a15}#nameInput{font:inherit;font-size:19px;padding:12px 15px;border-radius:15px;border:1px solid #d8cbe1;min-width:0;width:190px;color:#493d55}#nameLetters button{font-size:25px;min-width:52px}#nameStatus{font-weight:700;font-size:18px;margin:12px 0}#nameError{color:#92506d}#namePanel h2{text-align:center;font-size:21px}.modebar button{padding:12px 20px}#namePanel label{align-self:center;font-size:14px}
+#mazeBoard{display:block;width:100%;height:auto;max-height:57vh;touch-action:none;user-select:none;-webkit-user-select:none;border-radius:24px;box-shadow:0 4px 15px #59466a15}#mazePanel h2{font-size:20px;text-align:center;margin:12px 0 4px}#mazeStatus{min-height:27px;font-size:18px;font-weight:700;margin-top:12px}#mazeSelect{max-width:100%;font:inherit;color:#59466a;background:white;border:1px solid #d8cbe1;padding:9px;border-radius:12px}#mazeToken{cursor:grab}#mazeToken:active{cursor:grabbing}#mazeLevel{font-size:13px;color:#796985;text-align:center}button:disabled{opacity:.55;cursor:default}
+
+/* 수정본 6차/7차: 단일 화면, 성공 축하 */
+html,body{width:100%;height:100%;overflow:hidden;overscroll-behavior:none}
+main{max-width:1100px;height:100vh;height:100dvh;width:100%;padding:max(8px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));display:flex;flex-direction:column;gap:6px;min-height:0}
+main>h1{font-size:clamp(19px,3vw,29px);line-height:1.2;margin:0}main>p{display:none}
+.tabs,.actions,.stagebar{margin:0;gap:6px;flex-shrink:0}button{padding:8px 12px;min-height:40px;line-height:1.2;border-radius:13px}
+.modebar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;gap:6px}.modebar button{padding:8px 10px;min-width:0;font-size:clamp(12px,2vw,16px)}
+main>section{flex:1;min-height:0;display:flex;flex-direction:column;gap:6px;position:relative}#tabs{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:5px}#tabs button{font-size:clamp(12px,1.6vw,15px);padding:6px 4px;min-width:0;min-height:40px}#shapeTheme{font-size:clamp(12px,1.6vw,15px)}
+.stagebar{align-items:center;gap:5px}.stagebar span{font-size:14px;font-weight:650}.stagebar button{min-height:38px;font-size:14px;padding:6px 10px}.pickwrap{position:relative;z-index:2;flex-shrink:0}
+#variants{position:absolute;top:calc(100% + 4px);left:50%;transform:translateX(-50%);width:min(100%,650px);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;z-index:5;background:#fffafc;border:1px solid #d9cbe3;box-shadow:0 8px 26px #51435a38;padding:9px;margin:0;max-height:min(58vh,340px);max-height:min(58dvh,340px);overflow:auto}#variants button{min-height:39px;white-space:normal;text-align:left}
+.playframe{flex:1;min-height:0;min-width:0;width:100%;display:flex;justify-content:center;align-items:center;container-type:size;overflow:hidden;position:relative}
+#board,#mazeBoard,#nameBoard{max-height:100%;max-width:100%;width:100%;height:100%;border-radius:20px;box-shadow:none;flex:none}
+@supports(width:1cqh){#board,#mazeBoard{width:min(100cqw,120cqh);height:min(100cqh,83.33333cqw)}#nameBoard{width:min(100cqw,103.125cqh);height:min(100cqh,96.9697cqw)}}
+#message,#mazeStatus,#nameStatus{margin:0;min-height:0;font-size:clamp(15px,2.2vw,20px);line-height:1.25;text-align:center;font-weight:700;flex-shrink:0}#hint,#mazePanel>p:last-of-type,#namePlay>p:last-child{margin:0;font-size:12px;line-height:1.2;color:#796985;flex-shrink:0}
+#mazePanel h2,#namePanel h2,#mazePanel>p:first-of-type,#namePanel>p:first-of-type{display:none}#mazeLevel{margin:0;font-size:13px;line-height:1.15}#mazeSelect{min-width:0;max-width:70%;font-size:15px;padding:8px}
+#namePanel>.actions{align-items:center;flex-wrap:wrap}#nameInput{padding:8px 12px;font-size:18px;width:180px}#nameError{margin:0;font-size:13px}#nameError:empty{display:none}#namePlay{display:flex;flex:1;flex-direction:column;gap:6px;min-height:0}#nameLetters{display:flex;flex-wrap:wrap;gap:5px}#nameLetters button{font-size:21px;min-width:40px;min-height:39px;padding:5px 9px}#namePlay .actions button{font-size:14px}
+#helpDialog{width:min(550px,94vw);max-height:85vh;max-height:85dvh;color:#493d55;border:1px solid #dfd4e7;border-radius:20px;padding:18px;background:#fffaf8;overflow:auto}#helpDialog::backdrop{background:#35274366}#helpDialog .dialoghead{display:flex;align-items:center;justify-content:space-between;gap:8px;position:sticky;top:0;background:#fffaf8;z-index:1}#helpDialog h2{font-size:20px;margin:0}#helpDialog details{margin-top:8px;background:#f7f1fa;padding:10px}#helpDialog p{margin:6px 0}#helpDialog summary{font-weight:650}
+@media(max-width:850px){#tabs{grid-template-columns:repeat(4,minmax(0,1fr))}#tabs button{font-size:14px}#shapeTheme{font-size:14px}}
+@media(max-width:480px){main{padding:6px 8px;gap:4px}.modebar{gap:3px}.modebar button{padding:6px 3px;font-size:11px;min-height:37px}#tabs button{font-size:11px;min-height:34px;padding:4px 2px}#shapeTheme{font-size:11px}.stagebar{gap:4px}.stagebar span{font-size:12px}.stagebar button{font-size:12px;min-height:34px;padding:5px 7px}#nameInput{width:130px}#nameLetters button{font-size:18px;min-width:32px;padding:4px 5px}#namePlay .actions button{font-size:12px;padding:6px 8px}#hint,#mazePanel>p:last-of-type,#namePlay>p:last-child{font-size:11px}}
+@media(max-height:650px){main{gap:4px;padding-top:5px;padding-bottom:5px}main>h1{font-size:20px}main>section,#namePlay{gap:4px}button,.modebar button,#tabs button{min-height:34px;padding-top:5px;padding-bottom:5px}.stagebar button{min-height:31px;padding-top:4px;padding-bottom:4px}#hint,#mazePanel>p:last-of-type,#namePlay>p:last-child{display:none}#nameLetters button{min-height:33px;font-size:19px;padding-top:4px;padding-bottom:4px}}
+@media(max-height:470px) and (orientation:landscape){main>h1{display:none}main{gap:3px}#tabs{grid-template-columns:repeat(8,minmax(0,1fr))}#tabs button{font-size:11px;min-height:28px}#shapeTheme{font-size:11px}.modebar button{min-height:29px;font-size:12px}#namePanel>.actions{gap:4px}#nameInput{font-size:15px;padding:5px 8px}#mazeLevel{font-size:11px}#message,#nameStatus,#mazeStatus{font-size:14px}}
+#happyOverlay{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;z-index:9}
+.happyCard{text-align:center;padding:clamp(12px,4vw,28px);border-radius:24px;background:#fffdf5f5;box-shadow:0 8px 30px #6c4a8c30;border:2px solid #e7c985;min-width:min(70%,240px);animation:happyIn .35s ease-out both}
+.happyStars{font-size:clamp(28px,6vw,56px);line-height:1.2;letter-spacing:4px}.happyTitle{font-size:clamp(24px,5vw,44px);font-weight:850;color:#70528d;margin:4px 0}.happySub{font-size:clamp(13px,2vw,19px);color:#70528d}
+@keyframes happyIn{from{opacity:0;transform:scale(.88)}to{opacity:1;transform:scale(1)}}@media(prefers-reduced-motion:reduce){.happyCard{animation:none}}
+
+/* 수정본 8차: 왼쪽 메뉴, 오른쪽 전체 놀이 공간 */
+@media (min-width:700px), (orientation:landscape) and (min-width:540px){
+  main{--rail:clamp(176px,22vw,245px);max-width:none;display:grid;grid-template-columns:var(--rail) minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr);column-gap:14px;row-gap:8px;padding: max(10px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));}
+  main>h1{grid-column:1;grid-row:1;font-size:clamp(17px,1.8vw,23px);text-align:left;line-height:1.25;padding:2px 4px;display:block}
+  main>.modebar{grid-column:1;grid-row:2;display:grid;grid-template-columns:1fr;gap:5px;align-content:start}
+  .modebar button{font-size:15px;text-align:left;padding:9px 11px;min-height:40px;white-space:nowrap}
+  main>section{display:contents}
+  main>section[hidden],#namePlay[hidden]{display:none!important}
+  .leftControls{grid-column:1;grid-row:3;display:flex;flex-direction:column;gap:8px;min-height:0;min-width:0;align-self:start;padding:10px 8px;background:#ffffffa6;border:1px solid #e9dfe9;border-radius:16px}
+  #tabs{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+  #tabs button{font-size:13px;min-height:37px;padding:6px 3px}
+  .stagebar{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+  #stageLabel{grid-column:1/-1;text-align:left;font-size:13px;line-height:1.3;padding:3px}
+  .stagebar button{font-size:12px;min-height:35px;padding:6px 3px}
+  #variants{left:0;transform:none;width:min(290px,60vw);top:calc(100% + 4px);max-height:min(50dvh,340px);z-index:20}
+  .leftControls .actions{display:flex;flex-direction:column;align-items:stretch;gap:5px}
+  .leftControls .actions button{font-size:14px;min-height:37px;padding:7px 8px}
+  #message,#mazeStatus,#nameStatus{font-size:14px;text-align:left;padding:7px 3px;line-height:1.35}
+  #hint,#mazeHint,#nameHint{display:block;font-size:12px;line-height:1.35;margin:0;color:#796985;text-align:left}
+  .playframe,.nameWelcome{grid-column:2;grid-row:1/4;align-self:stretch;justify-self:stretch;min-width:0;min-height:0;width:100%;height:100%;background:#f1eaf3;border-radius:22px;box-shadow:inset 0 0 0 1px #e7dce9}
+  #board,#mazeBoard,#nameBoard{border-radius:20px}
+  #mazeSelect{width:100%;max-width:none;font-size:14px}
+  #mazeLevel{text-align:left;font-size:12px;line-height:1.3}
+  #namePlay{display:contents}
+  #nameEntry{display:flex;flex-direction:column;align-items:stretch;gap:6px}
+  #nameEntry label{text-align:left;align-self:start;font-size:13px}
+  #nameInput{width:100%;font-size:17px;padding:8px 10px}
+  #nameLetters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+  #nameLetters button{min-width:0;font-size:19px;min-height:35px;padding:4px 2px}
+  #nameControls{display:flex;flex-direction:column;gap:7px}
+  .nameWelcome{display:grid;place-content:center;text-align:center;padding:20px;color:#70528d}
+  .nameWelcome strong{font-size:clamp(20px,3vw,34px)}.nameWelcome span{font-size:clamp(50px,9vw,105px)}
+  #namePanel:has(#namePlay:not([hidden])) .nameWelcome{display:none}
+  #namePanel:has(#namePlay[hidden]) #nameControls{display:none}
+}
+@media (min-width:700px) and (max-height:740px), (orientation:landscape) and (min-width:540px) and (max-height:740px){
+  main{row-gap:5px;column-gap:10px;--rail:clamp(172px,21vw,225px)}
+  main>h1{font-size:18px}.modebar button{font-size:13px;min-height:34px;padding:6px 8px}
+  .leftControls{gap:5px;padding:7px 6px}#tabs button{min-height:31px;font-size:12px;padding:5px 2px}#shapeTheme{font-size:12px}
+  .stagebar button,.leftControls .actions button{min-height:32px;font-size:12px;padding:5px 4px}
+  #hint,#mazeHint,#nameHint{display:none}#message,#mazeStatus,#nameStatus{font-size:13px;padding:3px 1px}
+  #nameControls{gap:4px}#nameLetters button{min-height:30px;font-size:17px}
+}
+@media (orientation:landscape) and (min-width:540px) and (max-height:490px){
+  main{--rail:clamp(160px,27vw,205px);padding:5px 7px;row-gap:4px;column-gap:7px}
+  main>h1{display:none}main>.modebar{grid-row:1/3;grid-template-columns:1fr 1fr;gap:3px}
+  .modebar button{font-size:10px;min-height:26px;padding:3px;white-space:normal}
+  .leftControls{gap:3px;padding:4px}#tabs{grid-template-columns:repeat(4,minmax(0,1fr));gap:3px}
+  #tabs button{font-size:10px;min-height:25px;padding:3px 1px}
+  .stagebar button,.leftControls .actions button{font-size:11px;min-height:26px;padding:3px}
+  .leftControls .actions{gap:3px}#stageLabel{font-size:11px;padding:1px}
+  #message,#mazeStatus,#nameStatus{font-size:11px;padding:2px 0}
+  #nameInput{font-size:14px;padding:4px 6px}#nameEntry{gap:3px}#nameLetters button{min-height:25px;font-size:14px}#nameControls{gap:3px}
+}
+@media (max-width:699px) and (orientation:portrait), (max-width:539px){
+  .leftControls,#nameControls{display:contents}
+  .nameWelcome{display:none}
+  #namePanel:has(#namePlay[hidden]) #nameControls{display:none}
+  #nameEntry{display:flex;align-items:center;justify-content:center;gap:5px;flex-wrap:wrap}
+  /* On phones the board stays between selection and replay controls. */
+  #shapePanel,#mazePanel,#namePanel{display:flex;flex-direction:column}
+  #shapePanel>.playframe,#mazePanel>.playframe{order:1}
+  #message,#mazeStatus{order:2}
+  #shapeReplay,#mazeReplay{order:3}
+  #hint,#mazeHint{order:4}
+  #namePlay{display:contents}#namePlay>.playframe{order:1}
+  #nameStatus{order:2}#nameReplay{order:3}#nameHint{order:4}
+}
+
+/* 9차: 새 모양 두 종류를 좌측 메뉴에 추가 */
+@media (min-width:700px) and (max-height:740px), (orientation:landscape) and (min-width:540px) and (max-height:740px){#tabs{gap:4px}.leftControls{gap:5px}}
+@media (orientation:landscape) and (min-width:540px) and (max-height:490px){#tabs{grid-template-columns:repeat(5,minmax(0,1fr))}#tabs button{font-size:9px;white-space:normal;overflow-wrap:anywhere}#shapeTheme{font-size:9px}}
+@media (max-width:699px) and (orientation:portrait), (max-width:539px){#tabs{grid-template-columns:repeat(5,minmax(0,1fr));gap:3px}#tabs button{font-size:10px;min-height:34px;padding:4px 2px}#shapeTheme{font-size:10px}}
+/* 수정본 10차: 성공 화면에서 바로 다음 또는 반복 선택 */
+#happyOverlay{pointer-events:none}
+.happyCard{pointer-events:auto;width:min(90%,430px);max-height:100%;padding:clamp(10px,3.5vw,25px);display:flex;flex-direction:column;gap:clamp(8px,2vw,20px)}
+.happyActions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.happyActions button{min-height:58px;font-size:clamp(16px,2.6vw,23px);font-weight:800;line-height:1.15;padding:10px 8px;border-radius:16px;border:2px solid #d7c4e6;touch-action:manipulation}
+#happyAgain{background:#f4eaf8;color:#654984}
+#happyNext{background:#795a98;color:#fff;border-color:#795a98}
+@media(max-height:490px){.happyCard{padding:8px;gap:7px}.happyStars{font-size:28px}.happyTitle{font-size:25px}.happySub{font-size:13px}.happyActions button{min-height:40px;font-size:15px;padding:6px}}
+@media(max-width:450px){.happyActions{gap:6px}.happyActions button{min-height:48px;font-size:15px;padding:8px 4px}}
+
+/* 11차: 칭찬 스티커북 — 페이지 넘김, 한 화면 구성 */
+#stickerOpen{background:#fff4d9;border-color:#e7cd92;color:#735321;white-space:normal}
+#stickerNavCount{display:inline-block;min-width:1.2em;font-weight:850}
+.happySticker{margin-top:8px;padding:8px 10px;border-radius:14px;background:#fff0c8;color:#765520;font-weight:800;font-size:clamp(14px,2vw,20px)}
+#stickerDialog{box-sizing:border-box;width:min(760px,94vw);height:min(740px,93vh);height:min(740px,93dvh);max-height:93dvh;margin:auto;padding:clamp(10px,2.5vw,24px);border:1px solid #e2cde6;border-radius:24px;color:#604a74;background:#fffaf4;overflow:hidden;display:flex;flex-direction:column;gap:9px}
+#stickerDialog:not([open]){display:none}
+#stickerDialog::backdrop{background:#362b4566}
+.stickerHead{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-shrink:0}.stickerHead h2{margin:2px 0 0;font-size:clamp(18px,3vw,27px)}#stickerDate{font-size:13px;color:#887795}
+.stickerSummary{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:5px 12px;border-radius:16px;background:#fff0d7;padding:8px;color:#735321;flex-shrink:0}
+.stickerSummary strong{font-size:clamp(24px,5vw,43px);line-height:1}.stickerSummary span{font-weight:750;font-size:clamp(13px,2vw,18px)}.stickerSummary p{flex-basis:100%;margin:0;font-weight:600;font-size:clamp(12px,2vw,16px)}
+#stickerGrid{flex:1;min-height:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));gap:8px}
+.stickerTile{min-height:0;min-width:0;position:relative;display:flex;flex-direction:column;justify-content:center;align-items:center;border:2px solid white;border-radius:20px;background:var(--stickerColor);box-shadow:0 2px 4px #9a79991a;overflow:hidden}
+.stickerArt{font-size:clamp(22px,6vw,56px);line-height:1.1}.stickerNumber{font-size:12px;color:#705d7a;font-weight:700;line-height:1.2;margin-top:3px}
+.stickerEmpty{grid-column:1/-1;grid-row:1/-1;display:grid;place-items:center;text-align:center;background:#f6eff8;border:2px dashed #d8c4e4;border-radius:20px;font-size:clamp(15px,2.5vw,23px);padding:14px}
+.stickerFooter{display:flex;justify-content:center;align-items:center;gap:14px;flex-shrink:0}.stickerFooter button{min-height:40px}.stickerNote{font-size:12px;color:#806e8d;margin:0;line-height:1.2;flex-shrink:0}
+@media(min-width:700px),(orientation:landscape) and (min-width:540px){main>.modebar{grid-template-columns:1fr 1fr}#modeShape,#modeMaze,#modeName{grid-column:1/-1}#stickerOpen,#helpOpen{font-size:12px;text-align:center;padding:6px 3px}}
+@media(max-width:699px) and (orientation:portrait),(max-width:539px){main>.modebar{grid-template-columns:repeat(3,minmax(0,1fr))}#stickerOpen{grid-column:span 2}#stickerOpen,#helpOpen{min-height:31px;padding:4px;font-size:12px}}
+@media(orientation:landscape) and (min-width:540px) and (max-height:490px){#modeShape,#modeMaze,#modeName{grid-column:auto}#stickerOpen,#helpOpen{font-size:10px;padding:3px;min-height:26px}#helpOpen{grid-column:1/-1}#stickerDialog{gap:5px;padding:8px}.stickerHead h2{font-size:17px}.stickerSummary{padding:4px}.stickerSummary strong{font-size:23px}.stickerSummary p{display:none}#stickerGrid{grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:5px}.stickerArt{font-size:clamp(20px,5vh,32px)}.stickerNumber{font-size:10px}.stickerNote{display:none}.happySticker{font-size:12px;padding:4px;margin-top:4px}}
+@media(max-width:480px) and (orientation:portrait){#stickerGrid{gap:5px;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr))}.stickerArt{font-size:clamp(25px,10vw,44px)}}
+/* 수정본 12차: 큰 활동 안내 문구 및 성공 화면 중심의 재시작 */
+.activityArea{display:flex;flex:1 1 0;flex-direction:column;gap:8px;min-width:0;min-height:0;overflow:hidden;order:1}
+.activityArea .activityInstruction{flex:0 0 auto;order:0!important;display:flex;align-items:center;justify-content:center;min-height:44px;max-width:100%;margin:0!important;padding:8px 12px!important;text-align:center!important;font-size:clamp(20px,3vw,36px)!important;font-weight:850!important;line-height:1.3!important;overflow-wrap:break-word;color:#59446d;background:#fffaf4;border:1px solid #e7dce9;border-radius:16px}
+.activityArea>.playframe{flex:1 1 0;min-height:0;height:auto;max-height:100%;width:100%;order:1}
+#shapeReplay[hidden],#mazeReplay[hidden],#nameReplay span[hidden]{display:none!important}
+@media(min-width:700px),(orientation:landscape) and (min-width:540px){
+.activityArea{grid-column:2;grid-row:1/4;align-self:stretch;justify-self:stretch}
+.activityArea .activityInstruction{font-size:clamp(24px,3vw,38px)!important;min-height:56px}
+}
+@media(max-height:490px) and (orientation:landscape){.activityArea{gap:4px}.activityArea .activityInstruction{min-height:29px;padding:4px 8px!important;font-size:clamp(16px,3vh,23px)!important;border-radius:9px}}
+@media(max-width:480px) and (orientation:portrait){.activityArea{gap:4px}.activityArea .activityInstruction{font-size:clamp(18px,5vw,24px)!important;min-height:39px;padding:5px 7px!important}}
+/* 수정본 13차: 간결한 메뉴 및 하단 설정 */
+.modebar button small{font-size:.78em;font-weight:600;opacity:.72;margin-left:3px}
+#stickerNavCount{background:#f6e8bd;border-radius:8px;padding:1px 5px;margin-left:4px;color:#735321}
+#tabs button{letter-spacing:-.025em;white-space:nowrap;border-radius:9px;border:1px solid #e5ddea;background:#f8f5fa;font-weight:650;color:#59466a}#shapeTheme{font-weight:650}
+#tabs button.active{background:#d7c4e7;border-color:#bea6d4;color:#48345f}
+#stageLabel{font-variant-numeric:tabular-nums;color:#786987;font-weight:600}
+.settingsFooter{flex:0 0 auto;order:9;display:flex;justify-content:flex-start;min-width:0;padding:0;margin:0}
+.settingsFooter #helpOpen{width:100%;border:1px solid #e4dce8;border-radius:10px;background:#faf7fb;color:#74677f;font-size:13px;font-weight:650;min-height:34px;padding:7px 10px;text-align:left;white-space:nowrap}
+@media(min-width:700px),(orientation:landscape) and (min-width:540px){
+main{grid-template-rows:auto auto minmax(0,1fr) auto;row-gap:7px;--rail:clamp(172px,21vw,230px)}
+main>h1{font-size:clamp(16px,1.7vw,21px);line-height:1.25;letter-spacing:-.035em;padding:3px 2px}
+main>.modebar{grid-column:1;grid-row:2;grid-template-columns:1fr;gap:5px}
+main>.modebar button,#stickerOpen{grid-column:1/-1;min-height:38px;padding:7px 10px;text-align:left;font-size:14px;border-radius:10px;white-space:nowrap}
+#stickerOpen{margin-top:2px;background:#fff4db;border-color:#e7d5a8;color:#775a2d}
+.leftControls{grid-row:3;align-self:start;gap:8px;padding:9px 0 0;border:none;border-top:1px solid #e4dce8;border-radius:0;background:transparent}
+#tabs{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+#tabs button{min-height:38px;font-size:14px;padding:5px 2px}#shapeTheme{font-size:14px}
+.stagebar{grid-template-columns:1fr 1fr;gap:5px}
+#stageLabel{grid-column:1/-1;font-size:13px;text-align:center;padding:2px}
+.stagebar button{min-height:35px;font-size:12px;padding:5px 2px;border-radius:9px;white-space:nowrap}
+#hint,#mazeHint,#nameHint{display:none!important}
+.settingsFooter{grid-column:1;grid-row:4;align-self:end;order:0}
+.activityArea,.nameWelcome{grid-row:1/5}
+}
+@media(min-width:700px) and (max-height:740px),(orientation:landscape) and (min-width:540px) and (max-height:740px){
+main{row-gap:5px;--rail:clamp(160px,21vw,220px)}
+main>h1{font-size:17px}main>.modebar button,#stickerOpen{min-height:32px;font-size:13px;padding:5px 7px}
+.leftControls{gap:5px;padding-top:6px}#tabs button{min-height:32px;font-size:13px;padding:4px 2px}#shapeTheme{font-size:13px}
+.stagebar button{min-height:31px;font-size:11px}.settingsFooter #helpOpen{min-height:31px;font-size:12px;padding:5px 8px}
+}
+@media(orientation:landscape) and (min-width:540px) and (max-height:490px){
+main{--rail:clamp(156px,27vw,205px);row-gap:3px}
+main>h1{display:none}main>.modebar{grid-row:1/3;grid-template-columns:1fr 1fr;gap:3px}
+main>.modebar button,#stickerOpen{grid-column:auto;min-height:25px;font-size:10px;padding:3px 4px;margin:0;white-space:normal}
+#tabs{grid-template-columns:repeat(5,minmax(0,1fr));gap:3px}
+#tabs button{font-size:10px;min-height:25px;padding:3px 1px;white-space:normal;overflow-wrap:normal}#shapeTheme{font-size:10px}
+.leftControls{padding-top:4px;gap:3px}.stagebar button{min-height:25px;font-size:10px}.settingsFooter #helpOpen{min-height:25px;font-size:10px;padding:3px 5px}
+}
+@media(max-width:699px) and (orientation:portrait),(max-width:539px){
+main>.modebar{grid-template-columns:repeat(3,minmax(0,1fr))}
+#stickerOpen{grid-column:1/-1;min-height:31px;font-size:12px}
+.settingsFooter #helpOpen{min-height:28px;padding:4px 9px;font-size:12px;text-align:center}
+#hint,#mazeHint,#nameHint{display:none!important}
+}
+/* 14차: 조용한 그림책풍 놀이 UI, 캐릭터 반응과 보상 연출 */
+body{background:#ddf1fc}
+#tabs button{display:flex;align-items:center;justify-content:center;gap:5px}
+.catSymbol{width:19px;height:19px;flex:0 0 19px;opacity:.84;pointer-events:none}
+#tabs button.active .catSymbol{opacity:1}
+.activityArea .activityInstruction{background:#fffdf8;border-color:#e8dfd3;box-shadow:0 2px 0 #e8dfd36b}
+.activityArea>.playframe{background:#f8f4ef;border:1px solid #eee4d9;box-shadow:none}
+#nameBoard{background:radial-gradient(ellipse at 50% 42%, #fff 0%, #fcf2fb 72%)}
+.friendFace{transform-box:fill-box;transform-origin:center;transition:transform .16s ease-out}
+.carriedFriend .friendFace{transform:scale(1.13) rotate(-7deg)}
+.playFriend:not(.carriedFriend) .friendFace{animation:friendHello .55s ease-out both}
+.goalFriend .friendFace{animation:goalHello .65s ease-out both}
+@keyframes friendHello{0%,100%{transform:translateY(0)}45%{transform:translateY(-3px)}}
+@keyframes goalHello{0%,100%{transform:scale(1)}45%{transform:scale(1.1)}}
+.happyCard{position:relative;isolation:isolate;overflow:hidden;background:#fffdf7;border:2px solid #e7ce96;box-shadow:0 9px 0 #d9c3ab55,0 12px 40px #795a9835}
+#happyConfetti{position:absolute;inset:0;pointer-events:none;z-index:-1;overflow:hidden}
+#happyConfetti i{position:absolute;top:29%;left:50%;color:var(--piece);font-style:normal;font-size:23px;opacity:0;animation:joyBurst .8s var(--delay) ease-out both}
+@keyframes joyBurst{0%{opacity:0;transform:translate(0,0) scale(.35)}25%{opacity:.85}85%{opacity:.65}100%{opacity:0;transform:translate(var(--dx),var(--dy)) rotate(25deg) scale(1.1)}}
+.happySticker{display:flex;align-items:center;justify-content:center;gap:10px;line-height:1.25}
+#happyStickerArt{flex-shrink:0;display:grid;place-items:center;font-size:clamp(28px,5vw,48px);line-height:1.1;width:1.55em;height:1.55em;border-radius:50%;background:#fffdf5;border:2px solid white;box-shadow:0 2px 3px #b6956225;animation:stickerArrive .55s ease-out both}
+#happyStickerText{font-size:clamp(13px,1.8vw,17px);text-align:left}
+@keyframes stickerArrive{0%{transform:scale(.5) rotate(-15deg)}60%{transform:scale(1.13) rotate(4deg)}100%{transform:scale(1) rotate(0)}}
+#happyNext{box-shadow:0 3px 0 #5f417b}
+#happyAgain{box-shadow:0 3px 0 #d8c8e5}
+.happyActions button:active{transform:translateY(2px);box-shadow:none}
+@media(max-height:740px){.catSymbol{width:16px;height:16px;flex-basis:16px}}
+@media(max-height:490px) and (orientation:landscape){#tabs button{flex-direction:column;gap:1px;min-height:33px}.catSymbol{width:12px;height:12px;flex-basis:12px}#happyStickerArt{font-size:23px}#happyStickerText{font-size:12px}}
+@media(max-width:539px) and (orientation:portrait){#tabs button{flex-direction:column;gap:1px;min-height:37px}.catSymbol{width:15px;height:15px;flex-basis:15px}}
+html[data-motion="off"] .friendFace,html[data-motion="off"] #happyConfetti i,html[data-motion="off"] #happyStickerArt,html[data-motion="off"] .happyCard,html[data-motion="off"] .spark{animation:none!important;transition:none!important;transform:none!important}
+@media(prefers-reduced-motion:reduce){.friendFace,#happyConfetti i,#happyStickerArt,.happyCard,.spark{animation:none!important;transition:none!important;transform:none!important}}
+@media(max-width:699px) and (orientation:portrait),(max-width:539px){main>.modebar{grid-template-columns:repeat(2,minmax(0,1fr))}main>.modebar #stickerOpen{grid-column:1/-1}#helpOpen{grid-column:auto}}
+/* 위글디글 모양 모험 */
+:root {
+  --wiggle-blue: #2149d8;
+  --wiggle-ink: #172b4d;
+  --wiggle-line: #bddef0;
+  --deggle-yellow: #ffe39b;
+}
+body, main > h1, #hint, #stageLabel { color: var(--wiggle-ink); }
+.shape-heading img {
+  display: block;
+  width: min(168px, 100%);
+  height: auto;
+  margin: 0 auto 3px;
+}
+@font-face {
+  font-family: 'Paperlogy';
+  src: url('https://cdn.jsdelivr.net/gh/fonts-archive/Paperlogy@d73efc3cd471a7faf198f39b1783b14da13dd7c4/Paperlogy-9Black.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 900;
+  font-display: swap;
+}
+main > h1.shape-heading { text-align: center; }
+.shape-heading span {
+  display: block;
+  font-family: 'Paperlogy', system-ui, sans-serif;
+  font-size: clamp(24px, 4vw, 34px);
+  font-weight: 900;
+  line-height: 1.12;
+  letter-spacing: -.035em;
+}
+@media (orientation: landscape) and (max-height: 490px) {
+  .shape-heading span { font-size: clamp(18px, 3vw, 24px); }
+}
+@media (orientation: landscape) and (max-height: 490px) {
+  main > h1.shape-heading { display: block; grid-row: 1; }
+  main:has(> .shape-heading) > .modebar { grid-row: 2; }
+  .shape-heading img { width: min(95px, 100%); margin-bottom: 1px; }
+}
+main button, #happyAgain {
+  color: var(--wiggle-ink);
+  border-color: var(--wiggle-line);
+}
+main button:focus-visible, #happyOverlay button:focus-visible {
+  outline: 3px solid var(--wiggle-blue);
+  outline-offset: 2px;
+}
+#tabs button.active, #happyNext {
+  background: var(--wiggle-blue);
+  border-color: var(--wiggle-blue);
+  color: #fff;
+}
+#happyNext { box-shadow: 0 3px 0 #1635a5; }
+#happyAgain { box-shadow: 0 3px 0 var(--wiggle-line); }
+#stickerOpen {
+  background: var(--deggle-yellow);
+  border-color: #dfb855;
+  color: #4b350d;
+}
+#shapePanel .activityArea .activityInstruction {
+  color: var(--wiggle-ink);
+  background: #fff;
+  border-color: var(--wiggle-line);
+  box-shadow: 0 2px 0 #bddef080;
+}
+#shapePanel .activityArea > .playframe {
+  background: #f5fbff;
+  border-color: var(--wiggle-line);
+}
+</style><link rel="stylesheet" href="https://othyun2019-code.github.io/wiggledeggle/sticker-book.css">
+<style>
+@font-face {
+  font-family: 'Paperlogy';
+  src: url('https://cdn.jsdelivr.net/gh/fonts-archive/Paperlogy@d73efc3cd471a7faf198f39b1783b14da13dd7c4/Paperlogy-4Regular.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 400 600;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Paperlogy';
+  src: url('https://cdn.jsdelivr.net/gh/fonts-archive/Paperlogy@d73efc3cd471a7faf198f39b1783b14da13dd7c4/Paperlogy-7Bold.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 650 800;
+  font-display: swap;
+}
+body, button, input, select, textarea, output {
+  font-family: 'Paperlogy', system-ui, sans-serif;
+}
+button, label, summary { font-weight: 700; }
+svg text {
+  font-family: 'Paperlogy', 'Apple Color Emoji', 'Segoe UI Emoji', sans-serif;
+}
+</style>
+<style>
+main > .modebar #stickerOpen {
+  display: grid;
+  place-content: center;
+  gap: .2em;
+  padding: 8px 6px;
+  min-height: 65px;
+  text-align: center;
+  white-space: normal;
+  font-size: clamp(15px, 2vw, 18px);
+  font-weight: 700;
+}
+main > .modebar #stickerNavCount {
+  padding: 0;
+  margin: 0;
+  background: transparent;
+  font-size: clamp(25px, 3vw, 36px);
+  font-weight: 900;
+  line-height: 1.1;
+}
+@media (orientation: landscape) and (max-height: 490px) {
+  main > .modebar #stickerOpen { min-height: 49px; padding-block: 3px; }
+  main > .modebar #stickerNavCount { font-size: 23px; }
+}
+</style>
+<style>
+#shapePanel #tabs button:not(.active) {
+  background: #fff;
+  border-color: var(--wiggle-line);
+  color: var(--wiggle-blue);
+}
+.shape-theme {
+  display: flex;
+  width: 100%;
+  justify-content: center;
+  align-items: center;
+  gap: .3em;
+  color: var(--wiggle-blue);
+  font-size: 16px;
+  font-weight: 700;
+}
+#shapeTheme {
+  flex: 1;
+  max-width: 100%;
+  min-height: 42px;
+  padding: 4px 6px;
+  border: 1px solid var(--wiggle-line);
+  border-radius: 9px;
+  background: #fff;
+  color: var(--wiggle-blue);
+}
+#shapeTheme option { font-size: inherit; font-weight: inherit; }
+#shapeTheme:focus-visible { outline: 3px solid var(--wiggle-blue); outline-offset: 2px; }
+</style>
+<style>
+.line-settings { display: grid; gap: 9px; margin: 16px 0 4px; }
+.line-settings label { display: flex; justify-content: space-between; gap: 8px; }
+.line-settings output { color: var(--wiggle-blue); }
+.line-settings input { width: 100%; margin: 0 0 12px; accent-color: var(--wiggle-blue); }
+.line-settings input:focus-visible { outline: 2px solid var(--wiggle-blue); outline-offset: 2px; }
+</style>
+<style>
+main .settingsFooter #helpOpen {
+  display: grid;
+  gap: 4px;
+  width: 100%;
+  min-height: 64px;
+  padding: 9px 10px;
+  border-color: var(--wiggle-line);
+  background: #fff;
+  color: var(--wiggle-ink);
+  text-align: center;
+  white-space: normal;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+dialog#helpDialog { width: min(620px, 94vw); padding: clamp(16px, 4vw, 30px); }
+#helpDialog h2 { font-size: clamp(22px, 4vw, 28px); }
+@media (max-height: 490px) and (orientation: landscape) {
+  main .settingsFooter #helpOpen { min-height: 45px; padding: 4px; font-size: 14px; }
+
+}
+</style>
+<style>
+.shape-picture-instruction {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .45em;
+  line-height: 1;
+  font-family: 'Apple Color Emoji', 'Segoe UI Emoji', sans-serif;
+}
+.shape-instruction-arrow { font-family: 'Paperlogy', system-ui, sans-serif; color: var(--wiggle-blue); }
+#shapePanel #message { flex-wrap: nowrap; gap: 0 .5em; }
+.shape-picture-instruction { flex: 0 0 auto; }
+.shape-instruction-text { min-width: 0; white-space: nowrap; }
+@media (min-width: 700px) and (min-height: 491px) {
+  #shapePanel #message .shape-instruction-text {
+    font-size: clamp(46px, 5.2vw, 66px);
+    line-height: 1.2;
+  }
+}
+</style>
+<style>
+.shape-display-settings {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 20px;
+  margin: 0;
+  padding: 8px 12px;
+  border: 1px solid var(--wiggle-line);
+  border-radius: 10px;
+}
+.line-settings .shape-display-settings label { justify-content: flex-start; align-items: center; gap: 6px; }
+.line-settings .shape-display-settings input { width: 18px; height: 18px; margin: 0; }
+#shapePanel #message:has(.shape-picture-instruction[hidden]):has(.shape-instruction-text[hidden]) { display: none; }
+</style>
+<style>
+html, body { touch-action: pan-y; }
+body { user-select: none; -webkit-user-select: none; }
+main { -webkit-touch-callout: none; }
+#board { touch-action: none; }
+</style>
+<style>
+dialog#stickerDialog {
+  width: min(530px, 94vw);
+  height: fit-content;
+  min-height: 0;
+  max-height: calc(100dvh - 16px);
+  padding: clamp(12px, 4vw, 24px);
+  gap: 9px;
+}
+#stickerDialog .stickerHead h2 { font-size: clamp(22px, 5vw, 30px); }
+#stickerDialog .shape-sticker-pages {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: clamp(4px, 1.2vw, 10px);
+  width: 100%;
+}
+#stickerDialog #stickerGrid {
+  width: 100%;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-rows: none;
+  gap: clamp(3px, 1vw, 8px);
+}
+#stickerDialog .stickerArt { font-size: clamp(15px, 4.8vw, 32px); }
+#stickerDialog .shape-sticker-pages button {
+  min-width: 36px;
+  min-height: 40px;
+  padding: 5px 4px;
+  white-space: nowrap;
+  color: var(--wiggle-blue);
+  font-size: clamp(10px, 2.6vw, 14px);
+}
+#stickerDialog #stickerPage { margin: 0; color: #546960; }
+@media (max-height: 500px) {
+  dialog#stickerDialog { padding: 10px 14px; gap: 5px; }
+  #stickerDialog .stickerHead > span { font-size: 24px !important; }
+  #stickerDialog .stickerHead h2 { font-size: 20px; }
+  #stickerDialog .shape-sticker-pages { width: min(100%, 390px); margin-inline: auto; }
+  #stickerDialog #stickerGrid { margin-block: 3px; }
+  #stickerDialog .stickerArt { font-size: 22px; }
+}
+</style>
+<style>
+#stickerDialog .stickerTile:not(.stickerPlaceholder) .stickerArt,
+#happyStickerArt { font-family: 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif; }
+</style>
+<style>
+#shapeAccuracy { min-width: 0; margin: 0; padding: 0; border: 0; }
+#shapeAccuracy legend { padding: 0; font-size: 17px; font-weight: 700; }
+.shape-accuracy-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 8px; }
+.line-settings .shape-accuracy-options label { display: block; position: relative; cursor: pointer; }
+.line-settings .shape-accuracy-options input { position: absolute; width: 1px; height: 1px; margin: 0; opacity: 0; }
+.shape-accuracy-options span {
+  display: grid;
+  place-items: center;
+  min-height: 48px;
+  padding: 6px 2px;
+  border: 1px solid var(--wiggle-line);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--wiggle-blue);
+  font-size: clamp(14px, 2vw, 20px);
+  font-weight: 700;
+  text-align: center;
+}
+.shape-accuracy-options input:checked + span { background: var(--wiggle-blue); border-color: var(--wiggle-blue); color: white; }
+.shape-accuracy-options input:focus-visible + span { outline: 2px solid var(--wiggle-blue); outline-offset: 2px; }
+#shapeAccuracyHelp { margin: 8px 0 0; text-align: left; color: #385778; }
+</style>
+<style>
+#shapePanel #message:has([data-guide]) {
+  --guide-size: 1em;
+  min-height: calc(var(--guide-size) * 1.2 + 18px);
+}
+#shapePanel #message:has([data-guide][hidden]) .shape-picture-instruction {
+  font-size: var(--guide-size);
+  line-height: 1.2;
+}
+@media (min-width: 700px) and (min-height: 491px) {
+  #shapePanel #message:has([data-guide]) {
+    --guide-size: clamp(46px, 5.2vw, 66px);
+  }
+}
+@media (max-height: 490px) and (orientation: landscape), (max-width: 480px) and (orientation: portrait) {
+  #shapePanel #message:has([data-guide]) { min-height: calc(1.3em + 16px); }
+}
+</style>
+<style>
+.shape-home-link { display: inline-grid; place-items: center; min-height: 44px; max-width: 100%; border-radius: 8px; vertical-align: top; touch-action: manipulation; position: relative; z-index: 1; }
+main .settingsFooter { flex-direction: column; gap: 6px; }
+main .settingsFooter .shape-footer-home,
+main .settingsFooter #helpOpen {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  line-height: 1.2;
+  min-height: 44px;
+  padding: 4px 10px;
+  border: 1px solid #bdd9eb;
+  border-radius: 10px;
+  background: white;
+  color: #192a4b;
+  font-size: 16px;
+  font-weight: 800;
+  text-decoration: none;
+  touch-action: manipulation;
+}
+@media (max-width: 699px) and (orientation: portrait),
+       (max-width: 539px),
+       (orientation: landscape) and (max-height: 490px) {
+  main .settingsFooter {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  main .settingsFooter .shape-footer-home,
+  main .settingsFooter #helpOpen {
+    grid-column: auto;
+    min-height: 44px;
+    padding: 4px 8px;
+    font-size: 15px;
+    white-space: nowrap;
+  }
+
+}
+.shape-footer-home:focus-visible,
+.shape-home-link:focus-visible { outline: 3px solid var(--wiggle-blue); outline-offset: 2px; }
+</style>
+<style>
+#shapePanel > .leftControls {
+  display: block;
+  min-height: 0;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+@media (max-width: 699px) and (orientation: portrait),
+       (max-width: 539px),
+       (orientation: landscape) and (max-height: 490px) {
+  main > .modebar #stickerOpen {
+    grid-column: 1 / -1;
+    justify-self: stretch;
+    width: 100%;
+    max-width: none;
+  }
+}
+main > .modebar #shapeMenuToggle {
+  grid-column: 1 / -1;
+  width: 100%;
+  text-align: center;
+  min-height: 44px;
+  padding: 5px;
+  border: 1px solid #bdd9eb;
+  background: white;
+  color: #192a4b;
+  font-size: 15px;
+  font-weight: 800;
+  touch-action: manipulation;
+}
+#shapeMenuOptions { padding: 8px 0 4px; }
+#shapeMenuOptions h3 { margin: 0 0 6px; font-size: 15px; }
+#shapeMenuOptions #tabs { margin-bottom: 8px; }
+#shapeMenuOptions #tabs button { min-height: 44px; }
+#shapeMenuOptions #shapeTheme { min-height: 44px; }
+@media (min-width: 700px), (orientation: landscape) and (min-width: 540px) {
+  #shapePanel > .leftControls { align-self: stretch; overflow-y: auto; }
+}
+@media (orientation: landscape) and (max-height: 490px) {
+  #shapeMenuOptions #tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+</style><style>
+#helpDialog .shape-play-tips {
+  background: #eef6fc;
+  border: 1px solid #bdd9eb;
+  border-radius: 12px;
+  color: #172b4d;
+}
+#helpDialog .shape-play-tips summary {
+  min-height: 44px;
+  align-content: center;
+  cursor: pointer;
+}
+#helpDialog .shape-play-tips p { line-height: 1.5; }
+</style><style>
+/* 나뭇결이 이어지는 판과 깎아 낸 조각 */
+:root{
+  --wood-grain:repeating-linear-gradient(98deg,#8241140a 0 1px,transparent 2px 5px,#fff2bd28 8px 9px,transparent 12px 22px);
+}
+.puzzle{
+  background:#fff6e4;border:1px solid #efd9b4;padding:clamp(10px,2.6vw,21px);
+}
+#slots-title,#pieces-title{color:#634226}
+#slots{
+  gap:clamp(3px,1.2vw,12px);padding:clamp(6px,2vw,20px);
+  background:var(--wood-grain),linear-gradient(115deg,#f7d59e,#eab77b 50%,#f0c48a);
+  border:1px solid #ba8253;border-radius:21px;
+  box-shadow:inset 0 2px #ffe2b8,inset 0 -3px #ad6d3d38,0 5px #a97549,0 8px 12px #5b341d30;
+}
+#pieces{
+  gap:clamp(3px,1.2vw,12px);padding:clamp(6px,2vw,20px);
+  background:var(--wood-grain),linear-gradient(#f1d8b3,#f9e8c9);
+  border-radius:19px;box-shadow:inset 0 2px 6px #8a563c33;
+}
+#pieces-title{margin-top:17px}
+.tile{
+  --shape-size:clamp(32px,11vw,96px);
+  position:relative;height:clamp(66px,16vw,130px);padding:0;
+  background:transparent;border-color:transparent;
+}
+.slot .shape{filter:drop-shadow(0 2px 0 #ffe6b8) drop-shadow(0 -2px 0 #885534);clip-path:none;background:none!important}
+.slot .shape::before,.slot .shape::after{content:"";position:absolute;inset:0;clip-path:var(--outline)}
+.slot .shape::before{background:linear-gradient(150deg,#583824,#c79663)}
+.slot .shape::after{inset:5px;background:var(--wood-grain),linear-gradient(155deg,#825940,#9e714f 45%,#bb946b);opacity:.9}
+.shape{position:relative;flex:none;isolation:isolate}
+.piece .shape,.slot.filled .shape,#ghost .shape{
+  clip-path:none;background:transparent;filter:drop-shadow(0 4px 2px #643b2a66);
+}
+.piece .shape::before,.piece .shape::after,.slot.filled .shape::before,.slot.filled .shape::after,#ghost .shape::before,#ghost .shape::after{
+  content:"";position:absolute;clip-path:var(--outline);opacity:1;
+}
+.piece .shape::before,.slot.filled .shape::before,#ghost .shape::before{
+  inset:0;background:linear-gradient(155deg,var(--color),color-mix(in srgb,var(--color),#63391c 40%));
+}
+.piece .shape::after,.slot.filled .shape::after,#ghost .shape::after{
+  inset:0 0 5px;background:var(--wood-grain),linear-gradient(145deg,color-mix(in srgb,var(--color),#fff 34%),var(--color) 65%);
+}
+.knob{
+  display:none;position:absolute;z-index:1;top:51%;left:50%;
+  width:clamp(12px,3.5vw,24px);aspect-ratio:1;border-radius:50%;
+  transform:translate(-50%,-50%);
+  background:radial-gradient(circle at 37% 25%,#fff0c8 0,#e5bd84 40%,#a66c3e 76%,#835136);
+  box-shadow:0 2px 3px #5d351c7d,inset 0 -1px 1px #7a442a70;
+}
+.piece .knob,.slot.filled .knob,#ghost .knob{display:block}
+.piece.lifted .shape{opacity:.2}
+.slot.ready .shape{filter:drop-shadow(0 0 5px #fff6c5) drop-shadow(0 0 6px #397051)}
+.slot.filled .shape{animation:seat .28s ease-out both}
+#ghost .shape{transform:rotate(-7deg) scale(1.09);filter:drop-shadow(0 10px 7px #4b2b236b)}
+@keyframes seat{0%{transform:scale(1.13) translateY(-5px)}65%{transform:scale(.97) translateY(1px)}100%{transform:none}}
+@media(prefers-reduced-motion:reduce){.slot.filled .shape{animation:none}#ghost .shape{transform:none}}
+
+/* 위글디글 모양 모험 */
+#shapePanel .shape-instruction-text{font-family:Paperlogy,system-ui,sans-serif;font-weight:900}
+#shapePanel .shape-theme{display:flex;align-items:center;gap:6px}
+#shapePanel #shapeMenuOptions .stagebar{display:flex;justify-content:center}
+#shapePanel #shapeTheme{flex:1;max-width:140px}
+#shapePanel .puzzle{
+ width:min(calc(100% - 16px),680px);width:min(calc(100cqw - 16px),145cqh,680px);
+ max-height:100%;border-radius:20px;text-align:center;
+ padding:clamp(4px,2cqh,14px);border:1px solid #efd9b4;
+}
+.puzzle h2{font-size:clamp(12px,4.6cqh,18px);line-height:1.15;margin:0 0 4px}
+.puzzle #pieces-title{margin-top:clamp(7px,2.6cqh,14px)}
+.puzzle .row{display:grid;grid-template-columns:repeat(var(--columns,3),minmax(0,1fr))}
+#slots,#pieces{padding:clamp(3px,1.9cqh,14px);border-radius:clamp(9px,5cqh,21px)}
+.puzzle .tile{
+ display:grid;place-items:center;min-height:0;min-width:0;
+ height:clamp(23px,23cqh,120px);--shape-size:clamp(16px,min(16cqh,12cqw),94px)
+}
+.puzzle .piece.used{visibility:hidden}
+.puzzle .piece[aria-pressed="true"]{outline:3px solid var(--wiggle-blue)}
+.shape{display:block;width:var(--shape-size,clamp(33px,8.5vw,72px));aspect-ratio:1;pointer-events:none}
+.slot:not(.filled) .shape{background:#615d52}
+#status{font-size:clamp(11px,3.8cqh,15px);line-height:1.2;min-height:2.4em;margin:4px 0 0;display:grid;place-items:center;font-weight:700}
+#ghost{position:fixed;z-index:15;pointer-events:none;transform:translate(-50%,-50%)}
+#happyOverlay .happyCard{pointer-events:auto}
+</style>
+<style>
+#shapePanel #shapeMenuOptions .stagebar{display:grid;grid-template-columns:1fr;gap:5px}
+#shapePanel #shapeMenuOptions .shape-theme{display:grid;grid-template-columns:auto minmax(0,1fr);text-align:left;gap:6px}
+#shapePanel #shapeMenuOptions select{min-height:44px;max-width:none;width:100%;font:inherit;background:#fff;color:#2149d8;border:1px solid #bddef0;border-radius:9px;padding:4px 6px}
+#difficulty-note{margin:4px 0 0;color:#172b4d;font-size:12px;line-height:1.25;text-align:left}
+@media(max-width:699px) and (orientation:portrait){
+  #shapePanel #shapeMenuOptions .stagebar{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}
+}
+#slots[data-difficulty="basic"] .slot:not(.filled) .shape::before{
+  background:color-mix(in srgb,var(--color),#583824 45%);
+}
+#slots[data-difficulty="basic"] .slot:not(.filled) .shape::after{
+  background:color-mix(in srgb,var(--color),#825940 22%);
+}
+</style>
+<style>
+#helpDialog .difficulty-guide{padding:10px 12px}
+#helpDialog .difficulty-guide h3{margin:0 0 6px;font-size:16px}
+#helpDialog .difficulty-guide ol{margin:0;padding-left:1.35em}
+#helpDialog .difficulty-guide li{padding-left:2px;margin:0 0 6px}
+#helpDialog .difficulty-guide li span{display:block}
+#helpDialog .difficulty-guide li span,#helpDialog .difficulty-guide p{font-size:14px;line-height:1.4}
+#helpDialog .difficulty-guide p{margin:8px 0 0}
+</style>
+</head>
+<body><main>
+<h1 class="shape-heading"><a class="shape-home-link" href="https://wiggledeggle.imweb.me/" target="_top" aria-label="위글디글 홈으로"><img draggable="false" src="https://othyun2019-code.github.io/wiggledeggle/shape-adventure/wiggle-deggle-logo.png" alt="위글디글"></a><span>도형 끼우기</span></h1>
+<div class="tabs modebar"><button id="stickerOpen" type="button" ><span>칭찬 스티커</span><span id="stickerNavCount">0개</span></button><button id="shapeMenuToggle" type="button" aria-expanded="true" aria-controls="shapeMenuOptions">메뉴 접기 ▴</button></div>
+<section id="shapePanel">
+  <div class="leftControls">
+    <div id="shapeMenuOptions"><div class="stagebar"><label class="shape-theme" for="difficulty"><span>난이도</span>
+  <select id="difficulty" aria-describedby="difficulty-note">
+    <option value="basic">1단계 · 같은 색</option>
+    <option value="color">2단계 · 다른 색</option>
+    <option value="position">3단계 · 다른 색과 자리</option>
+  </select>
+</label><label class="shape-theme" for="shapeTheme"><span>조각 수</span>
+      <select id="shapeTheme"><option value="3">3개</option><option value="4">4개</option><option value="5">5개</option></select>
+    </label></div><p id="difficulty-note"></p></div>
+  </div>
+  <div class="activityArea">
+    <div id="message" class="activityInstruction"><span class="shape-instruction-text" data-guide>같은 모양에 쏙!</span></div>
+    <div class="playframe">
+      <div class="puzzle" aria-label="도형 끼우기 놀이판">
+        <h2 id="slots-title">나무 퍼즐판</h2>
+        <div id="slots" class="row" role="group" aria-labelledby="slots-title"></div>
+        <h2 id="pieces-title">도형 조각</h2>
+        <div id="pieces" class="row" role="group" aria-labelledby="pieces-title"></div>
+        <p id="status" role="status"></p>
+      </div>
+      <div id="happyOverlay" hidden><div class="happyCard" role="group" aria-label="성공 축하 화면"><div role="status" aria-live="polite"><div class="happyStars" aria-hidden="true">✨ ⭐ ✨</div><div id="happyConfetti" aria-hidden="true"></div><div class="happyTitle">잘했어요!</div><div class="happySub">도형을 모두 끼웠어요!</div><div id="happySticker" class="happySticker" aria-live="polite"><span id="happyStickerArt" aria-hidden="true"></span><span id="happyStickerText"></span></div></div><div class="happyActions"><button id="happyAgain" type="button">🔄 한 번 더!</button><button id="happyNext" type="button">다음! ➜</button></div></div></div>
+    </div>
+  </div>
+</section>
+<footer class="settingsFooter"><a class="shape-footer-home" href="https://wiggledeggle.imweb.me/" target="_top">홈</a><button id="helpOpen" type="button" aria-labelledby="shapeSettingsButtonTitle"><span id="shapeSettingsButtonTitle">설정</span></button></footer>
+</main>
+<dialog id="helpDialog" aria-labelledby="shapeSettingsTitle">
+  <div class="dialoghead"><h2 id="shapeSettingsTitle">설정</h2><button id="helpClose" type="button">닫기 ✕</button></div>
+  <div id="helpContent" class="line-settings">
+    <label><span>성공 효과음</span><input id="soundEnabled" type="checkbox" checked></label>
+    <section class="shape-play-tips difficulty-guide" aria-labelledby="difficulty-guide-title">
+      <h3 id="difficulty-guide-title">난이도 안내</h3>
+      <ol>
+        <li><strong>같은 색</strong><span>조각과 홈의 색이 같아요. 색을 힌트로 모양을 찾아 끼워요.</span></li>
+        <li><strong>다른 색</strong><span>홈의 색 힌트가 없어져요. 다음 판에서는 홈 자리는 그대로이고 조각 색만 바뀌어요.</span></li>
+        <li><strong>다른 색과 자리</strong><span>다음 판에서 조각 색과 홈 자리가 모두 바뀌어요. 같은 모양을 다시 찾아요.</span></li>
+      </ol>
+      <p>처음에는 1단계에서 3조각으로 시작해 보세요. 익숙해지면 조각 수를 그대로 두고 난이도를 바꿔 볼 수 있어요.</p>
+    </section>
+  </div>
+</dialog>
+<dialog id="stickerDialog" aria-labelledby="stickerTitle"><header class="stickerHead"><span aria-hidden="true" style="font-size:clamp(25px,5vw,52px)">🌟</span><h2 id="stickerTitle">오늘의 칭찬 스티커</h2></header><div class="stickerSummary"><strong id="stickerTotal">오늘 0개의 칭찬 스티커를 모았어요!</strong></div><div class="shape-sticker-pages">
+  <button id="stickerPrev" type="button" aria-label="이전 스티커 페이지">‹ 이전</button>
+  <div id="stickerGrid" aria-label="오늘 모은 스티커"></div>
+  <button id="stickerNext" type="button" aria-label="다음 스티커 페이지">다음 ›</button>
+</div>
+<p id="stickerPage" aria-live="polite"></p><button id="stickerClose" type="button">놀이로 돌아가기</button></dialog>
+<div id="ghost" hidden aria-hidden="true"></div>
+<script>
+(()=>{const q=s=>document.querySelector(s),dialog=q('#stickerDialog'),key='wiggledeggle-shape-fit-sticker-book',perPage=10;
+const art=["🌟","💎","🦋","🌈","🌷","🐰","👑","🐬","🍀","🦄","🌻","🎈","🐻","🍓","🌍","🧚","🐝","🌙","🐧","🎀","🐢","🌹","🍒","🐱","🦕","🚗","🍉","🐙","🏰","🎨","🌵","🦊","🍦","🐳","🚀","🌸","🐼","⚽","🍋","🦉","🎸","🧁","🥝","🐥","🛸","🏵️","🦔","🍇","⛵","🐞","🍄","🧸","🍑","🚲","🐸","🌴","🦜","🥨","⛄","🎠","🐿️","🍎","🌼","🐠","🎡","🎵","🍍","🦀","🍩","🐘","🏝️","🦚","🌽","🚂","🐹","🎺","🧩","🍊","🐨","🎲"];
+const colors=['#fff2c9','#f0e5fa','#e5f3f9','#fbe5ef','#e7f4e3','#ffecd8'];
+const dayKey=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const valid=(v,day)=>v&&v.day===day&&Number.isSafeInteger(v.count)&&v.count>=0;
+let cache={day:dayKey(),count:0},page=0;
+function read(){const day=dayKey();if(cache.day!==day)cache={day,count:0};try{const raw=localStorage.getItem(key),v=raw?JSON.parse(raw):null;if(valid(v,day)&&v.count>=cache.count)cache=v;}catch(e){}return cache;}
+function save(count){cache={day:dayKey(),count};try{localStorage.setItem(key,JSON.stringify(cache));}catch(e){}return cache;}
+function symbol(n) {
+  const index = n - 1;
+  const round = Math.floor(index / art.length);
+  return art[(index + round * 13) % art.length];
+}
+function paintNav(){q('#stickerNavCount').textContent=read().count.toLocaleString('ko-KR')+'개';}
+function paintBook(){const {count}=read();const pages=Math.max(1,Math.ceil(count/perPage));page=Math.max(0,Math.min(page,pages-1));q('#stickerTotal').textContent='오늘 '+count.toLocaleString('ko-KR')+'개의 칭찬 스티커를 모았어요!';const grid=q('#stickerGrid');grid.replaceChildren();for(let slot=0;slot<perPage;slot++){
+  const n=page*perPage+slot+1;
+  const earned=n<=count;
+  const item=document.createElement('div');
+  item.className=earned?'stickerTile':'stickerTile stickerPlaceholder';
+  const picture=document.createElement('span');
+  picture.className='stickerArt';
+  picture.textContent=earned?symbol(n):'☆';
+  if(earned){
+    item.style.setProperty('--stickerColor',colors[(n-1)%colors.length]);
+    item.setAttribute('aria-label',n+'번째 칭찬 스티커 '+symbol(n));
+  }else item.setAttribute('aria-hidden','true');
+  item.append(picture);
+  grid.append(item);
+}q('#stickerPage').textContent=(page+1)+' / '+pages;q('#stickerPrev').disabled=page===0;q('#stickerNext').disabled=page>=pages-1;paintNav();}
+window.awardAdventureSticker=()=>{const state=read();const count=save(state.count+1).count;paintNav();if(dialog.open){page=Math.floor((count-1)/perPage);paintBook();}return{count,emoji:symbol(count)};};
+q('#stickerOpen').onclick=()=>{page=0;paintBook();if(!dialog.open)dialog.showModal();};
+q('#stickerClose').onclick=()=>dialog.close();
+q('#stickerPrev').onclick=()=>{page--;paintBook();};q('#stickerNext').onclick=()=>{page++;paintBook();};
+function refresh(){paintNav();if(dialog.open)paintBook();}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh();});window.addEventListener('focus',refresh);window.addEventListener('storage',e=>{if(e.key===key)refresh();});
+setInterval(refresh,60000);paintNav();
+})();
+const get = id => document.getElementById(id);
+const shapes = [
+  ['동그라미','#f48b9d','circle(48%)'],
+  ['세모','#f8b84c','polygon(50% 3%, 99% 94%, 1% 94%)'],
+  ['네모','#65adf1','inset(4% round 7%)'],
+  ['별','#a78deb','polygon(50% 0%, 64% 34%, 100% 38%, 73% 62%, 82% 98%, 50% 79%, 18% 98%, 27% 62%, 0% 38%, 36% 34%)'],
+  ['마름모','#66cbb2','polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%)'],
+  ['육각형','#ff9e73','polygon(25% 7%, 75% 7%, 100% 50%, 75% 93%, 25% 93%, 0% 50%)']
+];
+const slots = get('slots'), pieces = get('pieces'), status = get('status'), ghost = get('ghost');
+let slotOrder, pieceOrder, selected, drag, audio, roundDifficulty, colorOffset = 0;
+const filled = new Set();
+let targetSlot;
+try {
+  get('soundEnabled').checked = localStorage.getItem('wiggledeggle-shape-fit-sound') !== 'off';
+} catch {}
+const sound = () => get('soundEnabled').checked;
+function unlock() {
+  if (!sound()) return;
+  try {
+    const Audio = window.AudioContext || window.webkitAudioContext;
+    if (!Audio) return;
+    audio ||= new Audio();
+    if (audio.state === 'suspended') audio.resume().catch(() => {});
+  } catch {}
+}
+function chime(){if(!sound()||!audio)return;try{const t=audio.currentTime+.015;[523.25,659.25,783.99,1046.5].forEach((f,i)=>{const o=audio.createOscillator(),g=audio.createGain(),s=t+i*.115;o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(.0001,s);g.gain.exponentialRampToValueAtTime(.075,s+.025);g.gain.exponentialRampToValueAtTime(.0001,s+.25);o.connect(g);g.connect(audio.destination);o.start(s);o.stop(s+.27);});}catch(e){}}
+function woodenClick() {
+  if (!sound() || !audio) return;
+  const start = audio.currentTime;
+  const oscillator = audio.createOscillator();
+  const volume = audio.createGain();
+  oscillator.type = 'triangle';
+  oscillator.frequency.setValueAtTime(235, start);
+  oscillator.frequency.exponentialRampToValueAtTime(105, start + .075);
+  volume.gain.setValueAtTime(.10, start);
+  volume.gain.exponentialRampToValueAtTime(.001, start + .09);
+  oscillator.connect(volume);
+  volume.connect(audio.destination);
+  oscillator.start(start);
+  oscillator.stop(start + .095);
+}
+function shuffle(items) {
+  const result = [...items];
+  for (let i = result.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [result[i], result[j]] = [result[j], result[i]];
+  }
+  return result;
+}
+function icon(index) {
+  const shape = document.createElement('span');
+  shape.className = 'shape';
+  shape.style.setProperty('--color', shapes[(index + colorOffset) % shapes.length][1]);
+  shape.style.setProperty('--outline', shapes[index][2]);
+  const knob = document.createElement('span');
+  knob.className = 'knob';
+  knob.setAttribute('aria-hidden', 'true');
+  shape.append(knob);
+  return shape;
+}
+function tile(index, type) {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'tile ' + type;
+  button.dataset.index = index;
+  button.setAttribute('aria-label', shapes[index][0] + (type === 'piece' ? ' 조각' : ' 빈칸'));
+  if (type === 'piece') button.setAttribute('aria-pressed', 'false');
+  button.append(icon(index));
+  return button;
+}
+function choose(index) {
+  selected = index;
+  for (const button of pieces.children) {
+    button.setAttribute('aria-pressed', String(Number(button.dataset.index) === index));
+  }
+}
+function reset(newPuzzle) {
+  if (drag) endDrag();
+  if (newPuzzle) {
+    const difficulty = get('difficulty').value;
+    const count = Number(get('shapeTheme').value);
+    const previous = slotOrder;
+    const canKeepShapes = previous?.length === count;
+    if (!canKeepShapes || difficulty === 'basic') {
+      slotOrder = shuffle(shapes.map((_, index) => index)).slice(0, count);
+    } else if (difficulty === 'position') {
+      // Rotate the same silhouettes so every socket changes places.
+      const rotation = 1 + Math.floor(Math.random() * (count - 1));
+      slotOrder = previous.slice(rotation).concat(previous.slice(0, rotation));
+    }
+    if (difficulty === 'basic') {
+      colorOffset = 0;
+      if (canKeepShapes && previous.every((index, position) => index === slotOrder[position])) {
+        slotOrder.push(slotOrder.shift());
+      }
+    } else {
+      const step = roundDifficulty === 'basic' || roundDifficulty === undefined
+        ? 1
+        : 1 + Math.floor(Math.random() * (shapes.length - 1));
+      colorOffset = (colorOffset + step) % shapes.length;
+    }
+    roundDifficulty = difficulty;
+    slots.dataset.difficulty = difficulty;
+    get('difficulty-note').textContent = {
+      basic: '색과 모양이 같은 홈에 끼워요.',
+      color: '다음 판에서 조각 색이 바뀌어요.',
+      position: '다음 판에서 색과 홈 자리가 바뀌어요.'
+    }[difficulty];
+    pieceOrder = shuffle(slotOrder);
+    if (pieceOrder.every((index, position) => index === slotOrder[position])) pieceOrder.push(pieceOrder.shift());
+  }
+  filled.clear();
+  selected = null;
+  slots.style.setProperty('--columns', slotOrder.length);
+  pieces.style.setProperty('--columns', slotOrder.length);
+  slots.replaceChildren(...slotOrder.map(index => tile(index, 'slot')));
+  pieces.replaceChildren(...pieceOrder.map(index => tile(index, 'piece')));
+  get('happyNext').disabled = true;
+  get('happyOverlay').hidden = true;
+  status.textContent = '조각을 끌어 놓거나, 조각과 홈을 차례로 눌러요.';
+}
+function fit(slot) {
+  if (slot.disabled) return;
+  const index = Number(slot.dataset.index);
+  if (selected !== index) {
+    status.textContent = selected === null ? '아래에서 도형 조각을 골라요.' : '이 조각과 같은 모양을 찾아봐요.';
+    return;
+  }
+  filled.add(index);
+  slot.classList.add('filled');
+  slot.setAttribute('aria-label', shapes[index][0] + ' 끼웠어요');
+  slot.disabled = true;
+  const used = pieces.querySelector('[data-index="' + index + '"]');
+  used.disabled = true;
+  used.classList.add('used');
+  choose(null);
+  woodenClick();
+  if (filled.size < slotOrder.length) {
+    status.textContent = '쏙! ' + filled.size + ' / ' + slotOrder.length + '개';
+    if (document.activeElement === slot || document.activeElement === document.body) {
+      pieces.querySelector('button:not(:disabled)').focus({preventScroll:true});
+    }
+    return;
+  }
+  const sticker = window.awardAdventureSticker();
+  get('happyStickerArt').textContent = sticker.emoji;
+  get('happyStickerText').textContent = '오늘의 칭찬 스티커 ' + sticker.count + '개';
+  chime();
+  status.textContent = '모두 끼웠어요! 칭찬 스티커 ✨';
+  get('happyOverlay').hidden = false;
+  get('happyNext').disabled = false;
+  get('happyNext').focus({preventScroll:true});
+}
+let ignoreClick = false;
+pieces.addEventListener('click', event => {
+  const button = event.target.closest('.piece');
+  if (!button || button.disabled || (ignoreClick && event.detail !== 0)) return;
+  unlock();
+  const index = Number(button.dataset.index);
+  choose(selected === index ? null : index);
+  status.textContent = selected === null ? '아래에서 도형 조각을 골라요.' : '같은 모양의 빈칸을 눌러요.';
+});
+slots.addEventListener('click', event => {
+  const slot = event.target.closest('.slot');
+  if (slot) { unlock(); fit(slot); }
+});
+pieces.addEventListener('pointerdown', event => {
+  const button = event.target.closest('.piece');
+  if (drag || !event.isPrimary || event.button !== 0 || !button || button.disabled) return;
+  ignoreClick = false;
+  unlock();
+  const bounds = button.firstElementChild.getBoundingClientRect();
+  drag = {
+    id:event.pointerId, button, x:event.clientX, y:event.clientY, moved:false,
+    offsetX:event.clientX - bounds.left - bounds.width / 2,
+    offsetY:event.clientY - bounds.top - bounds.height / 2
+  };
+  button.setPointerCapture(event.pointerId);
+});
+pieces.addEventListener('pointermove', event => {
+  if (!drag || drag.id !== event.pointerId) return;
+  if (!drag.moved) {
+    if (Math.hypot(event.clientX - drag.x,event.clientY - drag.y) < 7) return;
+    drag.moved = true;
+    choose(Number(drag.button.dataset.index));
+    const shape = icon(selected);
+    shape.style.setProperty('--shape-size', drag.button.firstElementChild.offsetWidth + 'px');
+    ghost.replaceChildren(shape);
+    drag.button.classList.add('lifted');
+    ghost.hidden = false;
+  }
+  const x = event.clientX - drag.offsetX;
+  const y = event.clientY - drag.offsetY;
+  ghost.style.left = x + 'px';
+  ghost.style.top = y + 'px';
+  setTarget(slotAt(x, y));
+
+});
+function slotAt(x, y) {
+  const slot = document.elementFromPoint(x, y)?.closest('.slot');
+  return slot && !slot.disabled ? slot : null;
+}
+function setTarget(slot) {
+  targetSlot?.classList.remove('ready');
+  targetSlot = slot;
+  if (targetSlot && Number(targetSlot.dataset.index) === selected) targetSlot.classList.add('ready');
+}
+function endDrag() {
+  const {button,id} = drag;
+  drag = null;
+  ghost.hidden = true;
+  button.classList.remove('lifted');
+  setTarget(null);
+  if (button.hasPointerCapture(id)) button.releasePointerCapture(id);
+}
+pieces.addEventListener('pointerup', event => {
+  if (!drag || drag.id !== event.pointerId) return;
+  const moved = drag.moved;
+  const slot = moved ? slotAt(event.clientX - drag.offsetX, event.clientY - drag.offsetY) : null;
+  endDrag();
+  if (!moved) return;
+  ignoreClick = true;
+  if (slot) fit(slot);
+  else status.textContent = '같은 모양의 빈칸 위에 놓아 봐요.';
+});
+for (const type of ['pointercancel','lostpointercapture']) {
+  pieces.addEventListener(type, event => { if (drag?.id === event.pointerId) endDrag(); });
+}
+get('shapeTheme').onchange = () => reset(true);
+get('difficulty').onchange = () => reset(true);
+get('happyAgain').onclick = () => { reset(false); pieces.firstElementChild.focus(); };
+get('happyNext').onclick = () => { reset(true); pieces.firstElementChild.focus(); };
+get('shapeMenuToggle').onclick = () => {
+  const options = get('shapeMenuOptions');
+  options.hidden = !options.hidden;
+  get('shapeMenuToggle').setAttribute('aria-expanded', String(!options.hidden));
+  get('shapeMenuToggle').textContent = options.hidden ? '메뉴 펼치기 ▾' : '메뉴 접기 ▴';
+};
+get('helpOpen').onclick = () => get('helpDialog').showModal();
+get('helpClose').onclick = () => get('helpDialog').close();
+get('soundEnabled').onchange = () => {
+  try { localStorage.setItem('wiggledeggle-shape-fit-sound', sound() ? 'on' : 'off'); } catch {}
+};
+
+for (const link of document.querySelectorAll('a[target="_top"]')) {
+  link.addEventListener('click', event => {
+    if (window.parent === window || location.protocol === 'file:') return;
+    event.preventDefault();
+    window.parent.postMessage('wiggledeggle:home','https://wiggledeggle.imweb.me');
+  });
+}
+reset(true);
+
+</script>
+</body>
+</html>
