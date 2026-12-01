@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>색깔 분류하기 | 위글디글</title>
+<link rel="stylesheet" href="../game-template.css">
+<style>
+* { box-sizing: border-box; }
+body { margin: 0; overscroll-behavior: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+main { width: min(100%, 650px); margin: auto; padding: clamp(10px, 3vw, 22px); }
+header { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+h1 { margin: 0; font-size: clamp(1.4rem, 5vw, 2rem); }
+header a { display: grid; place-items: center; min-width: 44px; min-height: 44px; color: inherit; font-weight: 700; }
+button:focus-visible, a:focus-visible { outline: 3px solid #2149d8; outline-offset: 2px; }
+[hidden] { display: none !important; }
+#sort-panel { min-height: min(54dvh, 430px); padding: clamp(12px, 3vw, 24px); background: #fffdfa; border: 1px solid #dedbcc; border-radius: 20px; text-align: center }
+#sort-status { min-height: 2.8em; margin: 0; font-size: clamp(1rem, 4vw, 1.24rem); font-weight: 750 }
+.sort-car-space { display: grid; place-items: center; height: clamp(96px, 18dvh, 145px) }
+#sort-car { touch-action: none; cursor: grab; user-select: none; display: block; width: 145px; height: 86px; position: relative; z-index: 1; overflow: visible }
+#sort-car.dragging { cursor: grabbing }
+.basket.drop-target .basket-shape { transform: scale(1.07) }
+.sort-car-body { position: absolute; inset: 8px 5px 20px; background: var(--car-paint, #bf3a34); border-radius: 16px; clip-path: polygon(0 51%, 9% 40%, 24% 34%, 40% 0, 69% 0, 84% 36%, 100% 52%, 100% 100%, 0 100%) }
+.sort-car-window { position: absolute; inset: 6px 30px auto 43px; height: 17px; background: linear-gradient(90deg, #d8edf9 0 46%, transparent 46% 53%, #d8edf9 53%); clip-path: polygon(0 100%, 25% 0, 74% 0, 100% 100%) }
+.sort-wheel { position: absolute; top: 53px; width: 25px; height: 25px; border-radius: 50%; background: radial-gradient(circle, #c8d6d4 27%, #273234 30%) }
+.sort-wheel-front { right: 19px }
+.sort-wheel-back { left: 21px }
+.baskets { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(8px, 3vw, 25px); max-width: 570px; margin: 0 auto }
+.basket { display: grid; justify-items: center; align-content: center; gap: 6px; min-height: 112px; padding: 9px 4px; background: transparent; border: 0; border-radius: 16px; color: #25363a; font-weight: 800; cursor: pointer; touch-action: manipulation }
+.basket:active { scale: .98 }
+.basket-red { --pale: #fff0ed; --rim: #a82c30; --bin: #d94245 }
+.basket-blue { --pale: #eaf3ff; --rim: #1d5493; --bin: #377bc4 }
+.basket-shape { position: relative; display: block; width: 100%; max-width: 245px; height: 95px; isolation: isolate }
+.basket-shape::before { content: ""; position: absolute; inset: 5px 0 0; border: 4px solid var(--rim); border-radius: 10px 10px 14px 14px; background: #fff4d7; clip-path: polygon(0 0, 100% 0, 88% 100%, 12% 100%) }
+.basket-shape::after { content: ""; position: absolute; z-index: 2; inset: 68px 5% 0; border-top: 3px solid var(--rim); border-radius: 0 0 12px 12px; background: repeating-linear-gradient(90deg, var(--bin) 0 10px, var(--rim) 10px 12px); clip-path: polygon(0 0, 100% 0, 91% 100%, 9% 100%) }
+.basket-cars { position: absolute; z-index: 1; top: 13px; inset-inline: 7%; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); grid-template-rows: repeat(2, 24px); gap: 2px }
+.basket-car { position: relative; width: 100%; max-width: 34px; justify-self: center; min-width: 0; height: 24px; filter: drop-shadow(0 1px 1px #37251b66); animation: settle-car 210ms ease-out both }
+.basket-car:nth-child(-n+5) { grid-row: 2 }
+.basket-car:nth-child(n+6) { grid-row: 1 }
+#sort-restart { min-height: 44px; margin-top: 8px; padding: 6px 16px; border: 0; border-radius: 12px; background: #20564b; color: #fff; font-weight: 750; cursor: pointer }
+.basket-car::before { content: ""; position: absolute; inset: 0 0 4px; background: var(--mini-paint); border-radius: 4px; clip-path: polygon(0 49%, 24% 39%, 39% 0, 70% 0, 86% 38%, 100% 54%, 100% 100%, 0 100%) }
+.basket-car::after { content: ""; position: absolute; inset: 0; background: radial-gradient(circle at 22% 84%, #c8d6d4 1px, #253136 2px 4px, transparent 4.5px), radial-gradient(circle at 79% 84%, #c8d6d4 1px, #253136 2px 4px, transparent 4.5px), linear-gradient(#e5f5f8, #e5f5f8) 53% 21% / 32% 6px no-repeat }
+.basket-name { position: absolute; z-index: 3; inset-inline: 0; bottom: 7px; color: #fff; font-size: .92rem; font-weight: 850; line-height: 1; text-shadow: 0 1px 2px #0009 }
+.basket-count { display: grid; place-items: center; min-width: 44px; min-height: 44px; padding: 3px 8px; border-radius: 999px; background: var(--pale); color: var(--rim); font-size: clamp(1.6rem, 6vw, 2rem); font-weight: 850; line-height: 1; font-variant-numeric: tabular-nums }
+@keyframes settle-car { from { transform: translateY(-8px) } to { transform: translateY(0) } }
+@media (prefers-reduced-motion: reduce) { .basket-car { animation: none } }
+</style>
+</head>
+<body>
+<main>
+  <header><h1>색깔 분류하기</h1><a href="https://wiggledeggle.imweb.me/" target="_top">홈</a></header>
+  <section id="sort-panel" aria-label="색깔 분류하기">
+    <p id="sort-status" role="status">자동차를 같은 색 바구니에 넣어요.</p>
+    <button id="sort-restart" type="button" hidden>다시 분류하기</button>
+    <div class="sort-car-space">
+      <div id="sort-car" role="img" aria-label="빨간 자동차">
+        <div class="sort-car-body" aria-hidden="true"><div class="sort-car-window"></div></div>
+        <span class="sort-wheel sort-wheel-front" aria-hidden="true"></span>
+        <span class="sort-wheel sort-wheel-back" aria-hidden="true"></span>
+      </div>
+    </div>
+    <div class="baskets" role="group" aria-label="바구니 고르기">
+      <button type="button" class="basket basket-red" data-basket="red">
+        <span class="basket-shape"><span class="basket-cars" aria-hidden="true"></span><span class="basket-name">빨강</span></span>
+        <span class="basket-count" hidden></span>
+      </button>
+      <button type="button" class="basket basket-blue" data-basket="blue">
+        <span class="basket-shape"><span class="basket-cars" aria-hidden="true"></span><span class="basket-name">파랑</span></span>
+        <span class="basket-count" hidden></span>
+      </button>
+    </div>
+  </section>
+</main>
+<script src="game.js" defer></script>
+</body>
+</html>
