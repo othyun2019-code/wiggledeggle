@@ -1,0 +1,150 @@
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  overscroll-behavior: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+main.game-template {
+  min-height: 100dvh;
+  grid-template-rows: auto minmax(0, 1fr);
+  padding: 8px;
+}
+button, select {
+  min-height: 44px;
+  padding: 6px 12px;
+  border: 1px solid var(--wiggle-line);
+  border-radius: 12px;
+  background: var(--tracing-panel);
+  color: var(--wiggle-ink);
+  font: 700 1rem var(--shape-font);
+  cursor: pointer;
+}
+button:focus-visible, select:focus-visible { outline: 3px solid #2149d8; outline-offset: 2px; }
+button:disabled { opacity: .5; cursor: default; }
+[hidden] { display: none !important; }
+.choices { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.choices button { flex: 1 0 auto; white-space: nowrap; }
+
+.game-template .delivery {
+  display: grid;
+  grid-template-rows: auto minmax(138px, 1fr) auto;
+  overflow: hidden;
+  background: #f6fcf7;
+}
+.delivery h2 {
+  display: grid;
+  place-items: center;
+  min-height: calc(var(--template-guide-size) * 1.25 + 16px);
+  margin: 0;
+  padding: 8px;
+  text-align: center;
+  font-size: var(--template-guide-size);
+  line-height: 1.16;
+}
+.scene {
+  --road-height: clamp(53px, 12vmin, 100px);
+  --car-size: clamp(42px, 10vmin, 84px);
+  --progress: 0;
+  position: relative;
+  isolation: isolate;
+  min-height: 138px;
+  overflow: hidden;
+  margin-inline: clamp(6px, 2vw, 24px);
+  border-radius: 18px;
+  touch-action: none;
+  background: linear-gradient(#d5efff 0 43%, #ccebbb 43% 100%);
+}
+.cloud, .tree, .flowers, .pond, .road, .finish, .car { position: absolute; }
+.cloud { top: 2%; left: 18%; font-size: clamp(32px, 8vmin, 66px); }
+.tree { top: 23%; right: 19%; font-size: clamp(44px, 17vmin, 130px); }
+.flowers { left: 9%; bottom: 5%; font-size: clamp(18px, 6vmin, 48px); }
+.pond {
+  left: 40%;
+  bottom: 6%;
+  display: grid;
+  place-items: center;
+  width: 22%;
+  height: 14%;
+  border-radius: 50%;
+  background: #a9dcf4;
+}
+#duck { opacity: 0; transform: translateY(6px); font-size: clamp(22px, 6vmin, 48px); }
+.scene.passed #duck { opacity: 1; transform: none; transition: transform .22s ease-out, opacity .22s ease-out; }
+.road {
+  inset: auto 4% 26%;
+  height: var(--road-height);
+  border: 4px solid #fff9e9;
+  border-radius: 50px;
+  background: #e7cba6;
+}
+.road::before {
+  position: absolute;
+  inset: 50% 8% auto;
+  border-top: 4px dashed #fff9e9;
+  content: '';
+}
+.finish {
+  left: 85%;
+  bottom: calc(26% + var(--road-height) - 9px);
+  transform: translateX(-50%);
+  display: flex;
+  align-items: end;
+  font-size: clamp(33px, 9vmin, 72px);
+  white-space: nowrap;
+}
+#gift { visibility: hidden; font-size: .46em; }
+.scene.delivered #gift { visibility: visible; }
+.car {
+  bottom: calc(26% + var(--road-height) / 2);
+  left: calc(14% + var(--progress) * 70%);
+  transform: translate(-50%, 50%);
+  font-size: var(--car-size);
+  line-height: 1;
+}
+#vehicle { display: inline-block; transform: scaleX(-1); }
+#cargo { position: absolute; top: -12%; left: 11%; font-size: .46em; }
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  padding: 8px;
+}
+.controls p { flex-basis: 100%; margin: 0; min-height: 2.5em; display: grid; place-items: center; text-align: center; }
+#mic, #replay { min-width: 144px; }
+#mic { background: #2149c6; color: white; }
+dialog {
+  width: min(440px, calc(100% - 24px));
+  border: 1px solid var(--wiggle-line);
+  border-radius: 18px;
+  padding: 16px;
+  color: var(--wiggle-ink);
+}
+dialog::backdrop { background: #14284370; }
+dialog form { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+dialog h2 { margin: 0; font-size: 20px; }
+dialog select { display: block; width: 100%; margin-top: 6px; }
+dialog p { line-height: 1.5; margin-bottom: 0; }
+.stickers { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin: 10px 0; }
+.stickers span { display: grid; place-items: center; aspect-ratio: 1; border-radius: 10px; background: #fff0c3; font-size: 24px; }
+.sticker-nav { display: flex; align-items: center; justify-content: space-between; }
+
+@media (max-width: 1100px) {
+  main > .shape-toolbar { --toolbar-title-size: clamp(19px, 2.7vw, 29px); }
+  .shape-toolbar .shape-heading img { width: calc(var(--toolbar-title-size) * 4.4); }
+}
+@media (max-width: 819px) and (orientation: portrait), (max-width: 639px) {
+  .game-template .delivery { flex: 1 1 auto; }
+}
+@media (max-width: 719px) {
+  main > .shape-toolbar { --toolbar-title-size: clamp(17px, 5vw, 25px); }
+}
+@media (max-width: 374px) {
+  .shape-toolbar .modebar button, main .shape-toolbar .settingsFooter #settingsOpen { font-size: 14px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .scene.passed #duck { transition: none; }
+}
