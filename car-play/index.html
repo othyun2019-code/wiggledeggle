@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <title>부릉부릉 놀이터 | 위글디글</title>
+  <link rel="stylesheet" href="../game-template.css">
+  <link rel="stylesheet" href="style.css">
+  <script src="../game-template.js" defer></script>
+  <script src="game.js" defer></script>
+</head>
+<body>
+<main class="game-template">
+  <header class="shape-toolbar" data-game-menu-toggle="menuToggle">
+    <h1 class="shape-heading">
+      <a class="shape-home-link" href="https://wiggledeggle.imweb.me/" target="_top"><img src="../shape-adventure/wiggle-deggle-logo.png" alt="위글디글 홈" draggable="false"></a>
+      <span>부릉부릉 놀이터</span>
+    </h1>
+    <div class="modebar">
+      <button id="stickerOpen" type="button">⭐ 칭찬 스티커 <strong id="stickerCount">0개</strong></button>
+      <button id="menuToggle" type="button" aria-expanded="true" aria-controls="carMenu" data-direct-toggle>메뉴 접기 ▴</button>
+    </div>
+    <div class="settingsFooter">
+      <a class="shape-footer-home" href="https://wiggledeggle.imweb.me/" target="_top" aria-label="홈"><span class="shape-home-label">홈</span><svg class="shape-home-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5 1.5 11h3v10h5.75v-6h3.5v6h5.75V11h3L12 2.5Z"/></svg></a>
+      <button id="settingsOpen" type="button">설정</button>
+    </div>
+  </header>
+  <section id="carMenu" class="game-menu" aria-label="자동차 고르기">
+    <strong>자동차 고르기</strong>
+    <div class="choices">
+      <button type="button" data-car="🚗" aria-pressed="true">🚗 자동차</button>
+      <button type="button" data-car="🚒" aria-pressed="false">🚒 소방차</button>
+    </div>
+  </section>
+  <section class="game-play delivery" aria-labelledby="mission">
+    <h2 id="mission">토끼에게 당근을 배달해 줘!</h2>
+    <div id="scene" class="scene" aria-hidden="true">
+      <div class="cloud">☁️</div>
+      <div class="tree">🌳</div>
+      <div class="flowers">🌼</div>
+      <div class="pond"><span id="duck">🦆</span></div>
+      <div class="road"></div>
+      <div class="finish"><span>🐰</span><span id="gift">🥕</span></div>
+      <div id="car" class="car"><span id="vehicle">🚗</span><span id="cargo">🥕</span></div>
+    </div>
+    <div class="controls">
+      <p id="status" role="status">마이크를 켜고 작은 목소리로 “아~” 해 봐요.</p>
+      <button id="mic" type="button">🎙️ 마이크 켜기</button>
+      <button id="replay" type="button" hidden>↻ 다시 배달하기</button>
+    </div>
+  </section>
+</main>
+<dialog id="settings" aria-labelledby="settingsTitle">
+  <form method="dialog"><h2 id="settingsTitle">설정</h2><button>닫기</button></form>
+  <label for="sensitivity">마이크 감도</label>
+  <select id="sensitivity" aria-describedby="sensitivityHelp">
+    <option value="0.012">작은 소리에도 반응</option>
+    <option value="0.028">보통</option>
+    <option value="0.05">주변 소리가 많을 때</option>
+  </select>
+  <p id="sensitivityHelp">작은 목소리에 차가 움직이지 않으면 감도를 높여 주세요. 마이크는 소리 크기에 반응하고, 소리를 저장하거나 전송하지 않아요.</p>
+</dialog>
+<dialog id="stickerBook" aria-labelledby="stickerTitle">
+  <form method="dialog"><h2 id="stickerTitle">오늘의 칭찬 스티커</h2><button>닫기</button></form>
+  <div id="stickers" class="stickers"></div>
+  <div class="sticker-nav"><button id="prevPage" type="button">‹ 이전</button><span id="pages"></span><button id="nextPage" type="button">다음 ›</button></div>
+</dialog>
+</body>
+</html>
