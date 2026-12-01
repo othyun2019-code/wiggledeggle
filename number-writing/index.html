@@ -45,6 +45,15 @@ dialog::backdrop { background:#18264272; }
 .dialog-head { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:12px; }
 dialog h2 { font-size:23px; margin:0; }
 .settings { display:grid; gap:5px; }
+.writing-setting { margin: 0 0 10px; }
+.writing-setting select {
+  min-height: 44px;
+  padding: 6px 9px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: white;
+  color: var(--ink);
+}
 .settings label { display:flex; justify-content:space-between; gap:8px; font-weight:700; }
 .settings input { width:100%; min-height:44px; margin:0; accent-color:var(--blue); }
 details { margin-top:10px; padding:8px; background:#eef6fc; border-radius:10px; }
@@ -150,6 +159,20 @@ summary { cursor:pointer; font-weight:700; padding:8px 0; }
 </main>
 <dialog id="settings" aria-labelledby="settingsTitle">
   <div class="dialog-head"><h2 id="settingsTitle">설정</h2><form method="dialog"><button>닫기 ×</button></form></div>
+  <div class="settings writing-setting">
+    <label for="writingMode">쓰기 방식</label>
+    <select id="writingMode" aria-describedby="writingModeHelp">
+      <option value="guided">안내선 따라 쓰기</option>
+      <option value="free">자유롭게 쓰기</option>
+    </select>
+    <small id="writingModeHelp">자유롭게 쓰기에서는 그은 선이 그대로 보여요.</small>
+    <label for="traceTolerance">선 따라가기</label>
+    <select id="traceTolerance">
+      <option value="wide">넉넉하게</option>
+      <option value="standard">보통</option>
+      <option value="precise">정확하게</option>
+    </select>
+  </div>
   <div class="settings">
     <label for="digitSize">숫자 크기 <output id="sizeValue" for="digitSize">100%</output></label>
     <input id="digitSize" type="range" min="35" max="100" step="5" value="100">
@@ -218,6 +241,11 @@ function paintStickerBook() {
 let digit = 1, paths = [];
 let doubleDigitMode = false;
 let stroke = 0, progress = 0, active = null, last = null, demoFrame = null;
+const inkStrokes = [];
+let inkPath = null;
+const inkWidth = () => 7 * $('lineWidth').valueAsNumber / 100;
+const tolerances = {wide:30, standard:20, precise:12};
+const freeWriting = () => $('writingMode').value === 'free';
 const distance = (a,b) => Math.hypot(a[0]-b[0], a[1]-b[1]);
 function sampleStroke(data, scale, centerX) {
   const path = document.createElementNS(ns, 'path');
@@ -234,13 +262,16 @@ function element(tag, attrs, content) {
   for (const [key,value] of Object.entries(attrs)) item.setAttribute(key,value);
   if (content !== undefined) item.textContent = content;
   svg.append(item);
+  return item;
 }
+const pathData = points => points.map(([x,y],i) => (i ? 'L' : 'M') + x + ' ' + y).join(' ')
+  + (points.length === 1 ? ' l0 .01' : '');
 function drawLine(points, color, width, dash) {
-  if (points.length < 2) return;
-  const attrs = {d:points.map(([x,y],i)=>(i?'L':'M')+x+' '+y).join(' '),
+  if (!points.length) return;
+  const attrs = {d:pathData(points),
     fill:'none', stroke:color, 'stroke-width':width, 'stroke-linecap':'round', 'stroke-linejoin':'round'};
   if (dash) attrs['stroke-dasharray'] = dash;
-  element('path', attrs);
+  return element('path', attrs);
 }
 function drawStar(point, markerScale) {
   const [x,y] = point;
@@ -267,7 +298,15 @@ function drawGuide(currentStroke, currentProgress) {
   drawStar(point,markerScale);
 }
 function paint() {
-  drawGuide(stroke,progress);
+  if (freeWriting()) {
+    svg.replaceChildren();
+    for (const path of paths) drawLine(path, '#d7e5f3', 13);
+    for (const points of inkStrokes) drawLine(points, '#2149d8', inkWidth());
+  } else {
+    drawGuide(stroke,progress);
+  }
+  $('completionContent').hidden = freeWriting() || stroke < paths.length;
+  $('next').classList.toggle('primary', !freeWriting() && stroke === paths.length);
   $('guide').textContent = String(digit);
 }
 function stopDemo() {
@@ -275,12 +314,13 @@ function stopDemo() {
   demoFrame = null;
   $('demo').disabled = false;
 }
-function stopDrag() { active = null; last = null; }
+function stopDrag() { active = null; last = null; inkPath = null; }
 function pick(value) {
   stopDemo();
   stopDrag();
   digit = value;
   stroke = progress = 0;
+  inkStrokes.length = 0;
   $('completionContent').hidden = true;
   $('completionMessage').textContent = '';
   $('next').classList.remove('primary');
@@ -329,7 +369,7 @@ function move(point) {
     const delta = distance(point,points[i]);
     if (delta < nearest) { nearest = delta; best = i; }
   }
-  if (nearest > Math.max(13, 20 * $('lineWidth').valueAsNumber / 100) || best === progress) return;
+  if (nearest > tolerances[$('traceTolerance').value] || best === progress) return;
   progress = best;
   if (progress === points.length-1) {
     stroke++;
@@ -347,9 +387,14 @@ function svgPoint(point) {
 }
 function begin(point,id) {
   unlockSound()?.catch(() => {});
-  if (active !== null || demoFrame !== null || stroke >= paths.length) return false;
+  if (active !== null || demoFrame !== null || (!freeWriting() && stroke >= paths.length)) return false;
   const position = svgPoint(point);
-  if (!position || distance(position,paths[stroke][progress]) > 25) return false;
+  if (!position) return false;
+  if (freeWriting()) {
+    const points = [position];
+    inkStrokes.push(points);
+    inkPath = drawLine(points, '#2149d8', inkWidth());
+  } else if (distance(position,paths[stroke][progress]) > 25) return false;
   active = id;
   last = position;
   return true;
@@ -358,6 +403,12 @@ function updateDrag(point,id) {
   if (active !== id) return false;
   const current = svgPoint(point);
   if (!current) return false;
+  if (freeWriting()) {
+    const points = inkStrokes.at(-1);
+    points.push(current);
+    inkPath.setAttribute('d', pathData(points));
+    return true;
+  }
   const old = last, steps = Math.max(1,Math.ceil(distance(old,current)/4));
   for(let i=1;i<=steps && active!==null;i++) {
     move([old[0]+(current[0]-old[0])*i/steps,old[1]+(current[1]-old[1])*i/steps]);
@@ -480,6 +531,19 @@ for (const [id, output] of [['digitSize','sizeValue'],['lineWidth','widthValue']
 document.querySelectorAll('.brand-home').forEach(link => link.addEventListener('click',() => {
   if (window.parent !== window) window.parent.postMessage('wiggledeggle:home','https://wiggledeggle.imweb.me');
 }));
+for (const [id, values] of [['writingMode',['guided','free']], ['traceTolerance',Object.keys(tolerances)]]) {
+  const select = $(id);
+  const saved = read('-'+id);
+  if (values.includes(saved)) select.value = saved;
+  select.addEventListener('change', () => {
+    stopDrag();
+    stopDemo();
+    save('-'+id, select.value);
+    $('traceTolerance').disabled = freeWriting();
+    paint();
+  });
+}
+$('traceTolerance').disabled = freeWriting();
 for (const [id, key] of [['soundEnabled','-success-sound'], ['directionGuide','-direction-guide']]) {
   const input = $(id);
   input.checked = read(key) !== false;
