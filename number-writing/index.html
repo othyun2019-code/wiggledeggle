@@ -21,6 +21,16 @@ h1 img { display:block; width:min(145px,90%); height:auto; }
 #stickerCount { font-size:27px; font-weight:900; }
 #digitMenu { grid-area:2 / 1; display:grid; align-content:start; gap:6px; min-height:0; overflow:auto; padding:2px; }
 #digits { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:5px; }
+.digit-modes, #doubleDigitForm { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px; }
+#doubleDigitForm { grid-template-columns:minmax(0,1fr) auto; align-items:center; }
+#doubleDigitForm label, #doubleDigitError { grid-column:1 / -1; }
+#doubleDigitForm input {
+  width:100%; min-width:0; padding:6px 9px; border:1px solid var(--line);
+  color:var(--ink); background:white; font-size:16px;
+  user-select:text; -webkit-user-select:text; -webkit-touch-callout:default;
+}
+#doubleDigitError { margin:0; font-size:13px; color:#96373b; }
+#doubleDigitError:empty { display:none; }
 #digits button { font-size:clamp(20px,2.6vw,28px); line-height:1; }
 .play { grid-area:1 / 2 / 5 / 3; display:grid; grid-template-rows:auto minmax(0,1fr) auto auto; gap:6px; min-height:0; min-width:0; }
 .guide-panel { display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:4px 10px; padding:8px; border:1px solid var(--line); border-radius:14px; background:#fff; text-align:center; }
@@ -107,8 +117,17 @@ summary { cursor:pointer; font-weight:700; padding:8px 0; }
 
 
   <div id="digitMenu" class="game-menu">
-    <strong>숫자 고르기</strong>
+    <div class="digit-modes" role="group" aria-label="숫자 자릿수">
+      <button id="singleDigit" type="button" aria-pressed="true">한 자리</button>
+      <button id="doubleDigit" type="button" aria-pressed="false">두 자리</button>
+    </div>
     <div id="digits" role="group" aria-label="0부터 9까지 숫자 선택"></div>
+    <form id="doubleDigitForm" novalidate hidden>
+      <label for="doubleDigitInput">숫자 입력 (11~99)</label>
+      <input id="doubleDigitInput" type="text" inputmode="numeric" maxlength="2" value="11" autocomplete="off" aria-describedby="doubleDigitError">
+      <button type="submit">쓰기</button>
+      <p id="doubleDigitError" role="status"></p>
+    </form>
   </div>
   <section class="play game-play game-writing-play" aria-label="따라 쓰기 놀이">
     <div class="guide-panel">
@@ -196,16 +215,17 @@ function paintStickerBook() {
   updateStickerCount();
 }
 let digit = 1, paths = [];
+let doubleDigitMode = false;
 let stroke = 0, progress = 0, active = null, last = null, demoFrame = null;
 const distance = (a,b) => Math.hypot(a[0]-b[0], a[1]-b[1]);
-function sampleStroke(data, scale) {
+function sampleStroke(data, scale, centerX) {
   const path = document.createElementNS(ns, 'path');
   path.setAttribute('d', data);
   const length = path.getTotalLength();
   const steps = Math.max(1, Math.ceil(length * scale / 4));
   return Array.from({length:steps+1}, (_, i) => {
     const {x,y} = path.getPointAtLength(length * i / steps);
-    return [150+(x-50)*scale,150+(y-50)*scale];
+    return [centerX+(x-50)*scale,150+(y-50)*scale];
   });
 }
 function element(tag, attrs, content) {
@@ -263,8 +283,16 @@ function pick(value) {
   $('completionContent').hidden = true;
   $('completionMessage').textContent = '';
   $('next').classList.remove('primary');
-  const scale = 2.55 * $('digitSize').valueAsNumber / 100;
-  paths = digitStrokes[digit].map(path => sampleStroke(path, scale));
+  const size = $('digitSize').valueAsNumber / 100;
+  const scale = (doubleDigitMode ? 1.55 : 2.55) * size;
+  const centerSpacing = 135 * size;
+  paths = Array.from(String(digit)).flatMap((character, index) => {
+    const centerX = doubleDigitMode ? 150 + (index - .5) * centerSpacing : 150;
+    return digitStrokes[Number(character)].map(path => sampleStroke(path, scale, centerX));
+  });
+  if (doubleDigitMode) $('doubleDigitInput').value = digit;
+  $('doubleDigitInput').removeAttribute('aria-invalid');
+  $('doubleDigitError').textContent = '';
   for (const button of $('digits').children) {
     button.setAttribute('aria-pressed', String(Number(button.dataset.digit) === digit));
   }
@@ -400,7 +428,31 @@ $('menuToggle').onclick = () => {
 };
 $('demo').onclick = showDemo;
 $('again').onclick = () => pick(digit);
-$('next').onclick = () => pick((digit + 1) % digitStrokes.length);
+$('next').onclick = () => pick(doubleDigitMode ? (digit === 99 ? 11 : digit + 1) : (digit + 1) % 10);
+function selectDigitMode(twoDigits) {
+  if (doubleDigitMode === twoDigits) return;
+  doubleDigitMode = twoDigits;
+  $('singleDigit').setAttribute('aria-pressed', String(!twoDigits));
+  $('doubleDigit').setAttribute('aria-pressed', String(twoDigits));
+  $('digits').hidden = twoDigits;
+  $('doubleDigitForm').hidden = !twoDigits;
+  pick(twoDigits ? 11 : 1);
+}
+$('singleDigit').onclick = () => selectDigitMode(false);
+$('doubleDigit').onclick = () => selectDigitMode(true);
+$('doubleDigitForm').addEventListener('submit', event => {
+  event.preventDefault();
+  const input = $('doubleDigitInput');
+  const text = input.value.normalize('NFKC').trim();
+  if (!/^(?:1[1-9]|[2-9][0-9])$/.test(text)) {
+    input.setAttribute('aria-invalid', 'true');
+    $('doubleDigitError').textContent = '11부터 99까지 입력해 주세요.';
+    input.focus();
+    return;
+  }
+  pick(Number(text));
+  input.blur();
+});
 $('settingsOpen').onclick = () => {
   stopDrag(); stopDemo(); paint();
   $('settings').showModal();
