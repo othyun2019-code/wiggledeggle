@@ -170,6 +170,8 @@ dialog p { line-height: 1.5; margin-bottom: 0; }
 }
 @media (max-width: 819px) and (orientation: portrait), (max-width: 639px) {
   .game-template .delivery { flex: 1 1 auto; }
+  .choices { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .choices button { padding-inline: 4px; font-size: .875rem; }
 }
 @media (max-width: 719px) {
   main > .shape-toolbar { --toolbar-title-size: clamp(17px, 5vw, 25px); }
