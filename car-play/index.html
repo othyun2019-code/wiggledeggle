@@ -5,9 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
   <title>부릉부릉 놀이터 | 위글디글</title>
   <link rel="stylesheet" href="../game-template.css">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=train">
   <script src="../game-template.js" defer></script>
-  <script src="game.js" defer></script>
+  <script src="game.js?v=train" defer></script>
 </head>
 <body>
 <main class="game-template">
@@ -25,11 +25,12 @@
       <button id="settingsOpen" type="button">설정</button>
     </div>
   </header>
-  <section id="carMenu" class="game-menu" aria-label="자동차 고르기">
-    <strong>자동차 고르기</strong>
+  <section id="carMenu" class="game-menu" aria-label="탈것 고르기">
+    <strong>탈것 고르기</strong>
     <div class="choices">
       <button type="button" data-car="🚗" aria-pressed="true">🚗 자동차</button>
       <button type="button" data-car="🚒" aria-pressed="false">🚒 소방차</button>
+      <button type="button" data-car="🚂" data-track="rail" aria-pressed="false">🚂 기차</button>
     </div>
   </section>
   <section class="game-play delivery" aria-labelledby="mission">
@@ -40,8 +41,8 @@
       <div class="flowers">🌼</div>
       <div class="pond"><span id="duck">🦆</span></div>
       <div class="road"></div>
-      <div class="finish"><span>🐰</span><span id="gift">🥕</span></div>
-      <div id="car" class="car"><span id="vehicle">🚗</span><span id="cargo">🥕</span></div>
+      <div class="finish"><span>🐰</span><span id="gift" class="carrot">🥕</span></div>
+      <div id="car" class="car"><span id="vehicle">🚗</span><span id="cargo" class="carrot">🥕</span></div>
     </div>
     <div class="controls">
       <p id="status" role="status">마이크를 켜고 작은 목소리로 “아~” 해 봐요.</p>

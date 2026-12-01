@@ -47,6 +47,7 @@ button:disabled { opacity: .5; cursor: default; }
   --road-height: clamp(53px, 12vmin, 100px);
   --car-size: clamp(42px, 10vmin, 84px);
   --progress: 0;
+  --carrot-size: clamp(30px, 7vmin, 60px);
   position: relative;
   isolation: isolate;
   min-height: 138px;
@@ -85,6 +86,17 @@ button:disabled { opacity: .5; cursor: default; }
   border-top: 4px dashed #fff9e9;
   content: '';
 }
+.scene.rail .road {
+  border-color: transparent;
+  background: transparent;
+}
+.scene.rail .road::before {
+  inset: 24% 2%;
+  border: solid #655345;
+  border-width: 4px 0;
+  border-radius: 3px;
+  background: repeating-linear-gradient(90deg, #987957 0 7px, transparent 7px 23px);
+}
 .finish {
   left: 85%;
   bottom: calc(26% + var(--road-height) - 9px);
@@ -94,7 +106,19 @@ button:disabled { opacity: .5; cursor: default; }
   font-size: clamp(33px, 9vmin, 72px);
   white-space: nowrap;
 }
-#gift { visibility: hidden; font-size: .46em; }
+.carrot {
+  display: grid;
+  place-items: center;
+  width: 1.34em;
+  height: 1.34em;
+  border: 2px solid #e39637;
+  border-radius: 50%;
+  background: #fff5cc;
+  box-shadow: 0 2px 0 #77512b38;
+  font-size: var(--carrot-size);
+  line-height: 1;
+}
+#gift { visibility: hidden; }
 .scene.delivered #gift { visibility: visible; }
 .car {
   bottom: calc(26% + var(--road-height) / 2);
@@ -104,7 +128,12 @@ button:disabled { opacity: .5; cursor: default; }
   line-height: 1;
 }
 #vehicle { display: inline-block; transform: scaleX(-1); }
-#cargo { position: absolute; top: -12%; left: 11%; font-size: .46em; }
+#cargo {
+  position: absolute;
+  bottom: 76%;
+  left: 50%;
+  transform: translateX(-50%);
+}
 .controls {
   display: flex;
   flex-wrap: wrap;

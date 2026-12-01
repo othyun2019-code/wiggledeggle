@@ -77,7 +77,7 @@ function resetTrip() {
   element('cargo').hidden = false;
   mic.hidden = false;
   replay.hidden = true;
-  status.textContent = microphone ? '소리를 내면 자동차가 출발해요.' : initialHint;
+  status.textContent = microphone ? '소리를 내면 다시 출발해요.' : initialHint;
 }
 
 function advance(distance) {
@@ -196,6 +196,7 @@ for (const choice of carChoices) {
   choice.addEventListener('click', () => {
     for (const option of carChoices) option.setAttribute('aria-pressed', String(option === choice));
     element('vehicle').textContent = choice.dataset.car;
+    scene.classList.toggle('rail', choice.dataset.track === 'rail');
   });
 }
 window.addEventListener('pagehide', () => stopMicrophone());
