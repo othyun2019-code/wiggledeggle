@@ -29,7 +29,7 @@ button:disabled { opacity: .5; cursor: default; }
 
 .game-template .delivery {
   display: grid;
-  grid-template-rows: auto minmax(190px, 1fr) auto;
+  grid-template-rows: auto minmax(176px, 1fr) auto;
   overflow: hidden;
   background: #f6fcf7;
 }
@@ -50,7 +50,7 @@ button:disabled { opacity: .5; cursor: default; }
   --carrot-size: clamp(30px, 7vmin, 60px);
   position: relative;
   isolation: isolate;
-  min-height: 190px;
+  min-height: 176px;
   overflow: hidden;
   margin-inline: clamp(6px, 2vw, 24px);
   border-radius: 18px;
