@@ -21,16 +21,7 @@ h1 img { display:block; width:min(145px,90%); height:auto; }
 #stickerCount { font-size:27px; font-weight:900; }
 #digitMenu { grid-area:2 / 1; display:grid; align-content:start; gap:6px; min-height:0; overflow:auto; padding:2px; }
 #digits { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:5px; }
-.digit-modes, #doubleDigitForm { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px; }
-#doubleDigitForm { grid-template-columns:minmax(0,1fr) auto; align-items:center; }
-#doubleDigitForm label, #doubleDigitError { grid-column:1 / -1; }
-#doubleDigitForm input {
-  width:100%; min-width:0; padding:6px 9px; border:1px solid var(--line);
-  color:var(--ink); background:white; font-size:16px;
-  user-select:text; -webkit-user-select:text; -webkit-touch-callout:default;
-}
-#doubleDigitError { margin:0; font-size:13px; color:#96373b; }
-#doubleDigitError:empty { display:none; }
+.digit-modes { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px; }
 #digits button { font-size:clamp(20px,2.6vw,28px); line-height:1; }
 .play { grid-area:1 / 2 / 5 / 3; display:grid; grid-template-rows:auto minmax(0,1fr) auto auto; gap:6px; min-height:0; min-width:0; }
 .guide-panel { display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:4px 10px; padding:8px; border:1px solid var(--line); border-radius:14px; background:#fff; text-align:center; }
@@ -117,17 +108,12 @@ summary { cursor:pointer; font-weight:700; padding:8px 0; }
 
 
   <div id="digitMenu" class="game-menu">
-    <div class="digit-modes" role="group" aria-label="숫자 자릿수">
-      <button id="singleDigit" type="button" aria-pressed="true">한 자리</button>
-      <button id="doubleDigit" type="button" aria-pressed="false">두 자리</button>
+    <strong id="digitMenuTitle">숫자 고르기</strong>
+    <div class="digit-modes" role="group" aria-labelledby="digitMenuTitle">
+      <button id="singleDigit" type="button" aria-pressed="true">한자리 수</button>
+      <button id="doubleDigit" type="button" aria-pressed="false">두자리 수</button>
     </div>
-    <div id="digits" role="group" aria-label="0부터 9까지 숫자 선택"></div>
-    <form id="doubleDigitForm" novalidate hidden>
-      <label for="doubleDigitInput">숫자 입력 (11~99)</label>
-      <input id="doubleDigitInput" type="text" inputmode="numeric" maxlength="2" value="11" autocomplete="off" aria-describedby="doubleDigitError">
-      <button type="submit">쓰기</button>
-      <p id="doubleDigitError" role="status"></p>
-    </form>
+    <div id="digits" role="group" aria-label="1부터 9까지 숫자 선택"></div>
   </div>
   <section class="play game-play game-writing-play" aria-label="따라 쓰기 놀이">
     <div class="guide-panel">
@@ -290,9 +276,6 @@ function pick(value) {
     const centerX = doubleDigitMode ? 150 + (index - .5) * centerSpacing : 150;
     return digitStrokes[Number(character)].map(path => sampleStroke(path, scale, centerX));
   });
-  if (doubleDigitMode) $('doubleDigitInput').value = digit;
-  $('doubleDigitInput').removeAttribute('aria-invalid');
-  $('doubleDigitError').textContent = '';
   for (const button of $('digits').children) {
     button.setAttribute('aria-pressed', String(Number(button.dataset.digit) === digit));
   }
@@ -428,31 +411,17 @@ $('menuToggle').onclick = () => {
 };
 $('demo').onclick = showDemo;
 $('again').onclick = () => pick(digit);
-$('next').onclick = () => pick(doubleDigitMode ? (digit === 99 ? 11 : digit + 1) : (digit + 1) % 10);
+$('next').onclick = () => pick(doubleDigitMode ? (digit === 99 ? 11 : digit + 1) : (digit === 9 ? 1 : digit + 1));
 function selectDigitMode(twoDigits) {
   if (doubleDigitMode === twoDigits) return;
   doubleDigitMode = twoDigits;
   $('singleDigit').setAttribute('aria-pressed', String(!twoDigits));
   $('doubleDigit').setAttribute('aria-pressed', String(twoDigits));
   $('digits').hidden = twoDigits;
-  $('doubleDigitForm').hidden = !twoDigits;
   pick(twoDigits ? 11 : 1);
 }
 $('singleDigit').onclick = () => selectDigitMode(false);
 $('doubleDigit').onclick = () => selectDigitMode(true);
-$('doubleDigitForm').addEventListener('submit', event => {
-  event.preventDefault();
-  const input = $('doubleDigitInput');
-  const text = input.value.normalize('NFKC').trim();
-  if (!/^(?:1[1-9]|[2-9][0-9])$/.test(text)) {
-    input.setAttribute('aria-invalid', 'true');
-    $('doubleDigitError').textContent = '11부터 99까지 입력해 주세요.';
-    input.focus();
-    return;
-  }
-  pick(Number(text));
-  input.blur();
-});
 $('settingsOpen').onclick = () => {
   stopDrag(); stopDemo(); paint();
   $('settings').showModal();
@@ -486,7 +455,8 @@ for (const [id, key] of [['soundEnabled','-success-sound'], ['directionGuide','-
 }
 $('soundPreview').disabled = !sound();
 $('soundPreview').onclick = playSuccessSound;
-$('digits').replaceChildren(...digitStrokes.map((_, value) => {
+$('digits').replaceChildren(...digitStrokes.slice(1).map((_, index) => {
+  const value = index + 1;
   const button = document.createElement('button');
   button.type = 'button';
   button.dataset.digit = value;
